@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import NewsletterForm from "./components/NewsletterForm";
+import LookbookGrid from "./components/LookbookGrid";
 import { getProducts } from "@/lib/woocommerce";
 
 const BRAND_VALUES = [
@@ -247,21 +248,33 @@ export default async function Home() {
               issue: "No. 01",
               title: "No Noise",
               excerpt: "Bewusster Ausdruck ohne Lautstärke. Kleidung die für sich selbst spricht.",
+              photo: "/photos/thumb2.jpg",
+              photoAlt: "Highly focused night city",
             },
             {
               issue: "No. 02",
               title: "Just Presence",
               excerpt: "Cannabis-Kultur modern interpretiert — ohne Klischees, ohne Provokation.",
+              photo: "/photos/thumb3.jpg",
+              photoAlt: "420 lifestyle woman street",
             },
             {
               issue: "No. 03",
               title: "Community",
               excerpt: "Eine Bewegung von Menschen mit Haltung. Getragen aus Überzeugung.",
+              photo: "/photos/thumb1.jpg",
+              photoAlt: "Good Vibes graffiti wall",
             },
           ].map((story) => (
             <article key={story.issue} className="group cursor-pointer">
-              <div className="aspect-[3/4] bg-paper3 mb-6 overflow-hidden">
-                <div className="w-full h-full bg-gradient-to-br from-paper2 to-paper3 group-hover:scale-105 transition-transform duration-700" />
+              <div className="relative aspect-[3/4] bg-paper3 mb-6 overflow-hidden">
+                <Image
+                  src={story.photo}
+                  alt={story.photoAlt}
+                  fill
+                  sizes="(min-width: 768px) 33vw, 100vw"
+                  className="object-cover group-hover:scale-105 transition-transform duration-700"
+                />
               </div>
               <p className="font-body text-[10px] tracking-[0.3em] uppercase text-tan mb-2">
                 {story.issue}
@@ -276,76 +289,26 @@ export default async function Home() {
       </section>
 
       {/* ── Lookbook Grid ──────────────────────────────────────────────── */}
-      <section className="bg-paper2 border-y border-paper3 py-20 px-6">
+      <section className="bg-ink py-20 px-6">
         <div className="max-w-7xl mx-auto">
           <header className="flex items-end justify-between mb-10">
             <div>
-              <p className="font-body text-[10px] tracking-[0.3em] uppercase text-tan mb-2">
+              <p className="font-body text-[10px] tracking-[0.3em] uppercase text-tan mb-3">
                 Spring 2026
               </p>
-              <h2 className="font-heading text-3xl text-ink">Lookbook</h2>
+              <h2 className="font-heading italic text-[clamp(3rem,6vw,5.5rem)] leading-none text-paper">
+                The Collection
+              </h2>
             </div>
             <Link
               href="/lookbook"
-              className="hidden sm:inline-flex font-body text-xs tracking-widest uppercase text-ink3 hover:text-ink border-b border-ink3 pb-0.5 transition-colors"
+              className="hidden sm:inline-flex font-body text-xs tracking-widest uppercase text-tan hover:text-paper border-b border-tan pb-0.5 transition-colors"
             >
               Alle ansehen
             </Link>
           </header>
 
-          {/* Grid: lb1 large (col-span-2), lb2, lb3 | lb4 wide (col-span-2), lb5 */}
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-            {/* Row 1 */}
-            <div className="relative col-span-2 md:col-span-2 aspect-[16/9] overflow-hidden bg-paper3">
-              <Image
-                src="/photos/lb1.jpg"
-                alt="Lookbook – featured look"
-                fill
-                sizes="(min-width: 768px) 66vw, 100vw"
-                className="object-cover"
-              />
-            </div>
-            <div className="relative aspect-square overflow-hidden bg-paper3">
-              <Image
-                src="/photos/lb2.jpg"
-                alt="Lookbook – look 2"
-                fill
-                sizes="(min-width: 768px) 33vw, 50vw"
-                className="object-cover"
-              />
-            </div>
-
-            {/* Row 2 */}
-            <div className="relative aspect-square overflow-hidden bg-paper3">
-              <Image
-                src="/photos/lb3.jpg"
-                alt="Lookbook – look 3"
-                fill
-                sizes="(min-width: 768px) 33vw, 50vw"
-                className="object-cover"
-              />
-            </div>
-            <div className="relative col-span-2 md:col-span-2 aspect-[16/9] overflow-hidden bg-paper3">
-              <Image
-                src="/photos/lb4.jpg"
-                alt="Lookbook – wide look"
-                fill
-                sizes="(min-width: 768px) 66vw, 100vw"
-                className="object-cover"
-              />
-            </div>
-
-            {/* Row 3 */}
-            <div className="relative col-span-2 md:col-span-3 aspect-[21/9] overflow-hidden bg-paper3">
-              <Image
-                src="/photos/lb5.jpg"
-                alt="Lookbook – panorama look"
-                fill
-                sizes="100vw"
-                className="object-cover"
-              />
-            </div>
-          </div>
+          <LookbookGrid />
         </div>
       </section>
 

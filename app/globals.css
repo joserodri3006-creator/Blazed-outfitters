@@ -30,3 +30,21 @@ body {
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
 }
+
+/* Lookbook scroll-reveal */
+.lb-cell {
+  opacity: 0;
+  transform: translateY(1.5rem);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.lb-cell.lb-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Lookbook grid: explicit row heights on desktop */
+@media (min-width: 1024px) {
+  .lookbook-grid {
+    grid-template-rows: 54vh 36vh;
+  }
+}
