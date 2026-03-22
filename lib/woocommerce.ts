@@ -7,38 +7,26 @@ export interface WooProduct {
   stock_status: "instock" | "outofstock" | "onbackorder";
 }
 
-export async function getProducts(): Promise<WooProduct[]> {
+function getAuthHeaders(): { Authorization: string } | null {
   const url = process.env.WOOCOMMERCE_URL;
   const key = process.env.WOOCOMMERCE_KEY;
   const secret = process.env.WOOCOMMERCE_SECRET;
+  if (!url || !key || !secret) return null;
+  return { Authorization: `Basic ${btoa(`${key}:${secret}`)}` };
+}
 
-  if (!url || !key || !secret) {
-    console.warn("WooCommerce env vars not set — returning empty product list");
-    return [];
-  }
+function getBaseUrl(): string {
+  return `${process.env.WOOCOMMERCE_URL}/wp-json/wc/v3/products`;
+}
 
-  const auth = btoa(`${key}:${secret}`);
-
-  const res = await fetch(`${url}/wp-json/wc/v3/products`, {
-    headers: {
-      Authorization: `Basic ${auth}`,
-    },
-    cache: "no-store",
-  });
-
-  if (!res.ok) {
-    throw new Error(`WooCommerce API responded with ${res.status}`);
-  }
-
-  const data: {
-    id: number;
-    name: string;
-    price: string;
-    images: { src: string; alt: string }[];
-    categories: { id: number; name: string; slug: string }[];
-    stock_status: string;
-  }[] = await res.json();
-
+function mapProducts(data: {
+  id: number;
+  name: string;
+  price: string;
+  images: { src: string; alt: string }[];
+  categories: { id: number; name: string; slug: string }[];
+  stock_status: string;
+}[]): WooProduct[] {
   return data.map((p) => ({
     id: p.id,
     name: p.name,
@@ -47,4 +35,46 @@ export async function getProducts(): Promise<WooProduct[]> {
     categories: p.categories,
     stock_status: p.stock_status as WooProduct["stock_status"],
   }));
+}
+
+export async function getProducts(): Promise<WooProduct[]> {
+  const headers = getAuthHeaders();
+  if (!headers) {
+    console.warn("WooCommerce env vars not set — returning empty product list");
+    return [];
+  }
+
+  const res = await fetch(`${getBaseUrl()}?per_page=8`, {
+    headers,
+    cache: "no-store",
+  });
+
+  if (!res.ok) throw new Error(`WooCommerce API responded with ${res.status}`);
+  return mapProducts(await res.json());
+}
+
+export async function getProductsByTag(tag: string): Promise<WooProduct[]> {
+  const headers = getAuthHeaders();
+  if (!headers) return [];
+
+  const res = await fetch(
+    `${getBaseUrl()}?tag=${encodeURIComponent(tag)}&per_page=8`,
+    { headers, cache: "no-store" }
+  );
+
+  if (!res.ok) throw new Error(`WooCommerce API responded with ${res.status}`);
+  return mapProducts(await res.json());
+}
+
+export async function getProductsByCategory(categorySlug: string): Promise<WooProduct[]> {
+  const headers = getAuthHeaders();
+  if (!headers) return [];
+
+  const res = await fetch(
+    `${getBaseUrl()}?category=${encodeURIComponent(categorySlug)}&per_page=8`,
+    { headers, cache: "no-store" }
+  );
+
+  if (!res.ok) throw new Error(`WooCommerce API responded with ${res.status}`);
+  return mapProducts(await res.json());
 }

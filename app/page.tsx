@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import NewsletterForm from "./components/NewsletterForm";
 import LookbookGrid from "./components/LookbookGrid";
+import ProductGrid from "./components/ProductGrid";
 import { getProducts } from "@/lib/woocommerce";
 
 const BRAND_VALUES = [
@@ -138,56 +139,7 @@ export default async function Home() {
             </Link>
           </header>
 
-          <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {products.map((p) => {
-              const image = p.images[0];
-              const category = p.categories[0];
-              const soldOut = p.stock_status === "outofstock";
-
-              return (
-                <li key={p.id} className="border border-paper3">
-                  <Link href={`/shop/${p.id}`} className="group block">
-                    {/* Image */}
-                    <div className="relative aspect-square bg-paper3 overflow-hidden">
-                      {image ? (
-                        <Image
-                          src={image.src}
-                          alt={image.alt || p.name}
-                          fill
-                          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-                          className="object-contain group-hover:scale-105 transition-transform duration-500"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-paper3" />
-                      )}
-                      {soldOut && (
-                        <span className="absolute top-2 left-2 font-body text-[9px] tracking-widest uppercase px-2 py-0.5 bg-ink text-paper">
-                          Sold Out
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Meta */}
-                    <div className="p-3">
-                      {category && (
-                        <p className="font-body text-[9px] tracking-widest uppercase text-tan mb-1">
-                          {category.name}
-                        </p>
-                      )}
-                      <div className="flex items-baseline justify-between gap-2">
-                        <p className="font-body text-xs text-ink group-hover:text-sage transition-colors truncate">
-                          {p.name}
-                        </p>
-                        <p className="font-heading text-sm text-ink shrink-0">
-                          {p.price ? `€${p.price}` : ""}
-                        </p>
-                      </div>
-                    </div>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <ProductGrid initialProducts={products} />
         </div>
       </section>
 
