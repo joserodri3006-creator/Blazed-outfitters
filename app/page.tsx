@@ -35,33 +35,81 @@ export default async function Home() {
           aria-hidden="true"
         />
 
-        <div className="relative z-10 text-center px-6 max-w-4xl mx-auto">
-          <p className="font-body text-xs tracking-[0.3em] uppercase text-ink3 mb-8">
-            Frankfurt · Spring 2026
-          </p>
-          <h1 className="font-heading text-[clamp(3.5rem,10vw,8rem)] leading-[0.9] tracking-tight text-ink mb-10">
-            Wear your
-            <br />
-            <em className="not-italic text-sage">Mind.</em>
-          </h1>
-          <p className="font-body text-base text-ink3 max-w-sm mx-auto leading-relaxed mb-12">
-            Streetwear für Menschen mit Haltung.
-            <br />
-            Nicht laut — überzeugt.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
-              href="/shop"
-              className="inline-flex items-center justify-center h-12 px-10 bg-ink text-paper font-body text-xs tracking-widest uppercase hover:bg-ink3 transition-colors"
-            >
-              Shop the Collection
-            </Link>
-            <Link
-              href="/lookbook"
-              className="inline-flex items-center justify-center h-12 px-10 border border-ink text-ink font-body text-xs tracking-widest uppercase hover:bg-paper3 transition-colors"
-            >
-              View Lookbook
-            </Link>
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-6 flex flex-col lg:flex-row items-center gap-10 lg:gap-16">
+          {/* Copy */}
+          <div className="flex-1 text-center lg:text-left">
+            <p className="font-body text-xs tracking-[0.3em] uppercase text-ink3 mb-8">
+              Frankfurt · Spring 2026
+            </p>
+            <h1 className="font-heading text-[clamp(3.5rem,10vw,8rem)] leading-[0.9] tracking-tight text-ink mb-10">
+              Wear your
+              <br />
+              <em className="not-italic text-sage">Mind.</em>
+            </h1>
+            <p className="font-body text-base text-ink3 max-w-sm mx-auto lg:mx-0 leading-relaxed mb-12">
+              Streetwear für Menschen mit Haltung.
+              <br />
+              Nicht laut — überzeugt.
+            </p>
+            <div className="flex flex-col sm:flex-row items-center lg:items-start justify-center lg:justify-start gap-4">
+              <Link
+                href="/shop"
+                className="inline-flex items-center justify-center h-12 px-10 bg-ink text-paper font-body text-xs tracking-widest uppercase hover:bg-ink3 transition-colors"
+              >
+                Shop the Collection
+              </Link>
+              <Link
+                href="/lookbook"
+                className="inline-flex items-center justify-center h-12 px-10 border border-ink text-ink font-body text-xs tracking-widest uppercase hover:bg-paper3 transition-colors"
+              >
+                View Lookbook
+              </Link>
+            </div>
+          </div>
+
+          {/* Hero image collage */}
+          <div className="flex-1 w-full max-w-lg lg:max-w-none">
+            {/* Main image */}
+            <div className="relative aspect-[3/4] w-full overflow-hidden bg-paper3 mb-3">
+              <Image
+                src="/photos/hero.jpg"
+                alt="Blazed Outfitters Spring 2026 main look"
+                fill
+                sizes="(min-width: 1024px) 40vw, 90vw"
+                className="object-cover"
+                priority
+              />
+            </div>
+            {/* Thumbnails */}
+            <div className="grid grid-cols-3 gap-3">
+              <div className="relative aspect-square overflow-hidden bg-paper3">
+                <Image
+                  src="/photos/thumb1.jpg"
+                  alt="Blazed Outfitters look 1"
+                  fill
+                  sizes="(min-width: 1024px) 13vw, 30vw"
+                  className="object-cover"
+                />
+              </div>
+              <div className="relative aspect-square overflow-hidden bg-paper3">
+                <Image
+                  src="/photos/thumb2.jpg"
+                  alt="Blazed Outfitters look 2"
+                  fill
+                  sizes="(min-width: 1024px) 13vw, 30vw"
+                  className="object-cover"
+                />
+              </div>
+              <div className="relative aspect-square overflow-hidden bg-paper3">
+                <Image
+                  src="/photos/thumb3.jpg"
+                  alt="Blazed Outfitters look 3"
+                  fill
+                  sizes="(min-width: 1024px) 13vw, 30vw"
+                  className="object-cover"
+                />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -148,8 +196,8 @@ export default async function Home() {
           {/* Left: full-height image */}
           <div className="relative min-h-[60vh] md:min-h-[80vh] bg-paper3">
             <Image
-              src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=900&q=80&fit=crop"
-              alt="Editorial fashion portrait"
+              src="/photos/editorial.jpg"
+              alt="Blazed Outfitters editorial portrait"
               fill
               sizes="(min-width: 768px) 50vw, 100vw"
               className="object-cover"
@@ -224,6 +272,80 @@ export default async function Home() {
               <p className="font-body text-sm text-ink3 leading-relaxed">{story.excerpt}</p>
             </article>
           ))}
+        </div>
+      </section>
+
+      {/* ── Lookbook Grid ──────────────────────────────────────────────── */}
+      <section className="bg-paper2 border-y border-paper3 py-20 px-6">
+        <div className="max-w-7xl mx-auto">
+          <header className="flex items-end justify-between mb-10">
+            <div>
+              <p className="font-body text-[10px] tracking-[0.3em] uppercase text-tan mb-2">
+                Spring 2026
+              </p>
+              <h2 className="font-heading text-3xl text-ink">Lookbook</h2>
+            </div>
+            <Link
+              href="/lookbook"
+              className="hidden sm:inline-flex font-body text-xs tracking-widest uppercase text-ink3 hover:text-ink border-b border-ink3 pb-0.5 transition-colors"
+            >
+              Alle ansehen
+            </Link>
+          </header>
+
+          {/* Grid: lb1 large (col-span-2), lb2, lb3 | lb4 wide (col-span-2), lb5 */}
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+            {/* Row 1 */}
+            <div className="relative col-span-2 md:col-span-2 aspect-[16/9] overflow-hidden bg-paper3">
+              <Image
+                src="/photos/lb1.jpg"
+                alt="Lookbook – featured look"
+                fill
+                sizes="(min-width: 768px) 66vw, 100vw"
+                className="object-cover"
+              />
+            </div>
+            <div className="relative aspect-square overflow-hidden bg-paper3">
+              <Image
+                src="/photos/lb2.jpg"
+                alt="Lookbook – look 2"
+                fill
+                sizes="(min-width: 768px) 33vw, 50vw"
+                className="object-cover"
+              />
+            </div>
+
+            {/* Row 2 */}
+            <div className="relative aspect-square overflow-hidden bg-paper3">
+              <Image
+                src="/photos/lb3.jpg"
+                alt="Lookbook – look 3"
+                fill
+                sizes="(min-width: 768px) 33vw, 50vw"
+                className="object-cover"
+              />
+            </div>
+            <div className="relative col-span-2 md:col-span-2 aspect-[16/9] overflow-hidden bg-paper3">
+              <Image
+                src="/photos/lb4.jpg"
+                alt="Lookbook – wide look"
+                fill
+                sizes="(min-width: 768px) 66vw, 100vw"
+                className="object-cover"
+              />
+            </div>
+
+            {/* Row 3 */}
+            <div className="relative col-span-2 md:col-span-3 aspect-[21/9] overflow-hidden bg-paper3">
+              <Image
+                src="/photos/lb5.jpg"
+                alt="Lookbook – panorama look"
+                fill
+                sizes="100vw"
+                className="object-cover"
+              />
+            </div>
+          </div>
         </div>
       </section>
 
