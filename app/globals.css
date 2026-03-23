@@ -42,6 +42,12 @@ h1, h2, h3, h4, h5, h6 {
   transform: translateY(0);
 }
 
+/* Product detail: staggered fade-in from right */
+@keyframes fadeInRight {
+  from { opacity: 0; transform: translateX(1.25rem); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
 /* Lookbook grid: explicit row heights on desktop */
 @media (min-width: 1024px) {
   .lookbook-grid {
