@@ -147,7 +147,11 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
               {/* Main image */}
               <div
                 className="relative aspect-[4/5] group overflow-hidden"
-                style={{ backgroundColor: "var(--color-paper2)" }}
+                style={{
+                  backgroundColor: "#ffffff",
+                  borderRadius: "12px",
+                  boxShadow: "0 2px 16px rgba(0,0,0,0.06)",
+                }}
               >
                 {/* Padded inner frame — image stays centered with breathing room */}
                 <div className="absolute inset-6 flex items-center justify-center overflow-hidden">
