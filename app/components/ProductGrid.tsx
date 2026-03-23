@@ -105,7 +105,7 @@ export default function ProductGrid({ initialProducts }: { initialProducts: WooP
 
             return (
               <li key={p.id} className="border border-paper3">
-                <Link href={`/shop/${p.id}`} className="group block">
+                <Link href={`/shop/${p.slug}`} className="group block">
                   <div className="relative aspect-square bg-paper3 overflow-hidden">
                     {image ? (
                       <Image
