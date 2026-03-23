@@ -145,32 +145,38 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
             {/* ── IMAGE GALLERY (left 55%) ─────────────────────────── */}
             <div>
               {/* Main image */}
-              <div className="relative aspect-[4/5] bg-paper3 overflow-hidden group">
-                {images[activeImg]?.src ? (
-                  <Image
-                    key={activeImg}
-                    src={images[activeImg].src}
-                    alt={images[activeImg].alt || product.name}
-                    fill
-                    sizes="(min-width: 1024px) 55vw, 100vw"
-                    className={[
-                      "object-cover transition-all duration-700",
-                      "group-hover:scale-110",
-                      imgFading ? "opacity-0" : "opacity-100",
-                    ].join(" ")}
-                    priority
-                  />
-                ) : (
-                  <div className="w-full h-full bg-paper3" />
-                )}
+              <div
+                className="relative aspect-[4/5] group overflow-hidden"
+                style={{ backgroundColor: "var(--color-paper2)" }}
+              >
+                {/* Padded inner frame — image stays centered with breathing room */}
+                <div className="absolute inset-6 flex items-center justify-center overflow-hidden">
+                  {images[activeImg]?.src ? (
+                    <Image
+                      key={activeImg}
+                      src={images[activeImg].src}
+                      alt={images[activeImg].alt || product.name}
+                      fill
+                      sizes="(min-width: 1024px) 55vw, 100vw"
+                      className={[
+                        "object-contain transition-all duration-700",
+                        "group-hover:scale-110",
+                        imgFading ? "opacity-0" : "opacity-100",
+                      ].join(" ")}
+                      priority
+                    />
+                  ) : (
+                    <div className="w-full h-full" />
+                  )}
+                </div>
 
                 {isOnSale && (
-                  <span className="absolute top-4 left-4 font-body text-[9px] tracking-widest uppercase px-3 py-1 bg-sage text-paper">
+                  <span className="absolute top-4 left-4 font-body text-[9px] tracking-widest uppercase px-3 py-1 bg-sage text-paper z-10">
                     Sale
                   </span>
                 )}
                 {!inStock && (
-                  <div className="absolute inset-0 bg-paper/70 flex items-center justify-center">
+                  <div className="absolute inset-0 bg-paper/70 flex items-center justify-center z-10">
                     <span className="font-body text-xs tracking-[0.3em] uppercase text-ink3 border border-ink3 px-5 py-2">
                       Ausverkauft
                     </span>
