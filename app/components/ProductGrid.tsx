@@ -6,12 +6,18 @@ import { useState, useEffect } from "react";
 import type { WooProduct } from "@/lib/woocommerce";
 
 const TABS = [
-  { label: "Alle",      tags: [] },
+  { label: "Alle",      tags: [] as string[] },
   { label: "Timeless",  tags: ["timeless"] },
   { label: "REDEFINED", tags: ["redefined", "redifined"] },
   { label: "Oversized", tags: ["oversized"] },
   { label: "T-Shirts",  tags: ["t-shirt"] },
 ];
+
+async function fetchByTag(slug: string): Promise<WooProduct[]> {
+  const res = await fetch(`/api/products?tag=${encodeURIComponent(slug)}`);
+  if (!res.ok) return [];
+  return res.json();
+}
 
 export default function ProductGrid({ initialProducts }: { initialProducts: WooProduct[] }) {
   const [activeLabel, setActiveLabel] = useState("Alle");
@@ -19,8 +25,9 @@ export default function ProductGrid({ initialProducts }: { initialProducts: WooP
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const tab = TABS.find((t) => t.label === activeLabel);
-    if (!tab || tab.tags.length === 0) {
+    const tab = TABS.find((t) => t.label === activeLabel)!;
+
+    if (tab.tags.length === 0) {
       setProducts(initialProducts);
       return;
     }
@@ -28,13 +35,17 @@ export default function ProductGrid({ initialProducts }: { initialProducts: WooP
     let cancelled = false;
     setLoading(true);
 
-    const url = "/api/products?" + tab.tags.map((t) => `tag=${encodeURIComponent(t)}`).join("&");
-
-    fetch(url)
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((data: WooProduct[]) => {
+    // Fetch each tag slug separately in parallel, then merge + deduplicate by id
+    Promise.all(tab.tags.map(fetchByTag))
+      .then((results) => {
+        const seen = new Set<number>();
+        const merged = results.flat().filter((p) => {
+          if (seen.has(p.id)) return false;
+          seen.add(p.id);
+          return true;
+        });
         if (!cancelled) {
-          setProducts(data);
+          setProducts(merged);
           setLoading(false);
         }
       })
@@ -136,7 +147,7 @@ export default function ProductGrid({ initialProducts }: { initialProducts: WooP
 
           {products.length === 0 && (
             <li className="col-span-full py-16 text-center font-body text-sm text-ink3">
-              Keine Produkte in dieser Kollektion.
+              Keine Produkte gefunden.
             </li>
           )}
         </ul>

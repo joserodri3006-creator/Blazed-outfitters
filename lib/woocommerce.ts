@@ -53,12 +53,23 @@ export async function getProducts(): Promise<WooProduct[]> {
   return mapProducts(await res.json());
 }
 
-export async function getProductsByTag(tag: string): Promise<WooProduct[]> {
+export async function getProductsByTag(slug: string): Promise<WooProduct[]> {
   const headers = getAuthHeaders();
   if (!headers) return [];
 
+  // WooCommerce products endpoint requires a numeric tag ID, not a slug.
+  // Resolve slug → ID first via the tags endpoint.
+  const tagRes = await fetch(
+    `${process.env.WOOCOMMERCE_URL}/wp-json/wc/v3/products/tags?slug=${encodeURIComponent(slug)}`,
+    { headers, cache: "no-store" }
+  );
+  if (!tagRes.ok) return [];
+  const tagData: { id: number }[] = await tagRes.json();
+  const tagId = tagData[0]?.id;
+  if (!tagId) return [];
+
   const res = await fetch(
-    `${getBaseUrl()}?tag=${encodeURIComponent(tag)}&per_page=8`,
+    `${getBaseUrl()}?tag=${tagId}&per_page=100`,
     { headers, cache: "no-store" }
   );
 
