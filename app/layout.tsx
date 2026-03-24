@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant, Jost } from "next/font/google";
 import Link from "next/link";
+import CookieBanner from "@/app/components/CookieBanner";
 import "./globals.css";
 
 const cormorant = Cormorant({
@@ -79,6 +80,69 @@ function CartIcon() {
   );
 }
 
+function Footer() {
+  return (
+    <footer className="bg-ink text-paper mt-auto">
+      <div className="max-w-7xl mx-auto px-6 py-12">
+        <div className="flex flex-col md:flex-row justify-between gap-8">
+          {/* Brand */}
+          <div>
+            <p className="font-heading text-xl tracking-widest uppercase mb-2">Blazed Outfitters</p>
+            <p className="font-body text-xs text-tan leading-relaxed max-w-[220px]">
+              Premium streetwear — curated with intention.
+            </p>
+          </div>
+
+          {/* Links */}
+          <div className="flex flex-col sm:flex-row gap-8">
+            <div>
+              <p className="font-body text-[9px] tracking-[0.3em] uppercase text-tan mb-3">Shop</p>
+              <ul className="space-y-2">
+                {[
+                  { label: "Shop", href: "/shop" },
+                  { label: "Kundenservice", href: "/kundenservice" },
+                ].map(({ label, href }) => (
+                  <li key={href}>
+                    <Link href={href} className="font-body text-xs text-paper/70 hover:text-paper transition-colors">
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p className="font-body text-[9px] tracking-[0.3em] uppercase text-tan mb-3">Rechtliches</p>
+              <ul className="space-y-2">
+                {[
+                  { label: "Impressum", href: "/impressum" },
+                  { label: "Datenschutz", href: "/datenschutz" },
+                  { label: "AGB", href: "/agb" },
+                  { label: "Cookies", href: "/cookies" },
+                ].map(({ label, href }) => (
+                  <li key={href}>
+                    <Link href={href} className="font-body text-xs text-paper/70 hover:text-paper transition-colors">
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div className="border-t border-paper/10 mt-10 pt-6 flex flex-col sm:flex-row justify-between gap-2">
+          <p className="font-body text-[10px] text-tan">
+            © {new Date().getFullYear()} R&amp;C Lifestyle UG (haftungsbeschränkt)
+          </p>
+          <p className="font-body text-[10px] text-tan">
+            Made in Frankfurt
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -92,6 +156,8 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-paper text-ink antialiased">
         <Nav />
         {children}
+        <Footer />
+        <CookieBanner />
       </body>
     </html>
   );
