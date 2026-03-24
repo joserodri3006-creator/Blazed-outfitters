@@ -3,9 +3,14 @@ export interface WooProduct {
   name: string;
   slug: string;
   price: string;
+  regular_price: string;
+  sale_price: string;
   images: { src: string; alt: string }[];
   categories: { id: number; name: string; slug: string }[];
+  tags: { id: number; name: string; slug: string }[];
+  attributes: { id: number; name: string; options: string[] }[];
   stock_status: "instock" | "outofstock" | "onbackorder";
+  stock_quantity: number | null;
 }
 
 export interface WooProductDetail {
@@ -26,6 +31,17 @@ export interface WooProductDetail {
   variations: number[];
 }
 
+export interface ProductFilterParams {
+  page?: number;
+  per_page?: number;
+  tag?: string | null;
+  orderby?: string;
+  order?: string;
+  search?: string;
+}
+
+/* ── private helpers ─────────────────────────────────────────────────── */
+
 function getAuthHeaders(): { Authorization: string } | null {
   const url = process.env.WOOCOMMERCE_URL;
   const key = process.env.WOOCOMMERCE_KEY;
@@ -38,25 +54,54 @@ function getBaseUrl(): string {
   return `${process.env.WOOCOMMERCE_URL}/wp-json/wc/v3/products`;
 }
 
+async function resolveTagId(
+  slug: string,
+  headers: { Authorization: string }
+): Promise<number | null> {
+  const res = await fetch(
+    `${process.env.WOOCOMMERCE_URL}/wp-json/wc/v3/products/tags?slug=${encodeURIComponent(slug)}`,
+    { headers, cache: "no-store" }
+  );
+  if (!res.ok) return null;
+  const data: { id: number }[] = await res.json();
+  return data[0]?.id ?? null;
+}
+
 function mapProducts(data: {
   id: number;
   name: string;
   slug: string;
   price: string;
+  regular_price?: string;
+  sale_price?: string;
   images: { src: string; alt: string }[];
   categories: { id: number; name: string; slug: string }[];
+  tags?: { id: number; name: string; slug: string }[];
+  attributes?: { id: number; name: string; options?: string[] }[];
   stock_status: string;
+  stock_quantity?: number | null;
 }[]): WooProduct[] {
   return data.map((p) => ({
     id: p.id,
     name: p.name,
     slug: p.slug,
     price: p.price,
+    regular_price: p.regular_price ?? "",
+    sale_price: p.sale_price ?? "",
     images: p.images,
     categories: p.categories,
+    tags: p.tags ?? [],
+    attributes: (p.attributes ?? []).map((a) => ({
+      id: a.id,
+      name: a.name,
+      options: a.options ?? [],
+    })),
     stock_status: p.stock_status as WooProduct["stock_status"],
+    stock_quantity: p.stock_quantity ?? null,
   }));
 }
+
+/* ── public functions ────────────────────────────────────────────────── */
 
 export async function getProducts(): Promise<WooProduct[]> {
   const headers = getAuthHeaders();
@@ -74,19 +119,38 @@ export async function getProducts(): Promise<WooProduct[]> {
   return mapProducts(await res.json());
 }
 
+export async function getProductsFiltered(
+  params: ProductFilterParams = {}
+): Promise<{ products: WooProduct[]; total: number }> {
+  const headers = getAuthHeaders();
+  if (!headers) return { products: [], total: 0 };
+
+  const qs = new URLSearchParams({
+    per_page: String(params.per_page ?? 12),
+    page: String(params.page ?? 1),
+  });
+  if (params.orderby) qs.set("orderby", params.orderby);
+  if (params.order)   qs.set("order",   params.order);
+  if (params.search)  qs.set("search",  params.search);
+
+  if (params.tag) {
+    const tagId = await resolveTagId(params.tag, headers);
+    if (!tagId) return { products: [], total: 0 };
+    qs.set("tag", String(tagId));
+  }
+
+  const res = await fetch(`${getBaseUrl()}?${qs}`, { headers, cache: "no-store" });
+  if (!res.ok) throw new Error(`WooCommerce API responded with ${res.status}`);
+
+  const total = parseInt(res.headers.get("X-WP-Total") ?? "0", 10);
+  return { products: mapProducts(await res.json()), total };
+}
+
 export async function getProductsByTag(slug: string): Promise<WooProduct[]> {
   const headers = getAuthHeaders();
   if (!headers) return [];
 
-  // WooCommerce products endpoint requires a numeric tag ID, not a slug.
-  // Resolve slug → ID first via the tags endpoint.
-  const tagRes = await fetch(
-    `${process.env.WOOCOMMERCE_URL}/wp-json/wc/v3/products/tags?slug=${encodeURIComponent(slug)}`,
-    { headers, cache: "no-store" }
-  );
-  if (!tagRes.ok) return [];
-  const tagData: { id: number }[] = await tagRes.json();
-  const tagId = tagData[0]?.id;
+  const tagId = await resolveTagId(slug, headers);
   if (!tagId) return [];
 
   const res = await fetch(

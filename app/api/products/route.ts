@@ -1,14 +1,24 @@
-import { NextRequest } from "next/server";
-import { getProducts, getProductsByTag } from "@/lib/woocommerce";
+import { NextRequest, NextResponse } from "next/server";
+import { getProductsFiltered } from "@/lib/woocommerce";
 
 export async function GET(request: NextRequest) {
-  const tag = request.nextUrl.searchParams.get("tag");
+  const sp = request.nextUrl.searchParams;
 
   try {
-    const products = tag ? await getProductsByTag(tag) : await getProducts();
-    return Response.json(products);
+    const { products, total } = await getProductsFiltered({
+      tag:      sp.get("tag")      ?? undefined,
+      page:     parseInt(sp.get("page")     ?? "1",  10),
+      per_page: parseInt(sp.get("per_page") ?? "12", 10),
+      orderby:  sp.get("orderby") ?? undefined,
+      order:    sp.get("order")   ?? undefined,
+      search:   sp.get("search")  ?? undefined,
+    });
+
+    return NextResponse.json(products, {
+      headers: { "X-Total-Count": String(total) },
+    });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";
-    return Response.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
