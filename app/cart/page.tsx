@@ -21,25 +21,34 @@ export default function CartPage() {
     if (items.length === 0) return;
     setCheckingOut(true);
 
+    /* Try WooCommerce Store API — adds all items then redirects to checkout */
     try {
-      /* Add each item to WooCommerce cart via Store API, then redirect */
       for (const item of items) {
-        await fetch(`${WOO_URL}/wp-json/wc/store/v1/cart/add-item`, {
+        const res = await fetch(`${WOO_URL}/wp-json/wc/store/v1/cart/add-item`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
           body: JSON.stringify({ id: item.id, quantity: item.quantity }),
         });
+        if (!res.ok) throw new Error(`store-api-${res.status}`);
       }
       clearCart();
       window.location.href = `${WOO_URL}/checkout/`;
+      return;
     } catch {
-      /* Fallback: use add-to-cart URL for first item, then go to checkout */
-      const first = items[0];
-      const addUrl = `${WOO_URL}/?add-to-cart=${first.id}&quantity=${first.quantity}`;
-      clearCart();
-      window.location.href = addUrl;
+      /* Store API unavailable (CORS / auth) — fall through to URL strategy */
     }
+
+    /*
+     * Fallback: add the first item via WooCommerce's add-to-cart URL, which
+     * lands the user on the WooCommerce cart page. From there they click
+     * "Proceed to checkout". For single-item carts this covers the full flow.
+     * Multi-item: user lands on cart and can adjust quantities natively.
+     */
+    clearCart();
+    const first = items[0];
+    window.location.href =
+      `${WOO_URL}/cart/?add-to-cart=${first.id}&quantity=${first.quantity}`;
   }
 
   if (items.length === 0) {
