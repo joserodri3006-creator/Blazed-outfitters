@@ -3,6 +3,7 @@ import { Cormorant, Jost } from "next/font/google";
 import Link from "next/link";
 import Nav from "@/app/components/Nav";
 import CookieBanner from "@/app/components/CookieBanner";
+import ShoppingAssistant from "@/app/components/ShoppingAssistant";
 import { CartProvider } from "@/context/CartContext";
 import "./globals.css";
 
@@ -221,6 +222,7 @@ export default function RootLayout({
           {children}
           <Footer />
           <CookieBanner />
+          <ShoppingAssistant />
         </CartProvider>
       </body>
     </html>
