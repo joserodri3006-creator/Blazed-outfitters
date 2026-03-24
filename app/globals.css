@@ -58,6 +58,11 @@ h1, h2, h3, h4, h5, h6 {
   to   { opacity: 1; transform: translateX(0); }
 }
 
+/* ── Google Translate: hide default banner & offset ─────────────────── */
+.goog-te-banner-frame { display: none !important; }
+.skiptranslate        { display: none !important; }
+body                  { top: 0 !important; }
+
 /* Lookbook grid: explicit row heights on desktop */
 @media (min-width: 1024px) {
   .lookbook-grid {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant, Jost } from "next/font/google";
 import Link from "next/link";
+import Script from "next/script";
 import Nav from "@/app/components/Nav";
 import CookieBanner from "@/app/components/CookieBanner";
 import { CartProvider } from "@/context/CartContext";
@@ -207,6 +208,25 @@ export default function RootLayout({
           <Footer />
           <CookieBanner />
         </CartProvider>
+
+        {/* Google Translate: hidden mount point */}
+        <div id="google_translate_element" style={{ display: "none" }} />
+
+        {/* Init callback — must be defined before the Google script executes */}
+        <Script id="google-translate-init" strategy="beforeInteractive">{`
+          function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+              pageLanguage: 'de',
+              includedLanguages: 'en,nl,fr,es,it,pl,tr',
+              layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+              autoDisplay: false
+            }, 'google_translate_element');
+          }
+        `}</Script>
+        <Script
+          src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );
