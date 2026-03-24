@@ -19,7 +19,13 @@ export default function CartPage() {
 
   function handleCheckout() {
     const item = items[0];
-    window.location.href = `https://blazedoutfitters.com/warenkorb/?add-to-cart=${item.id}&quantity=${item.quantity}`;
+    const url = new URL("https://blazedoutfitters.com/warenkorb/");
+    url.searchParams.set("add-to-cart", String(item.id));
+    url.searchParams.set("quantity", String(item.quantity));
+    if (item.variation_id) {
+      url.searchParams.set("variation_id", String(item.variation_id));
+    }
+    window.location.href = url.toString();
   }
 
   if (items.length === 0) {

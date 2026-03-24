@@ -9,6 +9,7 @@ export interface CartItem {
   color: string;
   quantity: number;
   slug: string;
+  variation_id?: number;
 }
 
 function itemKey(id: number, size: string, color: string): string {

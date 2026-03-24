@@ -13,11 +13,22 @@ export interface WooProduct {
   stock_quantity: number | null;
 }
 
+export interface WooVariation {
+  id: number;
+  price: string;
+  regular_price: string;
+  sale_price: string;
+  stock_status: "instock" | "outofstock" | "onbackorder";
+  image: { src: string; alt: string } | null;
+  attributes: { id: number; name: string; option: string }[];
+}
+
 export interface WooProductDetail {
   id: number;
   name: string;
   slug: string;
   permalink: string;
+  type: string;
   price: string;
   regular_price: string;
   sale_price: string;
@@ -29,6 +40,7 @@ export interface WooProductDetail {
   attributes: { id: number; name: string; options: string[]; variation: boolean }[];
   stock_status: "instock" | "outofstock" | "onbackorder";
   variations: number[];
+  variationData: WooVariation[];
 }
 
 export interface ProductFilterParams {
@@ -162,6 +174,37 @@ export async function getProductsByTag(slug: string): Promise<WooProduct[]> {
   return mapProducts(await res.json());
 }
 
+export async function getProductVariations(productId: number): Promise<WooVariation[]> {
+  const headers = getAuthHeaders();
+  if (!headers) return [];
+
+  const res = await fetch(
+    `${getBaseUrl()}/${productId}/variations?per_page=100`,
+    { headers, cache: "no-store" }
+  );
+  if (!res.ok) return [];
+
+  const data: {
+    id: number;
+    price: string;
+    regular_price: string;
+    sale_price: string;
+    stock_status: string;
+    image: { src: string; alt: string } | null;
+    attributes: { id: number; name: string; option: string }[];
+  }[] = await res.json();
+
+  return data.map((v) => ({
+    id: v.id,
+    price: v.price,
+    regular_price: v.regular_price,
+    sale_price: v.sale_price,
+    stock_status: v.stock_status as WooVariation["stock_status"],
+    image: v.image ?? null,
+    attributes: v.attributes,
+  }));
+}
+
 export async function getProductBySlug(slug: string): Promise<WooProductDetail | null> {
   const headers = getAuthHeaders();
   if (!headers) return null;
@@ -177,6 +220,7 @@ export async function getProductBySlug(slug: string): Promise<WooProductDetail |
     name: string;
     slug: string;
     permalink: string;
+    type: string;
     price: string;
     regular_price: string;
     sale_price: string;
@@ -193,11 +237,14 @@ export async function getProductBySlug(slug: string): Promise<WooProductDetail |
   const p = data[0];
   if (!p) return null;
 
+  const variationData = p.type === "variable" ? await getProductVariations(p.id) : [];
+
   return {
     id: p.id,
     name: p.name,
     slug: p.slug,
     permalink: p.permalink,
+    type: p.type,
     price: p.price,
     regular_price: p.regular_price,
     sale_price: p.sale_price,
@@ -209,6 +256,7 @@ export async function getProductBySlug(slug: string): Promise<WooProductDetail |
     attributes: p.attributes,
     stock_status: p.stock_status as WooProductDetail["stock_status"],
     variations: p.variations,
+    variationData,
   };
 }
 

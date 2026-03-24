@@ -3,24 +3,30 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
-import type { WooProductDetail } from "@/lib/woocommerce";
+import type { WooProductDetail, WooVariation } from "@/lib/woocommerce";
 import { useCart } from "@/context/CartContext";
+import { colorToHex, isLightColor } from "@/lib/colors";
 
-/* ── constants ────────────────────────────────────────────────────────── */
+/* ── helpers ──────────────────────────────────────────────────────────── */
 
-const COLOR_MAP: Record<string, string> = {
-  black: "#1C1914",   schwarz: "#1C1914",
-  white: "#F5F0E8",   weiß: "#F5F0E8",
-  grey: "#9B9490",    gray: "#9B9490",    grau: "#9B9490",
-  green: "#4A6B52",   grün: "#4A6B52",
-  olive: "#6B7B4A",
-  sand: "#C4B9AC",    beige: "#D5CCC0",   cream: "#EDE8DF",
-  navy: "#1E2D40",
-  brown: "#7A5C3E",   braun: "#7A5C3E",
-  red: "#8B3A3A",     rot: "#8B3A3A",
-  blue: "#3A5A8B",    blau: "#3A5A8B",
-  pink: "#C47A8A",    rosa: "#C47A8A",
-};
+function findVariation(
+  variations: WooVariation[],
+  size: string | null,
+  color: string | null
+): WooVariation | null {
+  if (!variations.length) return null;
+  return (
+    variations.find((v) => {
+      const sizeMatch =
+        !size ||
+        v.attributes.some((a) => /size|größe|grosse/i.test(a.name) && a.option === size);
+      const colorMatch =
+        !color ||
+        v.attributes.some((a) => /color|farbe/i.test(a.name) && a.option === color);
+      return sizeMatch && colorMatch;
+    }) ?? null
+  );
+}
 
 const ACCORDIONS = [
   {
@@ -71,18 +77,50 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
   const [sizeError, setSizeError]         = useState(false);
   const ctaRef = useRef<HTMLButtonElement>(null);
 
-  const inStock  = product.stock_status === "instock";
+  const isVariable = product.variationData.length > 0;
+
+  /* Derive color + size options from actual variations when variable */
+  const colorOptions: string[] = isVariable
+    ? [...new Set(
+        product.variationData.flatMap((v) =>
+          v.attributes
+            .filter((a) => /color|farbe/i.test(a.name))
+            .map((a) => a.option)
+        )
+      )]
+    : product.attributes.find((a) => /color|farbe|colour/i.test(a.name))?.options ?? [];
+
+  const sizeOptions: string[] = isVariable
+    ? [...new Set(
+        product.variationData.flatMap((v) =>
+          v.attributes
+            .filter((a) => /size|größe|grosse/i.test(a.name))
+            .map((a) => a.option)
+        )
+      )]
+    : product.attributes.find((a) => /size|größe|grosse/i.test(a.name))?.options ?? [];
+
+  /* Find the variation that matches current selection */
+  const matchedVariation = isVariable
+    ? findVariation(product.variationData, selectedSize, selectedColor ?? colorOptions[0] ?? null)
+    : null;
+
+  const inStock = matchedVariation
+    ? matchedVariation.stock_status === "instock"
+    : product.stock_status === "instock";
+
+  const effectivePrice       = matchedVariation?.price       || product.price;
+  const effectiveRegular     = matchedVariation?.regular_price || product.regular_price;
+  const effectiveSale        = matchedVariation?.sale_price   || product.sale_price;
   const isOnSale = !!(
-    product.sale_price &&
-    product.regular_price &&
-    product.sale_price !== product.regular_price
+    effectiveSale &&
+    effectiveRegular &&
+    effectiveSale !== effectiveRegular
   );
 
-  const sizeAttr  = product.attributes.find((a) => /size|größe|grosse/i.test(a.name));
-  const colorAttr = product.attributes.find((a) => /color|farbe|colour/i.test(a.name));
-  const images    = product.images.length > 0 ? product.images : [{ src: "", alt: product.name }];
+  const images = product.images.length > 0 ? product.images : [{ src: "", alt: product.name }];
 
-  const displayPrice   = isOnSale ? product.sale_price : product.price;
+  const displayPrice    = isOnSale ? effectiveSale : effectivePrice;
   const displayPriceFmt = displayPrice ? `€${displayPrice}` : "";
 
   /* sticky CTA via IntersectionObserver */
@@ -99,21 +137,23 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
 
   function handleAddToCart() {
     if (!inStock) return;
-    if (sizeAttr && !selectedSize) {
+    if (sizeOptions.length > 0 && !selectedSize) {
       setSizeError(true);
       setTimeout(() => setSizeError(false), 2000);
       return;
     }
-    const price = isOnSale ? product.sale_price : product.price;
+    const price = isOnSale ? effectiveSale : effectivePrice;
+    const image = matchedVariation?.image?.src || product.images[0]?.src || "";
     addToCart({
       id: product.id,
       name: product.name,
       price: price || "0",
-      image: product.images[0]?.src ?? "",
+      image,
       size: selectedSize ?? "",
-      color: selectedColor ?? colorAttr?.options[0] ?? "",
+      color: selectedColor ?? colorOptions[0] ?? "",
       quantity: 1,
       slug: product.slug,
+      variation_id: matchedVariation?.id,
     });
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
@@ -286,15 +326,15 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
               >
                 {isOnSale ? (
                   <>
-                    <span className="font-heading text-4xl text-sage">€{product.sale_price}</span>
-                    <span className="font-body text-lg text-ink3 line-through">€{product.regular_price}</span>
+                    <span className="font-heading text-4xl text-sage">€{effectiveSale}</span>
+                    <span className="font-body text-lg text-ink3 line-through">€{effectiveRegular}</span>
                     <span className="font-body text-[9px] tracking-widest uppercase px-2 py-0.5 bg-sage/10 text-sage">
                       Rabatt
                     </span>
                   </>
                 ) : (
                   <span className="font-heading text-4xl text-ink">
-                    {product.price ? `€${product.price}` : ""}
+                    {effectivePrice ? `€${effectivePrice}` : ""}
                   </span>
                 )}
               </div>
@@ -327,18 +367,18 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
               )}
 
               {/* Color variants */}
-              {colorAttr && colorAttr.options.length > 0 && (
+              {colorOptions.length > 0 && (
                 <div
                   className="mb-6"
                   style={{ animation: "fadeInRight 0.5s ease 0.3s both" }}
                 >
                   <p className="font-body text-[10px] tracking-[0.25em] uppercase text-ink3 mb-3">
-                    Farbe: <span className="text-ink">{selectedColor ?? colorAttr.options[0]}</span>
+                    Farbe: <span className="text-ink">{selectedColor ?? colorOptions[0]}</span>
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    {colorAttr.options.map((color) => {
-                      const hex = COLOR_MAP[color.toLowerCase()] ?? "#9B9490";
-                      const active = (selectedColor ?? colorAttr.options[0]) === color;
+                    {colorOptions.map((color) => {
+                      const hex = colorToHex(color);
+                      const active = (selectedColor ?? colorOptions[0]) === color;
                       return (
                         <button
                           key={color}
@@ -351,7 +391,10 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
                               ? "ring-2 ring-offset-2 ring-ink border-paper"
                               : "border-paper3 hover:border-ink3",
                           ].join(" ")}
-                          style={{ backgroundColor: hex }}
+                          style={{
+                            backgroundColor: hex,
+                            boxShadow: isLightColor(color) ? "inset 0 0 0 1px #D5CCC0" : undefined,
+                          }}
                         />
                       );
                     })}
@@ -360,7 +403,7 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
               )}
 
               {/* Size selector */}
-              {sizeAttr && sizeAttr.options.length > 0 && (
+              {sizeOptions.length > 0 && (
                 <div
                   className="mb-6"
                   style={{ animation: "fadeInRight 0.5s ease 0.35s both" }}
@@ -375,19 +418,28 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
                     </button>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {sizeAttr.options.map((size) => {
+                    {sizeOptions.map((size) => {
                       const active = selectedSize === size;
+                      /* Check if this size is available in any variation for current color */
+                      const available = !isVariable || product.variationData.some((v) => {
+                        const sizeMatch = v.attributes.some((a) => /size|größe|grosse/i.test(a.name) && a.option === size);
+                        const colorMatch = !selectedColor || v.attributes.some((a) => /color|farbe/i.test(a.name) && a.option === selectedColor);
+                        return sizeMatch && colorMatch && v.stock_status === "instock";
+                      });
                       return (
                         <button
                           key={size}
                           onClick={() => setSelectedSize(active ? null : size)}
+                          disabled={!available}
                           className={[
                             "relative font-body text-xs tracking-widest uppercase",
                             "min-w-[3rem] h-11 px-3 border transition-all duration-150",
                             "hover:scale-105 active:scale-95",
                             active
                               ? "border-ink bg-ink text-paper"
-                              : "border-paper3 text-ink hover:border-ink",
+                              : available
+                              ? "border-paper3 text-ink hover:border-ink"
+                              : "border-paper3 text-ink3 opacity-40 cursor-not-allowed line-through",
                           ].join(" ")}
                         >
                           {size}
