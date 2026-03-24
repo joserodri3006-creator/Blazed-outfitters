@@ -1,7 +1,7 @@
 'use client';
 
 import Image from "next/image";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import type { WooProductDetail } from "@/lib/woocommerce";
 
@@ -57,6 +57,7 @@ const TRUST_BADGES = [
 /* ── component ───────────────────────────────────────────────────────── */
 
 export default function ProductDetail({ product }: { product: WooProductDetail }) {
+  const router = useRouter();
   const [activeImg, setActiveImg]         = useState(0);
   const [imgFading, setImgFading]         = useState(false);
   const [selectedSize, setSelectedSize]   = useState<string | null>(null);
@@ -119,24 +120,14 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
           </div>
         </div>
 
-        {/* Breadcrumb */}
+        {/* Back button */}
         <div className="max-w-7xl mx-auto px-6 pt-6 pb-0">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 font-body text-[10px] tracking-[0.2em] uppercase text-ink3">
-            <Link href="/shop" className="hover:text-ink transition-colors">Shop</Link>
-            <span aria-hidden="true">/</span>
-            {product.categories[0] && (
-              <>
-                <Link
-                  href={`/shop?category=${product.categories[0].slug}`}
-                  className="hover:text-ink transition-colors"
-                >
-                  {product.categories[0].name}
-                </Link>
-                <span aria-hidden="true">/</span>
-              </>
-            )}
-            <span className="text-ink truncate max-w-[180px]">{product.name}</span>
-          </nav>
+          <button
+            onClick={() => router.back()}
+            className="font-body text-[10px] tracking-[0.2em] uppercase text-ink3 hover:text-ink transition-colors"
+          >
+            ← Zurück
+          </button>
         </div>
 
         <div className="max-w-7xl mx-auto px-6 py-10">
