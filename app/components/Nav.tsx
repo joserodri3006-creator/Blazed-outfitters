@@ -32,23 +32,7 @@ export default function Nav() {
         </ul>
 
         {/* Language / Google Translate */}
-        <button
-          onClick={() => {
-            const select = document.querySelector<HTMLSelectElement>(".goog-te-combo");
-            if (select) {
-              select.focus();
-              select.click();
-            }
-          }}
-          aria-label="Sprache wechseln"
-          className="hidden sm:flex items-center gap-1.5 text-ink3 hover:text-ink transition-colors"
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" />
-            <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-          </svg>
-          <span className="font-body text-[10px] tracking-widest uppercase">DE</span>
-        </button>
+        <div id="google_translate_element" className="hidden sm:block" />
 
         {/* Cart icon with count badge */}
         <Link

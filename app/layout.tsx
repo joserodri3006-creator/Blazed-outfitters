@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant, Jost } from "next/font/google";
 import Link from "next/link";
-import Script from "next/script";
 import Nav from "@/app/components/Nav";
 import CookieBanner from "@/app/components/CookieBanner";
 import { CartProvider } from "@/context/CartContext";
@@ -201,19 +200,9 @@ export default function RootLayout({
       lang="en"
       className={`${cormorant.variable} ${jost.variable} h-full`}
     >
-      <body className="min-h-full flex flex-col bg-paper text-ink antialiased">
-        <CartProvider>
-          <Nav />
-          {children}
-          <Footer />
-          <CookieBanner />
-        </CartProvider>
-
-        {/* Google Translate: hidden mount point */}
-        <div id="google_translate_element" style={{ display: "none" }} />
-
-        {/* Init callback — must be defined before the Google script executes */}
-        <Script id="google-translate-init" strategy="beforeInteractive">{`
+      <head>
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script dangerouslySetInnerHTML={{ __html: `
           function googleTranslateElementInit() {
             new google.translate.TranslateElement({
               pageLanguage: 'de',
@@ -222,11 +211,17 @@ export default function RootLayout({
               autoDisplay: false
             }, 'google_translate_element');
           }
-        `}</Script>
-        <Script
-          src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
-          strategy="afterInteractive"
-        />
+        `}} />
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" />
+      </head>
+      <body className="min-h-full flex flex-col bg-paper text-ink antialiased">
+        <CartProvider>
+          <Nav />
+          {children}
+          <Footer />
+          <CookieBanner />
+        </CartProvider>
       </body>
     </html>
   );
