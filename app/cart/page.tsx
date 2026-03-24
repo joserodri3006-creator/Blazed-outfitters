@@ -17,16 +17,22 @@ export default function CartPage() {
   const { items, removeFromCart, updateQuantity, clearCart, total } = useCart();
   const [checkingOut, setCheckingOut] = useState(false);
 
-  function handleCheckout() {
+  async function handleCheckout() {
     if (items.length === 0) return;
     setCheckingOut(true);
 
-    const params = items
-      .map((item) => `add-to-cart=${item.id}&quantity=${item.quantity}`)
-      .join("&");
+    /* Add all items to WooCommerce cart silently (no-cors, session cookie) */
+    await Promise.all(
+      items.map((item) =>
+        fetch(
+          `${WOO_URL}/?add-to-cart=${item.id}&quantity=${item.quantity}`,
+          { mode: "no-cors", credentials: "include" }
+        )
+      )
+    );
 
     clearCart();
-    window.location.href = `${WOO_URL}/checkout/?${params}`;
+    window.location.href = `${WOO_URL}/checkout/`;
   }
 
   if (items.length === 0) {
