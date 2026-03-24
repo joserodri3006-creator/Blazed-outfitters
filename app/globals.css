@@ -89,6 +89,40 @@ body { top: 0 !important; }
 .goog-te-gadget-simple img { display: none !important; }
 .goog-te-gadget-simple .goog-te-menu-value span:last-child { display: none !important; }
 
+/* ── Google Translate: style dropdown menu ──────────────────────────── */
+.goog-te-menu-frame {
+  box-shadow: 0 4px 24px rgba(28,25,20,0.12) !important;
+  border: 1px solid #D5CCC0 !important;
+  border-radius: 0 !important;
+}
+
+.goog-te-menu2 {
+  background: #EDE8DF !important;
+  padding: 8px 0 !important;
+}
+
+.goog-te-menu2-item div,
+.goog-te-menu2-item:link div,
+.goog-te-menu2-item:visited div {
+  font-family: 'Jost', sans-serif !important;
+  font-size: 11px !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  color: #6B6358 !important;
+  padding: 10px 20px !important;
+  background: #EDE8DF !important;
+}
+
+.goog-te-menu2-item:hover div {
+  background: #E4DDD2 !important;
+  color: #1C1914 !important;
+}
+
+.goog-te-menu2-item-selected div {
+  color: #4A6B52 !important;
+  background: #E4DDD2 !important;
+}
+
 /* Lookbook grid: explicit row heights on desktop */
 @media (min-width: 1024px) {
   .lookbook-grid {
