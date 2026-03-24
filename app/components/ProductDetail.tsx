@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import type { WooProductDetail } from "@/lib/woocommerce";
+import { useCart } from "@/context/CartContext";
 
 /* ── constants ────────────────────────────────────────────────────────── */
 
@@ -58,6 +59,7 @@ const TRUST_BADGES = [
 
 export default function ProductDetail({ product }: { product: WooProductDetail }) {
   const router = useRouter();
+  const { addToCart } = useCart();
   const [activeImg, setActiveImg]         = useState(0);
   const [imgFading, setImgFading]         = useState(false);
   const [selectedSize, setSelectedSize]   = useState<string | null>(null);
@@ -65,7 +67,9 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
   const [openAccordion, setOpenAccordion] = useState<string | null>(null);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [stickyVisible, setStickyVisible] = useState(false);
-  const ctaRef = useRef<HTMLAnchorElement>(null);
+  const [added, setAdded]                 = useState(false);
+  const [sizeError, setSizeError]         = useState(false);
+  const ctaRef = useRef<HTMLButtonElement>(null);
 
   const inStock  = product.stock_status === "instock";
   const isOnSale = !!(
@@ -92,6 +96,28 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
     io.observe(el);
     return () => io.disconnect();
   }, []);
+
+  function handleAddToCart() {
+    if (!inStock) return;
+    if (sizeAttr && !selectedSize) {
+      setSizeError(true);
+      setTimeout(() => setSizeError(false), 2000);
+      return;
+    }
+    const price = isOnSale ? product.sale_price : product.price;
+    addToCart({
+      id: product.id,
+      name: product.name,
+      price: price || "0",
+      image: product.images[0]?.src ?? "",
+      size: selectedSize ?? "",
+      color: selectedColor ?? colorAttr?.options[0] ?? "",
+      quantity: 1,
+      slug: product.slug,
+    });
+    setAdded(true);
+    setTimeout(() => setAdded(false), 2000);
+  }
 
   function switchImage(idx: number) {
     if (idx === activeImg) return;
@@ -372,28 +398,44 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
                 </div>
               )}
 
+              {/* Size error */}
+              {sizeError && (
+                <p className="font-body text-[10px] tracking-widest uppercase text-red-500 mb-2">
+                  Bitte wähle zuerst eine Größe
+                </p>
+              )}
+
               {/* CTA buttons */}
               <div
                 className="space-y-3"
                 style={{ animation: "fadeInRight 0.5s ease 0.4s both" }}
               >
-                <a
+                <button
                   ref={ctaRef}
-                  href={product.permalink}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  onClick={handleAddToCart}
+                  disabled={!inStock}
                   className={[
-                    "flex items-center justify-center w-full h-14",
+                    "flex items-center justify-center gap-2 w-full h-14",
                     "font-body text-xs tracking-[0.25em] uppercase",
                     "transition-all duration-200 active:scale-[0.98]",
-                    inStock
+                    added
+                      ? "bg-sage text-paper"
+                      : inStock
                       ? "bg-ink text-paper hover:bg-sage hover:-translate-y-0.5 shadow-sm hover:shadow-md"
-                      : "bg-paper3 text-ink3 pointer-events-none",
+                      : "bg-paper3 text-ink3 cursor-not-allowed",
                   ].join(" ")}
-                  aria-disabled={!inStock}
                 >
-                  {inStock ? "In den Warenkorb" : "Ausverkauft"}
-                </a>
+                  {added ? (
+                    <>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                      Zum Warenkorb hinzugefügt
+                    </>
+                  ) : inStock ? (
+                    "In den Warenkorb"
+                  ) : (
+                    "Ausverkauft"
+                  )}
+                </button>
 
                 <a
                   href={product.permalink}
@@ -506,14 +548,26 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
             <p className="font-heading text-lg text-paper leading-tight truncate">{product.name}</p>
             <p className="font-body text-xs text-ink3">{displayPriceFmt}</p>
           </div>
-          <a
-            href={product.permalink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="shrink-0 inline-flex items-center justify-center h-11 px-8 bg-paper text-ink font-body text-xs tracking-widest uppercase hover:bg-sage hover:text-paper transition-colors"
+          <button
+            onClick={handleAddToCart}
+            disabled={!inStock}
+            className={[
+              "shrink-0 inline-flex items-center justify-center gap-2 h-11 px-8",
+              "font-body text-xs tracking-widest uppercase transition-colors",
+              added
+                ? "bg-sage text-paper"
+                : "bg-paper text-ink hover:bg-sage hover:text-paper",
+            ].join(" ")}
           >
-            In den Warenkorb
-          </a>
+            {added ? (
+              <>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                Hinzugefügt
+              </>
+            ) : (
+              "In den Warenkorb"
+            )}
+          </button>
         </div>
       </div>
 
