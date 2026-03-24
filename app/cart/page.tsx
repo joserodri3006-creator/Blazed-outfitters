@@ -17,35 +17,16 @@ export default function CartPage() {
   const { items, removeFromCart, updateQuantity, clearCart, total } = useCart();
   const [checkingOut, setCheckingOut] = useState(false);
 
-  async function handleCheckout() {
+  function handleCheckout() {
     if (items.length === 0) return;
     setCheckingOut(true);
 
-    try {
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          items: items.map(({ id, quantity, size, color }) => ({
-            id,
-            quantity,
-            size,
-            color,
-          })),
-        }),
-      });
+    const params = items
+      .map((item) => `add-to-cart=${item.id}&quantity=${item.quantity}`)
+      .join("&");
 
-      if (!res.ok) throw new Error(`api-${res.status}`);
-
-      const { payUrl } = await res.json();
-      clearCart();
-      window.location.href = payUrl;
-    } catch {
-      /* Fallback: add first item via WooCommerce URL then send to checkout */
-      const first = items[0];
-      clearCart();
-      window.location.href = `${WOO_URL}/?add-to-cart=${first.id}&quantity=${first.quantity}&redirect_to_checkout=true`;
-    }
+    clearCart();
+    window.location.href = `${WOO_URL}/checkout/?${params}`;
   }
 
   if (items.length === 0) {
