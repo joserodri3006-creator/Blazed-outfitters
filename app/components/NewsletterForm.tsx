@@ -4,21 +4,34 @@ import { useState } from "react";
 
 export default function NewsletterForm() {
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!email) return;
-    // TODO: wire to mailing list API
-    setStatus("success");
-    setEmail("");
+    setStatus("loading");
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      if (res.ok) {
+        setStatus("success");
+        setEmail("");
+      } else {
+        setStatus("error");
+      }
+    } catch {
+      setStatus("error");
+    }
   }
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 w-full max-w-md mx-auto">
       {status === "success" ? (
         <p className="font-body text-sm text-sage tracking-wide w-full text-center py-3">
-          Willkommen im Inner Circle. ✓
+          Danke! Du erhältst bald News von uns. ✓
         </p>
       ) : (
         <>
@@ -32,10 +45,16 @@ export default function NewsletterForm() {
           />
           <button
             type="submit"
-            className="h-12 px-8 bg-paper text-ink font-body text-xs tracking-widest uppercase hover:bg-paper3 transition-colors whitespace-nowrap"
+            disabled={status === "loading"}
+            className="h-12 px-8 bg-paper text-ink font-body text-xs tracking-widest uppercase hover:bg-paper3 transition-colors whitespace-nowrap disabled:opacity-60"
           >
-            Anmelden
+            {status === "loading" ? "…" : "Anmelden"}
           </button>
+          {status === "error" && (
+            <p className="font-body text-[10px] text-red-400 mt-1 w-full text-center sm:absolute sm:mt-0 sm:top-full sm:pt-2">
+              Fehler. Bitte versuche es später.
+            </p>
+          )}
         </>
       )}
     </form>

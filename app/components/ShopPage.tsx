@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Fragment, useState, useEffect, useRef } from "react";
 import type { WooProduct } from "@/lib/woocommerce";
+import { colorToHex, isLightColor, getProductColors } from "@/lib/colors";
 
 /* ── constants ───────────────────────────────────────────────────────── */
 
@@ -23,18 +24,6 @@ const SORT_OPTIONS = [
   { label: "Preis ↓",  orderby: "price",       order: "desc" },
 ];
 
-const COLOR_MAP: Record<string, string> = {
-  black: "#1C1914", schwarz: "#1C1914",
-  white: "#F5F0E8", weiß: "#F5F0E8",
-  grey: "#9B9490",  gray: "#9B9490",  grau: "#9B9490",
-  green: "#4A6B52", grün: "#4A6B52",
-  olive: "#6B7B4A",
-  sand: "#C4B9AC",  beige: "#D5CCC0",
-  navy: "#1E2D40",
-  brown: "#7A5C3E", braun: "#7A5C3E",
-  red: "#8B3A3A",   rot: "#8B3A3A",
-  blue: "#3A5A8B",  blau: "#3A5A8B",
-};
 
 const PER_PAGE = 12;
 
@@ -105,7 +94,7 @@ function ShopCard({
                 isLimited   ? { label: "Limited",      cls: "bg-ink text-paper"  } :
                 null;
 
-  const colorAttr = product.attributes.find((a) => /color|farbe|colour/i.test(a.name));
+  const colors = getProductColors(product);
 
   return (
     <li style={{ animation: `fadeInUp 0.4s ease ${(index % PER_PAGE) * 55}ms both` }}>
@@ -167,16 +156,22 @@ function ShopCard({
             </div>
 
             {/* Color dots */}
-            {colorAttr && colorAttr.options.length > 1 && (
-              <div className="flex gap-1">
-                {colorAttr.options.slice(0, 4).map((color) => (
+            {colors.length > 0 && (
+              <div className="flex items-center gap-1">
+                {colors.slice(0, 4).map((color) => (
                   <span
                     key={color}
                     title={color}
-                    className="w-3 h-3 rounded-full border border-paper3/60"
-                    style={{ backgroundColor: COLOR_MAP[color.toLowerCase()] ?? "#9B9490" }}
+                    className="w-3 h-3 rounded-full"
+                    style={{
+                      backgroundColor: colorToHex(color),
+                      boxShadow: isLightColor(color) ? "0 0 0 1px #D5CCC0" : undefined,
+                    }}
                   />
                 ))}
+                {colors.length > 4 && (
+                  <span className="font-body text-[9px] text-ink3 leading-none">+{colors.length - 4}</span>
+                )}
               </div>
             )}
           </div>

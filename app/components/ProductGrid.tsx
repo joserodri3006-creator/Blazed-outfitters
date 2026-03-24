@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import type { WooProduct } from "@/lib/woocommerce";
+import { colorToHex, isLightColor, getProductColors } from "@/lib/colors";
 
 const TABS = [
   { label: "Alle",      tags: [] as string[] },
@@ -103,6 +104,8 @@ export default function ProductGrid({ initialProducts }: { initialProducts: WooP
             const category = p.categories[0];
             const soldOut = p.stock_status === "outofstock";
 
+            const colors = getProductColors(p);
+
             return (
               <li key={p.id} className="border border-paper3">
                 <Link href={`/shop/${p.slug}`} className="group block">
@@ -139,6 +142,24 @@ export default function ProductGrid({ initialProducts }: { initialProducts: WooP
                         {p.price ? `€${p.price}` : ""}
                       </p>
                     </div>
+                    {colors.length > 0 && (
+                      <div className="flex items-center gap-1 mt-2">
+                        {colors.slice(0, 4).map((color) => (
+                          <span
+                            key={color}
+                            title={color}
+                            className="w-3 h-3 rounded-full"
+                            style={{
+                              backgroundColor: colorToHex(color),
+                              boxShadow: isLightColor(color) ? "0 0 0 1px #D5CCC0" : undefined,
+                            }}
+                          />
+                        ))}
+                        {colors.length > 4 && (
+                          <span className="font-body text-[9px] text-ink3 leading-none">+{colors.length - 4}</span>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </Link>
               </li>
