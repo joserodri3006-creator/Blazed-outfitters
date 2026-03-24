@@ -58,37 +58,36 @@ h1, h2, h3, h4, h5, h6 {
   to   { opacity: 1; transform: translateX(0); }
 }
 
-/* ── Google Translate: hide banner, fix body offset ─────────────────── */
+/* ── Google Translate: hide banner & dynamic class variants ─────────── */
 .goog-te-banner-frame,
 .goog-te-banner-frame.skiptranslate,
 iframe.goog-te-banner-frame { display: none !important; }
-body { top: 0 !important; position: static !important; }
+body { top: 0 !important; }
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf { display: none !important; }
+.VIpgJd-ZVi9od-aZ2wEe         { display: none !important; }
 
-/* Style the SIMPLE widget to match nav ─────────────────────────────── */
-#google_translate_element .goog-te-gadget-simple {
+/* ── Google Translate: minimal nav widget ───────────────────────────── */
+.goog-te-gadget {
+  font-family: 'Jost', sans-serif !important;
+  font-size: 0 !important;
+}
+.goog-te-gadget-simple {
   background: transparent !important;
   border: none !important;
   border-bottom: 1px solid #D5CCC0 !important;
-  padding: 4px 8px !important;
+  padding: 2px 4px !important;
+  font-size: 11px !important;
 }
-
-#google_translate_element .goog-te-gadget-simple span,
-#google_translate_element .goog-te-gadget-simple .goog-te-menu-value span {
+.goog-te-gadget-simple span,
+.goog-te-menu-value span {
   font-family: 'Jost', sans-serif !important;
   font-size: 11px !important;
-  letter-spacing: 0.14em !important;
-  color: #6B6358 !important;
+  letter-spacing: 0.12em !important;
   text-transform: uppercase !important;
-  border: none !important;
+  color: #6B6358 !important;
 }
-
-#google_translate_element a {
-  text-decoration: none !important;
-}
-
-/* Hide "Powered by Google" text */
-.goog-te-gadget { font-size: 0 !important; }
-.goog-te-gadget > span > a { display: none !important; }
+.goog-te-gadget-simple img { display: none !important; }
+.goog-te-gadget-simple .goog-te-menu-value span:last-child { display: none !important; }
 
 /* Lookbook grid: explicit row heights on desktop */
 @media (min-width: 1024px) {
