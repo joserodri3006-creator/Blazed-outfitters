@@ -58,13 +58,20 @@ h1, h2, h3, h4, h5, h6 {
   to   { opacity: 1; transform: translateX(0); }
 }
 
-/* ── Google Translate: hide all UI chrome ───────────────────────────── */
+/* ── Google Translate: hide UI chrome, keep element in DOM ──────────── */
 .goog-te-banner-frame,
 .goog-te-banner-frame.skiptranslate,
 iframe.goog-te-banner-frame,
 .skiptranslate { display: none !important; }
 body           { top: 0 !important; position: static !important; }
-#google_translate_element { display: none !important; }
+
+/* Hidden but NOT display:none — Google needs to render the select */
+#google_translate_element {
+  position: absolute;
+  visibility: hidden;
+  top: -9999px;
+  left: -9999px;
+}
 
 /* Lookbook grid: explicit row heights on desktop */
 @media (min-width: 1024px) {

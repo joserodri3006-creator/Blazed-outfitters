@@ -17,6 +17,12 @@ function LanguageSwitcher() {
   const [active, setActive] = useState("de");
   const ref = useRef<HTMLDivElement>(null);
 
+  /* Detect active language from googtrans cookie on mount */
+  useEffect(() => {
+    const match = document.cookie.match(/googtrans=\/[a-z-]+\/([a-z-]+)/);
+    if (match?.[1] && match[1] !== "de") setActive(match[1]);
+  }, []);
+
   /* Close on outside click */
   useEffect(() => {
     function onPointerDown(e: PointerEvent) {
@@ -28,31 +34,34 @@ function LanguageSwitcher() {
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, []);
 
-  function selectLang(code: string) {
+  function switchLanguage(code: string) {
     setActive(code);
     setOpen(false);
+
     if (code === "de") {
-      /* Restore original language */
-      const restore = document.querySelector<HTMLAnchorElement>(
-        ".goog-te-menu-value"
-      );
-      if (restore) restore.click();
-      /* Fallback: reload without translate cookie */
-      const combo = document.querySelector<HTMLSelectElement>(".goog-te-combo");
-      if (combo) {
-        combo.value = "";
-        combo.dispatchEvent(new Event("change"));
-      }
+      /* Clear googtrans cookies on both domain variants, then reload */
+      const host = window.location.hostname;
+      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+      document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.${host}`;
+      window.location.reload();
       return;
     }
-    const combo = document.querySelector<HTMLSelectElement>(".goog-te-combo");
-    if (combo) {
-      combo.value = code;
-      combo.dispatchEvent(new Event("change"));
-    }
+
+    /* Retry until Google Translate has injected its select */
+    const trySwitch = () => {
+      const select = document.querySelector<HTMLSelectElement>(".goog-te-combo");
+      if (select) {
+        select.value = code;
+        select.dispatchEvent(new Event("change"));
+      } else {
+        setTimeout(trySwitch, 500);
+      }
+    };
+    trySwitch();
   }
 
   const current = LANGUAGES.find((l) => l.code === active) ?? LANGUAGES[0];
+
 
   return (
     <div ref={ref} className="relative hidden sm:block">
@@ -100,7 +109,7 @@ function LanguageSwitcher() {
           {LANGUAGES.map((lang) => (
             <button
               key={lang.code}
-              onClick={() => selectLang(lang.code)}
+              onClick={() => switchLanguage(lang.code)}
               className={[
                 "flex items-center gap-2.5 w-full px-4 py-2.5 text-left",
                 "font-body text-[10px] tracking-widest uppercase transition-colors",
