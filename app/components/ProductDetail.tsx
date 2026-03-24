@@ -77,10 +77,17 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
   const [sizeError, setSizeError]         = useState(false);
   const ctaRef = useRef<HTMLButtonElement>(null);
 
-  const isVariable = product.variationData.length > 0;
+  /* A product is variable when the API says so (variations ID list).
+     variationData may be empty if the fetch failed — still treat as variable
+     so we don't accidentally fall back to flat attribute options for a variable product. */
+  const isVariable = product.variations.length > 0;
+  const hasVariationData = product.variationData.length > 0;
 
-  /* Derive color + size options from actual variations when variable */
-  const colorOptions: string[] = isVariable
+  /* Derive color + size options:
+     - Variable with loaded data → extract from variationData
+     - Variable without data     → fall back to attributes (API failed)
+     - Simple                    → always use attributes */
+  const colorOptions: string[] = (isVariable && hasVariationData)
     ? [...new Set(
         product.variationData.flatMap((v) =>
           v.attributes
@@ -88,9 +95,9 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
             .map((a) => a.option)
         )
       )]
-    : product.attributes.find((a) => /color|farbe|colour/i.test(a.name))?.options ?? [];
+    : product.attributes.find((a) => /^(farbe|pa_farbe|color|colour)$/i.test(a.name))?.options ?? [];
 
-  const sizeOptions: string[] = isVariable
+  const sizeOptions: string[] = (isVariable && hasVariationData)
     ? [...new Set(
         product.variationData.flatMap((v) =>
           v.attributes
@@ -100,8 +107,9 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
       )]
     : product.attributes.find((a) => /size|größe|grosse/i.test(a.name))?.options ?? [];
 
-  /* Find the variation that matches current selection */
-  const matchedVariation = isVariable
+  /* Find the variation that matches current selection.
+     Only attempt this when we actually have variation data loaded. */
+  const matchedVariation = (isVariable && hasVariationData)
     ? findVariation(product.variationData, selectedSize, selectedColor ?? colorOptions[0] ?? null)
     : null;
 
@@ -421,7 +429,7 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
                     {sizeOptions.map((size) => {
                       const active = selectedSize === size;
                       /* Check if this size is available in any variation for current color */
-                      const available = !isVariable || product.variationData.some((v) => {
+                      const available = !(isVariable && hasVariationData) || product.variationData.some((v) => {
                         const sizeMatch = v.attributes.some((a) => /size|größe|grosse/i.test(a.name) && a.option === size);
                         const colorMatch = !selectedColor || v.attributes.some((a) => /color|farbe/i.test(a.name) && a.option === selectedColor);
                         return sizeMatch && colorMatch && v.stock_status === "instock";

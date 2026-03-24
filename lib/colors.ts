@@ -41,8 +41,8 @@ export function isLightColor(name: string): boolean {
 import type { WooProduct } from "./woocommerce";
 
 export function getProductColors(product: WooProduct): string[] {
-  const attr = product.attributes?.find(
-    (a) => a.name.toLowerCase() === "farbe" || a.name.toLowerCase() === "color"
+  const attr = product.attributes?.find((a) =>
+    /^(farbe|pa_farbe|color|colour)$/i.test(a.name)
   );
   return attr?.options ?? [];
 }
