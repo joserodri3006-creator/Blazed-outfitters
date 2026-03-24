@@ -17,22 +17,11 @@ export default function CartPage() {
   const { items, removeFromCart, updateQuantity, clearCart, total } = useCart();
   const [checkingOut, setCheckingOut] = useState(false);
 
-  async function handleCheckout() {
+  function handleCheckout() {
     if (items.length === 0) return;
     setCheckingOut(true);
-
-    /* Add all items to WooCommerce cart silently (no-cors, session cookie) */
-    await Promise.all(
-      items.map((item) =>
-        fetch(
-          `${WOO_URL}/?add-to-cart=${item.id}&quantity=${item.quantity}`,
-          { mode: "no-cors", credentials: "include" }
-        )
-      )
-    );
-
-    clearCart();
-    window.location.href = `${WOO_URL}/checkout/`;
+    const first = items[0];
+    window.location.href = `${WOO_URL}/?add-to-cart=${first.id}&quantity=${first.quantity}`;
   }
 
   if (items.length === 0) {
@@ -223,6 +212,10 @@ export default function CartPage() {
               >
                 {checkingOut ? "Wird weitergeleitet…" : "Zur Kasse →"}
               </button>
+
+              <p className="font-body text-[10px] text-ink3 italic text-center mt-2 leading-relaxed">
+                Du wirst zu blazedoutfitters.com weitergeleitet um die Bestellung abzuschließen.
+              </p>
 
               {/* Continue shopping */}
               <Link
