@@ -437,14 +437,6 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
                   )}
                 </button>
 
-                <a
-                  href={product.permalink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center w-full h-12 font-body text-xs tracking-[0.2em] uppercase border border-ink3 text-ink3 hover:border-ink hover:text-ink transition-colors"
-                >
-                  Auf blazedoutfitters.com kaufen →
-                </a>
               </div>
 
               {/* Trust badges */}
