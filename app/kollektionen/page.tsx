@@ -47,7 +47,10 @@ export default function Kollektionen() {
           Kollektionen
         </h1>
         <p className="font-body text-sm text-tan mt-4 tracking-wide">
-          Jede Kollektion erzählt eine Geschichte.
+          Jede Kollektion erzählt ein Kapitel unserer Geschichte.
+        </p>
+        <p className="font-heading italic text-paper/40 text-xl mt-5">
+          Stay Blazed. Stay Low.
         </p>
       </div>
 

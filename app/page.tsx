@@ -162,6 +162,11 @@ export default async function Home() {
               Stereotypes
             </h2>
 
+            <p className="font-body text-sm text-ink3 leading-relaxed mb-8 max-w-sm">
+              Wir machen Cannabis-Kultur tragbar – ohne Klischees, mit Haltung. Unsere Kleidung ist
+              das Vokabular für eine Kultur, die bisher keine Stimme in der Mode hatte.
+            </p>
+
             <ul className="space-y-6 mb-12">
               {BRAND_VALUES.map((v) => (
                 <li key={v.label} className="flex gap-4">
@@ -264,7 +269,7 @@ export default async function Home() {
           Our Philosophy
         </p>
         <blockquote className="font-heading text-[clamp(1.75rem,4vw,3rem)] max-w-3xl mx-auto leading-snug">
-          "No noise. No excuses. Just presence."
+          "Stay Blazed. Stay Low."
         </blockquote>
       </section>
 

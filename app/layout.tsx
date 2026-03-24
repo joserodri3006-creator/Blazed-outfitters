@@ -76,7 +76,7 @@ function Footer() {
             Blazed Outfitters
           </p>
           <p className="font-body text-xs text-ink3 leading-relaxed mb-6">
-            No noise. No excuses. Just presence.
+            Stay Blazed. Stay Low. — Frankfurt am Main, 2024
           </p>
           <div className="flex items-center gap-4">
             {SOCIALS.map((s) => (
