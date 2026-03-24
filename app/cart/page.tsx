@@ -18,10 +18,8 @@ export default function CartPage() {
   const [checkingOut, setCheckingOut] = useState(false);
 
   function handleCheckout() {
-    if (items.length === 0) return;
-    setCheckingOut(true);
-    const first = items[0];
-    window.location.href = `${WOO_URL}/?add-to-cart=${first.id}&quantity=${first.quantity}`;
+    const item = items[0];
+    window.location.href = `https://blazedoutfitters.com/warenkorb/?add-to-cart=${item.id}&quantity=${item.quantity}`;
   }
 
   if (items.length === 0) {
