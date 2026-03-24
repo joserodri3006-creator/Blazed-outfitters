@@ -206,7 +206,7 @@ export default function RootLayout({
           function googleTranslateElementInit() {
             new google.translate.TranslateElement({
               pageLanguage: 'de',
-              includedLanguages: 'en,nl,fr,es,it,pl,tr',
+              includedLanguages: 'en,es',
               layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
               autoDisplay: false
             }, 'google_translate_element');
