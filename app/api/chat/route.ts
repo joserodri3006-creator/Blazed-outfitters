@@ -3,6 +3,37 @@ import Anthropic from "@anthropic-ai/sdk";
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
+// ─── Rate Limiting ───────────────────────────────────────────────────────────
+const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+
+const CLEANUP_INTERVAL = 5 * 60 * 1000; // 5 Minuten
+let lastCleanup = Date.now();
+
+function cleanupRateLimit() {
+  const now = Date.now();
+  if (now - lastCleanup < CLEANUP_INTERVAL) return;
+  lastCleanup = now;
+  for (const [key, value] of rateLimitMap) {
+    if (now > value.resetAt) rateLimitMap.delete(key);
+  }
+}
+
+function checkRateLimit(ip: string): boolean {
+  cleanupRateLimit();
+  const now = Date.now();
+  const windowMs = 60 * 60 * 1000; // 1 Stunde
+  const maxRequests = 20;
+
+  const record = rateLimitMap.get(ip);
+  if (!record || now > record.resetAt) {
+    rateLimitMap.set(ip, { count: 1, resetAt: now + windowMs });
+    return true;
+  }
+  record.count++;
+  return record.count <= maxRequests;
+}
+// ─────────────────────────────────────────────────────────────────────────────
+
 const SYSTEM_PROMPT = `Du bist der AI Stylist von Blazed Outfitters — eine deutsche Cannabis-Streetwear-Marke aus Frankfurt (2024).
 
 Brand Voice: ruhig, entspannt, nie versucht cool zu wirken — einfach ist es.
@@ -28,6 +59,18 @@ Wenn der User ein Produkt kaufen oder in den Warenkorb legen möchte:
 Antworte immer auf Deutsch. Kurze, entspannte Antworten — nie zu förmlich. Max 3-4 Sätze pro Antwort.`;
 
 export async function POST(req: NextRequest) {
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip") ||
+    "unknown";
+
+  if (!checkRateLimit(ip)) {
+    return new Response(
+      "Hey, du hast gerade viele Fragen gestellt. Gib mir kurz eine Pause — oder schreib uns direkt an info@blazedoutfitters.com",
+      { status: 429, headers: { "Retry-After": "3600" } }
+    );
+  }
+
   const { messages, productsContext } = await req.json();
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
