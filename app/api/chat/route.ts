@@ -72,45 +72,71 @@ export async function POST(req: NextRequest) {
   }
 
   // ── Request parsing ───────────────────────────────────────────────────────
-  const { messages, productsContext } = await req.json();
+  let messages: unknown, productsContext: unknown;
+  try {
+    const body = await req.json();
+    messages = body.messages;
+    productsContext = body.productsContext;
+  } catch (err) {
+    console.error("[chat] Failed to parse request body:", err);
+    return new Response("Invalid request body", { status: 400 });
+  }
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
+  console.log("[chat] API key exists:", !!apiKey);
+  console.log("[chat] API key prefix:", apiKey?.substring(0, 10));
+
   if (!apiKey) {
+    console.error("[chat] ANTHROPIC_API_KEY is not set");
     return new Response("API key not configured", { status: 500 });
   }
 
   const system = SYSTEM_PROMPT.replace(
     "{PRODUCTS_CONTEXT}",
-    productsContext ?? "Keine Produkte geladen."
+    (productsContext as string) ?? "Keine Produkte geladen."
   );
 
   // ── Anthropic API call (raw fetch, Edge-compatible) ───────────────────────
-  const anthropicRes = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-api-key": apiKey,
-      "anthropic-version": "2023-06-01",
-    },
-    body: JSON.stringify({
-      model: "claude-sonnet-4-20250514",
-      max_tokens: 500,
-      stream: true,
-      system,
-      messages,
-    }),
-  });
+  let anthropicRes: Response;
+  try {
+    anthropicRes = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+      },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 500,
+        stream: true,
+        system,
+        messages,
+      }),
+    });
+  } catch (err) {
+    console.error("[chat] fetch to Anthropic failed:", err);
+    return new Response("Netzwerkfehler beim Verbinden mit dem AI Stylist.", { status: 502 });
+  }
 
   if (!anthropicRes.ok) {
     const errorBody = await anthropicRes.text();
-    console.error("[chat] Claude API error:", anthropicRes.status, errorBody);
-    return new Response("Fehler beim Verbinden mit dem AI Stylist.", {
-      status: 502,
-    });
+    console.error("[chat] Anthropic API error status:", anthropicRes.status);
+    console.error("[chat] Anthropic API error body:", errorBody);
+    return new Response(
+      `Anthropic API Fehler: ${anthropicRes.status} — ${errorBody}`,
+      { status: 502 }
+    );
   }
 
+  if (!anthropicRes.body) {
+    console.error("[chat] Anthropic response body is null");
+    return new Response("Leere Antwort vom AI Stylist.", { status: 502 });
+  }
+
+  console.log("[chat] Anthropic stream started, status:", anthropicRes.status);
+
   // ── Parse SSE server-side → stream plain text to client ──────────────────
-  // Client reads raw text chunks (no SSE parsing needed on the client side).
   const encoder = new TextEncoder();
 
   const readable = new ReadableStream({
@@ -118,6 +144,7 @@ export async function POST(req: NextRequest) {
       const reader = anthropicRes.body!.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
+      let chunkCount = 0;
 
       try {
         while (true) {
@@ -139,14 +166,16 @@ export async function POST(req: NextRequest) {
                 parsed.delta?.type === "text_delta"
               ) {
                 controller.enqueue(encoder.encode(parsed.delta.text));
+                chunkCount++;
               }
             } catch {
               // ignore malformed SSE lines
             }
           }
         }
+        console.log("[chat] Stream complete, text chunks sent:", chunkCount);
       } catch (err) {
-        console.error("[chat] stream error:", err);
+        console.error("[chat] stream read error:", err);
       } finally {
         controller.close();
       }
