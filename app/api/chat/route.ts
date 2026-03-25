@@ -1,7 +1,6 @@
 import { NextRequest } from "next/server";
-import Anthropic from "@anthropic-ai/sdk";
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+export const runtime = "edge";
 
 // ─── Rate Limiting ───────────────────────────────────────────────────────────
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
@@ -59,6 +58,7 @@ Wenn der User ein Produkt kaufen oder in den Warenkorb legen möchte:
 Antworte immer auf Deutsch. Kurze, entspannte Antworten — nie zu förmlich. Max 3-4 Sätze pro Antwort.`;
 
 export async function POST(req: NextRequest) {
+  // ── Rate Limit Check ──────────────────────────────────────────────────────
   const ip =
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     req.headers.get("x-real-ip") ||
@@ -71,36 +71,78 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  // ── Request parsing ───────────────────────────────────────────────────────
   const { messages, productsContext } = await req.json();
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
-    return new Response(JSON.stringify({ error: "API key not configured" }), {
-      status: 500,
-      headers: { "Content-Type": "application/json" },
+    return new Response("API key not configured", { status: 500 });
+  }
+
+  const system = SYSTEM_PROMPT.replace(
+    "{PRODUCTS_CONTEXT}",
+    productsContext ?? "Keine Produkte geladen."
+  );
+
+  // ── Anthropic API call (raw fetch, Edge-compatible) ───────────────────────
+  const anthropicRes = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": apiKey,
+      "anthropic-version": "2023-06-01",
+    },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 500,
+      stream: true,
+      system,
+      messages,
+    }),
+  });
+
+  if (!anthropicRes.ok) {
+    const errorBody = await anthropicRes.text();
+    console.error("[chat] Claude API error:", anthropicRes.status, errorBody);
+    return new Response("Fehler beim Verbinden mit dem AI Stylist.", {
+      status: 502,
     });
   }
 
-  const system = SYSTEM_PROMPT.replace("{PRODUCTS_CONTEXT}", productsContext ?? "Keine Produkte geladen.");
-
-  const stream = client.messages.stream({
-    model: "claude-sonnet-4-20250514",
-    max_tokens: 500,
-    system,
-    messages,
-  });
-
+  // ── Parse SSE server-side → stream plain text to client ──────────────────
+  // Client reads raw text chunks (no SSE parsing needed on the client side).
   const encoder = new TextEncoder();
 
   const readable = new ReadableStream({
     async start(controller) {
+      const reader = anthropicRes.body!.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
       try {
-        for await (const event of stream) {
-          if (
-            event.type === "content_block_delta" &&
-            event.delta.type === "text_delta"
-          ) {
-            controller.enqueue(encoder.encode(event.delta.text));
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+
+          for (const line of lines) {
+            if (!line.startsWith("data: ")) continue;
+            const data = line.slice(6).trim();
+            if (data === "[DONE]") continue;
+            try {
+              const parsed = JSON.parse(data);
+              if (
+                parsed.type === "content_block_delta" &&
+                parsed.delta?.type === "text_delta"
+              ) {
+                controller.enqueue(encoder.encode(parsed.delta.text));
+              }
+            } catch {
+              // ignore malformed SSE lines
+            }
           }
         }
       } catch (err) {
