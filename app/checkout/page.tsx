@@ -49,8 +49,7 @@ function PaymentForm({
     }
 
     if (paymentIntent?.status === "succeeded") {
-      const meta = paymentIntent.metadata as Record<string, string>;
-      onSuccess(Number(meta.woo_order_id ?? 0));
+      onSuccess(0);
     }
   }
 
