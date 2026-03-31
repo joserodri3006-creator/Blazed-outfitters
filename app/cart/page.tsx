@@ -3,9 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
-
-const WOO_URL = "https://blazedoutfitters.com";
 
 const TRUST = [
   { icon: "🚚", label: "Kostenloser Versand" },
@@ -16,16 +15,11 @@ const TRUST = [
 export default function CartPage() {
   const { items, removeFromCart, updateQuantity, clearCart, total } = useCart();
   const [checkingOut, setCheckingOut] = useState(false);
+  const router = useRouter();
 
   function handleCheckout() {
-    const item = items[0];
-    const url = new URL("https://blazedoutfitters.com/warenkorb/");
-    url.searchParams.set("add-to-cart", String(item.id));
-    url.searchParams.set("quantity", String(item.quantity));
-    if (item.variation_id) {
-      url.searchParams.set("variation_id", String(item.variation_id));
-    }
-    window.location.href = url.toString();
+    setCheckingOut(true);
+    router.push("/checkout");
   }
 
   if (items.length === 0) {
@@ -214,11 +208,11 @@ export default function CartPage() {
                     : "bg-ink text-paper hover:bg-sage hover:-translate-y-0.5 shadow-sm hover:shadow-md",
                 ].join(" ")}
               >
-                {checkingOut ? "Wird weitergeleitet…" : "Zur Kasse →"}
+                {checkingOut ? "Wird geladen…" : "Zur Kasse →"}
               </button>
 
               <p className="font-body text-[10px] text-ink3 italic text-center mt-2 leading-relaxed">
-                Du wirst zu blazedoutfitters.com weitergeleitet um die Bestellung abzuschließen.
+                Sichere Zahlung per Kreditkarte, Apple Pay &amp; mehr.
               </p>
 
               {/* Continue shopping */}
