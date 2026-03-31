@@ -6,12 +6,30 @@ export default function NewsletterForm() {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!email) return;
-    // TODO: wire to mailing list API
-    setStatus("success");
-    setEmail("");
+    setStatus("idle");
+
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        console.error("Newsletter error:", data);
+        setStatus("error");
+        return;
+      }
+
+      setStatus("success");
+      setEmail("");
+    } catch {
+      setStatus("error");
+    }
   }
 
   return (
@@ -19,6 +37,10 @@ export default function NewsletterForm() {
       {status === "success" ? (
         <p className="font-body text-sm text-sage tracking-wide w-full text-center py-3">
           Willkommen im Inner Circle. ✓
+        </p>
+      ) : status === "error" ? (
+        <p className="font-body text-sm text-red-400 tracking-wide w-full text-center py-3">
+          Etwas ist schiefgelaufen. Bitte versuche es erneut.
         </p>
       ) : (
         <>
