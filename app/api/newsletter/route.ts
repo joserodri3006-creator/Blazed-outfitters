@@ -1,37 +1,41 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 
-export async function POST(req: NextRequest) {
-  const { email } = await req.json();
+export async function POST(request: NextRequest) {
+  const { email } = await request.json();
 
   if (!email || typeof email !== "string") {
-    return NextResponse.json({ error: "Invalid email" }, { status: 400 });
+    return Response.json({ error: "E-Mail fehlt" }, { status: 400 });
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    console.error("[newsletter] RESEND_API_KEY not set");
-    return NextResponse.json({ error: "Server misconfiguration" }, { status: 500 });
+  const apiKey = process.env.BREVO_API_KEY;
+  const listId = Number(process.env.BREVO_LIST_ID);
+
+  if (!apiKey || !listId) {
+    return Response.json({ error: "Brevo nicht konfiguriert" }, { status: 500 });
   }
 
-  const res = await fetch("https://api.resend.com/emails", {
+  const res = await fetch("https://api.brevo.com/v3/contacts", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
+      "api-key": apiKey,
     },
     body: JSON.stringify({
-      from: "onboarding@resend.dev",
-      to: "info@blazedoutfitters.com",
-      subject: "Neuer Newsletter-Abonnent",
-      html: `<p>Neue Newsletter-Anmeldung:</p><p><strong>${email}</strong></p>`,
+      email,
+      listIds: [listId],
+      updateEnabled: true,
     }),
   });
 
-  if (!res.ok) {
-    const body = await res.text();
-    console.error("[newsletter] Resend error:", res.status, body);
-    return NextResponse.json({ error: "Failed to send" }, { status: 500 });
+  // 201 = created, 204 = already exists but updated
+  if (res.status === 201 || res.status === 204) {
+    return Response.json({ ok: true });
   }
 
-  return NextResponse.json({ ok: true });
+  const body = await res.json().catch(() => ({}));
+  console.error("Brevo error:", res.status, body);
+  return Response.json(
+    { error: (body as { message?: string }).message ?? "Brevo-Fehler" },
+    { status: 500 }
+  );
 }

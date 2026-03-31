@@ -10,12 +10,14 @@ export default function NewsletterForm() {
     e.preventDefault();
     if (!email) return;
     setStatus("loading");
+
     try {
       const res = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
       });
+
       if (res.ok) {
         setStatus("success");
         setEmail("");
@@ -32,6 +34,10 @@ export default function NewsletterForm() {
       {status === "success" ? (
         <p className="font-body text-sm text-sage tracking-wide w-full text-center py-3">
           Danke! Du erhältst bald News von uns. ✓
+        </p>
+      ) : status === "error" ? (
+        <p className="font-body text-sm text-red-400 tracking-wide w-full text-center py-3">
+          Etwas ist schiefgelaufen. Bitte versuche es erneut.
         </p>
       ) : (
         <>
@@ -50,11 +56,6 @@ export default function NewsletterForm() {
           >
             {status === "loading" ? "…" : "Anmelden"}
           </button>
-          {status === "error" && (
-            <p className="font-body text-[10px] text-red-400 mt-1 w-full text-center sm:absolute sm:mt-0 sm:top-full sm:pt-2">
-              Fehler. Bitte versuche es später.
-            </p>
-          )}
         </>
       )}
     </form>
