@@ -4,28 +4,16 @@ export async function GET() {
   const secret = process.env.WOOCOMMERCE_SECRET;
 
   if (!url || !key || !secret) {
-    return Response.json(
-      { error: "WooCommerce env vars not set" },
-      { status: 500 }
-    );
+    return Response.json({ error: "WooCommerce env vars not set" }, { status: 500 });
   }
 
-  const endpoint = `${url}/wp-json/wc/v3/products/tags?per_page=100`;
-  const headers = {
-    Authorization: `Basic ${btoa(`${key}:${secret}`)}`,
-  };
+  const res = await fetch(`${url}/wp-json/wc/v3/products/tags?per_page=100`, {
+    headers: { Authorization: `Basic ${btoa(`${key}:${secret}`)}` },
+    cache: "no-store",
+  });
 
-  const res = await fetch(endpoint, { headers, cache: "no-store" });
+  const data = await res.json();
+  console.log("WooCommerce tags:", JSON.stringify(data, null, 2));
 
-  if (!res.ok) {
-    return Response.json(
-      { error: `WooCommerce API responded with ${res.status}` },
-      { status: res.status }
-    );
-  }
-
-  const tags = await res.json();
-  console.log("WooCommerce tags:", JSON.stringify(tags, null, 2));
-
-  return Response.json(tags);
+  return Response.json(data, { status: res.status });
 }

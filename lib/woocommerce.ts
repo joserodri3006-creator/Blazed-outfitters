@@ -1,11 +1,58 @@
 export interface WooProduct {
   id: number;
   name: string;
+  slug: string;
   price: string;
+  regular_price: string;
+  sale_price: string;
   images: { src: string; alt: string }[];
   categories: { id: number; name: string; slug: string }[];
+  tags: { id: number; name: string; slug: string }[];
+  attributes: { id: number; name: string; options: string[] }[];
   stock_status: "instock" | "outofstock" | "onbackorder";
+  stock_quantity: number | null;
 }
+
+export interface WooVariation {
+  id: number;
+  price: string;
+  regular_price: string;
+  sale_price: string;
+  stock_status: "instock" | "outofstock" | "onbackorder";
+  image: { src: string; alt: string } | null;
+  attributes: { id: number; name: string; option: string }[];
+}
+
+export interface WooProductDetail {
+  id: number;
+  name: string;
+  slug: string;
+  permalink: string;
+  type: string;
+  price: string;
+  regular_price: string;
+  sale_price: string;
+  description: string;
+  short_description: string;
+  images: { src: string; alt: string }[];
+  categories: { id: number; name: string; slug: string }[];
+  tags: { id: number; name: string; slug: string }[];
+  attributes: { id: number; name: string; options: string[]; variation: boolean }[];
+  stock_status: "instock" | "outofstock" | "onbackorder";
+  variations: number[];
+  variationData: WooVariation[];
+}
+
+export interface ProductFilterParams {
+  page?: number;
+  per_page?: number;
+  tag?: string | null;
+  orderby?: string;
+  order?: string;
+  search?: string;
+}
+
+/* ── private helpers ─────────────────────────────────────────────────── */
 
 function getAuthHeaders(): { Authorization: string } | null {
   const url = process.env.WOOCOMMERCE_URL;
@@ -19,23 +66,54 @@ function getBaseUrl(): string {
   return `${process.env.WOOCOMMERCE_URL}/wp-json/wc/v3/products`;
 }
 
+async function resolveTagId(
+  slug: string,
+  headers: { Authorization: string }
+): Promise<number | null> {
+  const res = await fetch(
+    `${process.env.WOOCOMMERCE_URL}/wp-json/wc/v3/products/tags?slug=${encodeURIComponent(slug)}`,
+    { headers, cache: "no-store" }
+  );
+  if (!res.ok) return null;
+  const data: { id: number }[] = await res.json();
+  return data[0]?.id ?? null;
+}
+
 function mapProducts(data: {
   id: number;
   name: string;
+  slug: string;
   price: string;
+  regular_price?: string;
+  sale_price?: string;
   images: { src: string; alt: string }[];
   categories: { id: number; name: string; slug: string }[];
+  tags?: { id: number; name: string; slug: string }[];
+  attributes?: { id: number; name: string; options?: string[] }[];
   stock_status: string;
+  stock_quantity?: number | null;
 }[]): WooProduct[] {
   return data.map((p) => ({
     id: p.id,
     name: p.name,
+    slug: p.slug,
     price: p.price,
+    regular_price: p.regular_price ?? "",
+    sale_price: p.sale_price ?? "",
     images: p.images,
     categories: p.categories,
+    tags: p.tags ?? [],
+    attributes: (p.attributes ?? []).map((a) => ({
+      id: a.id,
+      name: a.name,
+      options: a.options ?? [],
+    })),
     stock_status: p.stock_status as WooProduct["stock_status"],
+    stock_quantity: p.stock_quantity ?? null,
   }));
 }
+
+/* ── public functions ────────────────────────────────────────────────── */
 
 export async function getProducts(): Promise<WooProduct[]> {
   const headers = getAuthHeaders();
@@ -53,17 +131,133 @@ export async function getProducts(): Promise<WooProduct[]> {
   return mapProducts(await res.json());
 }
 
-export async function getProductsByTag(tag: string): Promise<WooProduct[]> {
+export async function getProductsFiltered(
+  params: ProductFilterParams = {}
+): Promise<{ products: WooProduct[]; total: number }> {
+  const headers = getAuthHeaders();
+  if (!headers) return { products: [], total: 0 };
+
+  const qs = new URLSearchParams({
+    per_page: String(params.per_page ?? 12),
+    page: String(params.page ?? 1),
+  });
+  if (params.orderby) qs.set("orderby", params.orderby);
+  if (params.order)   qs.set("order",   params.order);
+  if (params.search)  qs.set("search",  params.search);
+
+  if (params.tag) {
+    const tagId = await resolveTagId(params.tag, headers);
+    if (!tagId) return { products: [], total: 0 };
+    qs.set("tag", String(tagId));
+  }
+
+  const res = await fetch(`${getBaseUrl()}?${qs}`, { headers, cache: "no-store" });
+  if (!res.ok) throw new Error(`WooCommerce API responded with ${res.status}`);
+
+  const total = parseInt(res.headers.get("X-WP-Total") ?? "0", 10);
+  return { products: mapProducts(await res.json()), total };
+}
+
+export async function getProductsByTag(slug: string): Promise<WooProduct[]> {
   const headers = getAuthHeaders();
   if (!headers) return [];
 
+  const tagId = await resolveTagId(slug, headers);
+  if (!tagId) return [];
+
   const res = await fetch(
-    `${getBaseUrl()}?tag=${encodeURIComponent(tag)}&per_page=8`,
+    `${getBaseUrl()}?tag=${tagId}&per_page=100`,
     { headers, cache: "no-store" }
   );
 
   if (!res.ok) throw new Error(`WooCommerce API responded with ${res.status}`);
   return mapProducts(await res.json());
+}
+
+export async function getProductVariations(productId: number): Promise<WooVariation[]> {
+  const headers = getAuthHeaders();
+  if (!headers) return [];
+
+  const res = await fetch(
+    `${getBaseUrl()}/${productId}/variations?per_page=100`,
+    { headers, cache: "no-store" }
+  );
+  if (!res.ok) return [];
+
+  const data: {
+    id: number;
+    price: string;
+    regular_price: string;
+    sale_price: string;
+    stock_status: string;
+    image: { src: string; alt: string } | null;
+    attributes: { id: number; name: string; option: string }[];
+  }[] = await res.json();
+
+  return data.map((v) => ({
+    id: v.id,
+    price: v.price,
+    regular_price: v.regular_price,
+    sale_price: v.sale_price,
+    stock_status: v.stock_status as WooVariation["stock_status"],
+    image: v.image ?? null,
+    attributes: v.attributes,
+  }));
+}
+
+export async function getProductBySlug(slug: string): Promise<WooProductDetail | null> {
+  const headers = getAuthHeaders();
+  if (!headers) return null;
+
+  const res = await fetch(
+    `${getBaseUrl()}?slug=${encodeURIComponent(slug)}&per_page=1`,
+    { headers, cache: "no-store" }
+  );
+  if (!res.ok) return null;
+
+  const data: {
+    id: number;
+    name: string;
+    slug: string;
+    permalink: string;
+    type: string;
+    price: string;
+    regular_price: string;
+    sale_price: string;
+    description: string;
+    short_description: string;
+    images: { src: string; alt: string }[];
+    categories: { id: number; name: string; slug: string }[];
+    tags: { id: number; name: string; slug: string }[];
+    attributes: { id: number; name: string; options: string[]; variation: boolean }[];
+    stock_status: string;
+    variations: number[];
+  }[] = await res.json();
+
+  const p = data[0];
+  if (!p) return null;
+
+  const variationData = p.type === "variable" ? await getProductVariations(p.id) : [];
+
+  return {
+    id: p.id,
+    name: p.name,
+    slug: p.slug,
+    permalink: p.permalink,
+    type: p.type,
+    price: p.price,
+    regular_price: p.regular_price,
+    sale_price: p.sale_price,
+    description: p.description,
+    short_description: p.short_description,
+    images: p.images,
+    categories: p.categories,
+    tags: p.tags,
+    attributes: p.attributes,
+    stock_status: p.stock_status as WooProductDetail["stock_status"],
+    variations: p.variations,
+    variationData,
+  };
 }
 
 export async function getProductsByCategory(categorySlug: string): Promise<WooProduct[]> {

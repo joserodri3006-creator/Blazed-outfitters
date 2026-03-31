@@ -4,12 +4,12 @@ import { useState } from "react";
 
 export default function NewsletterForm() {
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!email) return;
-    setStatus("idle");
+    setStatus("loading");
 
     try {
       const res = await fetch("/api/newsletter", {
@@ -18,15 +18,12 @@ export default function NewsletterForm() {
         body: JSON.stringify({ email }),
       });
 
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        console.error("Newsletter error:", data);
+      if (res.ok) {
+        setStatus("success");
+        setEmail("");
+      } else {
         setStatus("error");
-        return;
       }
-
-      setStatus("success");
-      setEmail("");
     } catch {
       setStatus("error");
     }
@@ -36,7 +33,7 @@ export default function NewsletterForm() {
     <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 w-full max-w-md mx-auto">
       {status === "success" ? (
         <p className="font-body text-sm text-sage tracking-wide w-full text-center py-3">
-          Willkommen im Inner Circle. ✓
+          Danke! Du erhältst bald News von uns. ✓
         </p>
       ) : status === "error" ? (
         <p className="font-body text-sm text-red-400 tracking-wide w-full text-center py-3">
@@ -54,9 +51,10 @@ export default function NewsletterForm() {
           />
           <button
             type="submit"
-            className="h-12 px-8 bg-paper text-ink font-body text-xs tracking-widest uppercase hover:bg-paper3 transition-colors whitespace-nowrap"
+            disabled={status === "loading"}
+            className="h-12 px-8 bg-paper text-ink font-body text-xs tracking-widest uppercase hover:bg-paper3 transition-colors whitespace-nowrap disabled:opacity-60"
           >
-            Anmelden
+            {status === "loading" ? "…" : "Anmelden"}
           </button>
         </>
       )}
