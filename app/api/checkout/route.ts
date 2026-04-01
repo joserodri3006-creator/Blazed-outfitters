@@ -36,9 +36,10 @@ export async function POST(request: NextRequest) {
 
   let items: CheckoutItem[];
   let billing: BillingAddress;
+  let couponCode: string | undefined;
   try {
     const body = await request.json();
-    ({ items, billing } = body);
+    ({ items, billing, couponCode } = body);
     if (!Array.isArray(items) || items.length === 0) throw new Error("items fehlt");
     if (!billing?.email) throw new Error("billing fehlt");
   } catch (err) {
@@ -81,6 +82,7 @@ export async function POST(request: NextRequest) {
       billing,
       shipping,
       line_items: lineItems,
+      ...(couponCode ? { coupon_lines: [{ code: couponCode }] } : {}),
       payment_method:       "stripe",
       payment_method_title: "Kreditkarte (Stripe)",
     }),
