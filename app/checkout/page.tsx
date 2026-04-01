@@ -115,6 +115,11 @@ export default function CheckoutPage() {
   const [loading,      setLoading]      = useState(false);
   const [error,        setError]        = useState<string | null>(null);
 
+  const [couponInput,   setCouponInput]   = useState("");
+  const [coupon,        setCoupon]        = useState<{ code: string; discount_type: string; amount: string } | null>(null);
+  const [couponError,   setCouponError]   = useState<string | null>(null);
+  const [couponLoading, setCouponLoading] = useState(false);
+
   const [form, setForm] = useState({
     first_name: "",
     last_name:  "",
@@ -137,6 +142,39 @@ export default function CheckoutPage() {
       setForm((prev) => ({ ...prev, [field]: e.target.value }));
   }
 
+  async function applyCoupon() {
+    const code = couponInput.trim().toUpperCase();
+    if (!code) return;
+    setCouponLoading(true);
+    setCouponError(null);
+    setCoupon(null);
+
+    const res = await fetch(`/api/coupons?code=${encodeURIComponent(code)}`);
+    const data = await res.json() as { code?: string; discount_type?: string; amount?: string; error?: string; minimum_amount?: string };
+
+    if (!res.ok || !data.code) {
+      setCouponError(data.error ?? "Ungültiger Rabattcode");
+      setCouponLoading(false);
+      return;
+    }
+
+    // Check minimum order amount
+    if (data.minimum_amount && parseFloat(data.minimum_amount) > total) {
+      setCouponError(`Mindestbestellwert: €${parseFloat(data.minimum_amount).toFixed(2)}`);
+      setCouponLoading(false);
+      return;
+    }
+
+    setCoupon({ code: data.code, discount_type: data.discount_type!, amount: data.amount! });
+    setCouponLoading(false);
+  }
+
+  function discountAmount(): number {
+    if (!coupon) return 0;
+    if (coupon.discount_type === "percent") return total * (parseFloat(coupon.amount) / 100);
+    return Math.min(parseFloat(coupon.amount), total); // fixed_cart / fixed_product
+  }
+
   async function handleDetails(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
@@ -145,7 +183,7 @@ export default function CheckoutPage() {
     const res = await fetch("/api/checkout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items, billing: form }),
+      body: JSON.stringify({ items, billing: form, couponCode: coupon?.code }),
     });
 
     const data = await res.json() as { clientSecret?: string; error?: string; detail?: string; woo_status?: number };
@@ -324,11 +362,61 @@ export default function CheckoutPage() {
               ))}
             </div>
 
+            {/* Coupon input */}
+            <div className="border-t border-paper3 pt-4">
+              {coupon ? (
+                <div className="flex items-center justify-between">
+                  <div>
+                    <span className="font-body text-[10px] tracking-widest uppercase text-sage">
+                      {coupon.code}
+                    </span>
+                    <span className="font-body text-[10px] text-ink3 ml-2">
+                      {coupon.discount_type === "percent"
+                        ? `−${coupon.amount}%`
+                        : `−€${parseFloat(coupon.amount).toFixed(2)}`}
+                    </span>
+                  </div>
+                  <button
+                    onClick={() => { setCoupon(null); setCouponInput(""); }}
+                    className="font-body text-[10px] text-ink3 hover:text-ink transition-colors"
+                  >
+                    Entfernen
+                  </button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <input
+                    value={couponInput}
+                    onChange={(e) => setCouponInput(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), applyCoupon())}
+                    placeholder="Rabattcode"
+                    className="flex-1 h-9 px-3 bg-paper border border-paper3 text-ink font-body text-xs placeholder:text-ink3 focus:outline-none focus:border-ink transition-colors"
+                  />
+                  <button
+                    onClick={applyCoupon}
+                    disabled={couponLoading || !couponInput.trim()}
+                    className="h-9 px-4 bg-ink text-paper font-body text-[10px] tracking-widest uppercase hover:bg-sage disabled:opacity-50 transition-colors"
+                  >
+                    {couponLoading ? "…" : "Anwenden"}
+                  </button>
+                </div>
+              )}
+              {couponError && (
+                <p className="font-body text-[10px] text-red-400 mt-1">{couponError}</p>
+              )}
+            </div>
+
             <div className="border-t border-paper3 pt-4 space-y-2">
               <div className="flex justify-between">
                 <span className="font-body text-xs text-ink3">Zwischensumme</span>
                 <span className="font-body text-xs text-ink">€{total.toFixed(2)}</span>
               </div>
+              {coupon && (
+                <div className="flex justify-between">
+                  <span className="font-body text-xs text-sage">Rabatt ({coupon.code})</span>
+                  <span className="font-body text-xs text-sage">−€{discountAmount().toFixed(2)}</span>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span className="font-body text-xs text-ink3">Versand</span>
                 <span className="font-body text-xs text-sage">Kostenlos</span>
@@ -337,7 +425,7 @@ export default function CheckoutPage() {
 
             <div className="border-t border-paper3 mt-4 pt-4 flex justify-between items-baseline">
               <span className="font-body text-xs tracking-widest uppercase text-ink3">Gesamt</span>
-              <span className="font-heading text-2xl text-ink">€{total.toFixed(2)}</span>
+              <span className="font-heading text-2xl text-ink">€{Math.max(0, total - discountAmount()).toFixed(2)}</span>
             </div>
             <p className="font-body text-[10px] text-ink3 text-right mt-0.5">inkl. MwSt.</p>
           </div>
