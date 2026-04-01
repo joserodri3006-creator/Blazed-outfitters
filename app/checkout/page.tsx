@@ -38,35 +38,45 @@ function PaymentForm({
     setProcessing(true);
     setError(null);
 
-    const { error: stripeError, paymentIntent } = await stripe.confirmPayment({
-      elements,
-      confirmParams: {
-        return_url: window.location.origin + "/checkout/danke",
-        payment_method_data: {
-          billing_details: {
-            name:  `${billing.first_name} ${billing.last_name}`,
-            email: billing.email,
-            phone: billing.phone ?? "",
-            address: {
-              line1:       billing.address_1,
-              city:        billing.city,
-              postal_code: billing.postcode,
-              country:     billing.country,
+    try {
+      const { error: stripeError, paymentIntent } = await stripe.confirmPayment({
+        elements,
+        confirmParams: {
+          return_url: window.location.origin + "/checkout/danke",
+          payment_method_data: {
+            billing_details: {
+              name:  `${billing.first_name} ${billing.last_name}`,
+              email: billing.email,
+              phone: billing.phone ?? "",
+              address: {
+                line1:       billing.address_1,
+                city:        billing.city,
+                postal_code: billing.postcode,
+                country:     billing.country,
+                state:       "",
+                line2:       "",
+              },
             },
           },
         },
-      },
-      redirect: "if_required",
-    });
+        redirect: "if_required",
+      });
 
-    if (stripeError) {
-      setError(stripeError.message ?? "Zahlung fehlgeschlagen.");
+      if (stripeError) {
+        setError(stripeError.message ?? "Zahlung fehlgeschlagen.");
+        setProcessing(false);
+        return;
+      }
+
+      if (paymentIntent?.status === "succeeded") {
+        onSuccess(0);
+      } else {
+        // Payment requires redirect — browser will navigate away
+        // processing stays true intentionally while redirect happens
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unbekannter Fehler bei der Zahlung.");
       setProcessing(false);
-      return;
-    }
-
-    if (paymentIntent?.status === "succeeded") {
-      onSuccess(0);
     }
   }
 
