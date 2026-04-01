@@ -20,9 +20,11 @@ const stripePromise = loadStripe(
 
 function PaymentForm({
   clientSecret,
+  billing,
   onSuccess,
 }: {
   clientSecret: string;
+  billing: { first_name: string; last_name: string; email: string; phone?: string; address_1: string; city: string; postcode: string; country: string };
   onSuccess: (orderId: number) => void;
 }) {
   const stripe   = useStripe();
@@ -38,7 +40,22 @@ function PaymentForm({
 
     const { error: stripeError, paymentIntent } = await stripe.confirmPayment({
       elements,
-      confirmParams: { return_url: window.location.origin + "/checkout/danke" },
+      confirmParams: {
+        return_url: window.location.origin + "/checkout/danke",
+        payment_method_data: {
+          billing_details: {
+            name:  `${billing.first_name} ${billing.last_name}`,
+            email: billing.email,
+            phone: billing.phone ?? "",
+            address: {
+              line1:       billing.address_1,
+              city:        billing.city,
+              postal_code: billing.postcode,
+              country:     billing.country,
+            },
+          },
+        },
+      },
       redirect: "if_required",
     });
 
@@ -261,7 +278,7 @@ export default function CheckoutPage() {
                   },
                 }}
               >
-                <PaymentForm clientSecret={clientSecret} onSuccess={handleSuccess} />
+                <PaymentForm clientSecret={clientSecret} billing={form} onSuccess={handleSuccess} />
               </Elements>
             </div>
           )}
