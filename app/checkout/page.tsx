@@ -121,10 +121,11 @@ export default function CheckoutPage() {
       body: JSON.stringify({ items, billing: form }),
     });
 
-    const data = await res.json() as { clientSecret?: string; error?: string };
+    const data = await res.json() as { clientSecret?: string; error?: string; detail?: string; woo_status?: number };
 
     if (!res.ok || !data.clientSecret) {
       setError(data.error ?? "Fehler beim Erstellen der Bestellung.");
+      if (data.detail) console.error("[checkout] detail:", data.detail, "woo_status:", data.woo_status);
       setLoading(false);
       return;
     }
