@@ -63,13 +63,23 @@ export async function POST(request: NextRequest) {
     };
   });
 
+  const shipping = {
+    first_name: billing.first_name,
+    last_name:  billing.last_name,
+    address_1:  billing.address_1,
+    address_2:  billing.address_2 ?? "",
+    city:       billing.city,
+    postcode:   billing.postcode,
+    country:    billing.country,
+  };
+
   const wcRes = await fetch(`${wooUrl}/wp-json/wc/v3/orders`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: auth },
     body: JSON.stringify({
       status:     "pending",
       billing,
-      shipping:   billing,
+      shipping,
       line_items: lineItems,
       payment_method:       "stripe",
       payment_method_title: "Kreditkarte (Stripe)",
@@ -81,7 +91,7 @@ export async function POST(request: NextRequest) {
     const detail = await wcRes.text();
     console.error("[checkout] WooCommerce error:", wcRes.status, detail);
     return NextResponse.json(
-      { error: "Bestellung konnte nicht erstellt werden", detail },
+      { error: "Bestellung konnte nicht erstellt werden", detail, woo_status: wcRes.status },
       { status: 502 }
     );
   }
