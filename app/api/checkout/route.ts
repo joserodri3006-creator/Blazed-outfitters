@@ -103,6 +103,7 @@ export async function POST(request: NextRequest) {
   const paymentIntent = await stripe.paymentIntents.create({
     amount:   amountCents,
     currency: "eur",
+    automatic_payment_methods: { enabled: true },
     metadata: {
       woo_order_id:  String(order.id),
       woo_order_key: order.order_key,
