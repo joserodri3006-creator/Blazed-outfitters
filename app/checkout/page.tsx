@@ -53,6 +53,8 @@ function PaymentForm({
                 city:        billing.city,
                 postal_code: billing.postcode,
                 country:     billing.country,
+                state:       "",
+                line2:       "",
               },
             },
           },
