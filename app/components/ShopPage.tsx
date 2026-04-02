@@ -56,11 +56,13 @@ async function apiFetch(params: {
   per_page?: number;
   orderby?: string;
   order?: string;
+  search?: string;
 }): Promise<{ products: WooProduct[]; total: number }> {
   const qs = new URLSearchParams({ per_page: String(params.per_page ?? PER_PAGE), page: String(params.page ?? 1) });
   if (params.tag)     qs.set("tag",     params.tag);
   if (params.orderby) qs.set("orderby", params.orderby);
   if (params.order)   qs.set("order",   params.order);
+  if (params.search)  qs.set("search",  params.search);
 
   const res = await fetch(`/api/products?${qs}`);
   const total = parseInt(res.headers.get("X-Total-Count") ?? "0", 10);
@@ -239,21 +241,17 @@ export default function ShopPage({
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [sortIdx, setSortIdx]     = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchInput, setSearchInput] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
   const countdown = useCountdown();
 
   const activeSort = SORT_OPTIONS[sortIdx];
-
-  // Client-side search filter (user spec: "filter client-side by product name")
-  const displayProducts = searchQuery.trim()
-    ? products.filter((p) => p.name.toLowerCase().includes(searchQuery.toLowerCase().trim()))
-    : products;
-
-  const hasMore = !searchQuery && products.length < total;
+  const displayProducts = products;
+  const hasMore = products.length < total;
   const showChips = activeTag !== null || sortIdx !== 0 || searchQuery !== "";
 
   /* fetch helpers */
-  async function fetchPage1(tag: string | null, sort: typeof SORT_OPTIONS[number]) {
+  async function fetchPage1(tag: string | null, sort: typeof SORT_OPTIONS[number], search?: string) {
     setLoading(true);
     setPage(1);
     const { products: p, total: t } = await apiFetch({
@@ -262,6 +260,7 @@ export default function ShopPage({
       per_page: PER_PAGE,
       orderby: sort.orderby,
       order:   sort.order,
+      search,
     });
     setProducts(p);
     setTotal(t);
@@ -272,24 +271,34 @@ export default function ShopPage({
     if (tag === activeTag) return;
     setActiveTag(tag);
     setSearchQuery("");
+    setSearchInput("");
     await fetchPage1(tag, SORT_OPTIONS[sortIdx]);
   }
 
   async function handleSortChange(idx: number) {
     if (idx === sortIdx) return;
     setSortIdx(idx);
-    await fetchPage1(activeTag, SORT_OPTIONS[idx]);
+    await fetchPage1(activeTag, SORT_OPTIONS[idx], searchQuery || undefined);
+  }
+
+  async function handleSearch(e: React.FormEvent) {
+    e.preventDefault();
+    const q = searchInput.trim();
+    setSearchQuery(q);
+    setActiveTag(null);
+    await fetchPage1(null, SORT_OPTIONS[sortIdx], q || undefined);
   }
 
   async function handleLoadMore() {
     const nextPage = page + 1;
     setLoadingMore(true);
     const { products: more } = await apiFetch({
-      tag:     activeTag,
-      page:    nextPage,
+      tag:      activeTag,
+      page:     nextPage,
       per_page: PER_PAGE,
-      orderby: activeSort.orderby,
-      order:   activeSort.order,
+      orderby:  activeSort.orderby,
+      order:    activeSort.order,
+      search:   searchQuery || undefined,
     });
     setProducts((prev) => [...prev, ...more]);
     setPage(nextPage);
@@ -300,6 +309,7 @@ export default function ShopPage({
     setActiveTag(null);
     setSortIdx(0);
     setSearchQuery("");
+    setSearchInput("");
     setProducts(initialProducts);
     setTotal(initialTotal);
     setPage(1);
@@ -356,7 +366,7 @@ export default function ShopPage({
             </div>
 
             {/* Search */}
-            <div className="relative shrink-0 hidden sm:block">
+            <form onSubmit={handleSearch} className="relative shrink-0 flex items-center">
               <svg
                 className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-ink3 pointer-events-none"
                 viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
@@ -368,12 +378,12 @@ export default function ShopPage({
               <input
                 ref={searchRef}
                 type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Suchen…"
-                className="font-body text-xs h-8 pl-8 pr-3 bg-paper2 border border-paper3 focus:border-ink focus:outline-none text-ink placeholder:text-ink3 w-32 focus:w-44 transition-all duration-200"
+                className="font-body text-xs h-8 pl-8 pr-3 bg-paper2 border border-paper3 focus:border-ink focus:outline-none text-ink placeholder:text-ink3 w-28 sm:w-32 focus:w-40 sm:focus:w-44 transition-all duration-200"
               />
-            </div>
+            </form>
 
             {/* Sort */}
             <div className="relative shrink-0">

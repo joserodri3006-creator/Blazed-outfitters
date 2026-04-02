@@ -176,6 +176,8 @@ export default function ShoppingAssistant() {
   const { addToCart } = useCart();
 
   const [open, setOpen]           = useState(false);
+  const [consent, setConsent]     = useState(false);
+  const [showConsent, setShowConsent] = useState(false);
   const [messages, setMessages]   = useState<ChatMessage[]>([]);
   const [input, setInput]         = useState("");
   const [typing, setTyping]       = useState(false);
@@ -185,6 +187,23 @@ export default function ShoppingAssistant() {
   const bottomRef    = useRef<HTMLDivElement>(null);
   const inputRef     = useRef<HTMLInputElement>(null);
   const handledCarts = useRef(new Set<string>());
+
+  /* Check consent from localStorage on mount */
+  useEffect(() => {
+    if (localStorage.getItem("ai_stylist_consent") === "1") setConsent(true);
+  }, []);
+
+  function handleTriggerClick() {
+    if (consent) { setOpen(true); return; }
+    setShowConsent(true);
+  }
+
+  function acceptConsent() {
+    localStorage.setItem("ai_stylist_consent", "1");
+    setConsent(true);
+    setShowConsent(false);
+    setOpen(true);
+  }
 
   /* Load products once on mount */
   useEffect(() => {
@@ -314,10 +333,49 @@ export default function ShoppingAssistant() {
         </div>
       )}
 
+      {/* ── DSGVO Consent modal ─────────────────────────────────────── */}
+      {showConsent && (
+        <>
+          <div className="fixed inset-0 z-50 bg-black/50" onClick={() => setShowConsent(false)} />
+          <div
+            className="fixed z-50 bottom-20 right-6 w-[min(360px,calc(100vw-3rem))] bg-paper shadow-2xl"
+            style={{ animation: "fadeInUp 0.25s ease both" }}
+          >
+            <div className="px-6 pt-6 pb-5 border-b border-paper3">
+              <p className="font-body text-[10px] tracking-[0.3em] uppercase text-tan mb-2">Datenschutzhinweis</p>
+              <h2 className="font-heading text-xl text-ink mb-3">AI Stylist</h2>
+              <p className="font-body text-xs text-ink3 leading-relaxed">
+                Der AI Stylist wird von <strong className="text-ink">Claude AI (Anthropic)</strong> betrieben.
+                Deine Nachrichten werden zur Beantwortung an Anthropic übermittelt und nicht dauerhaft gespeichert.
+              </p>
+              <p className="font-body text-xs text-ink3 leading-relaxed mt-2">
+                Es werden keine personenbezogenen Daten ohne deine Eingabe verarbeitet.
+                Weitere Infos in unserer{" "}
+                <a href="/datenschutz" className="underline hover:text-ink transition-colors">Datenschutzerklärung</a>.
+              </p>
+            </div>
+            <div className="px-6 py-4 flex flex-col gap-2">
+              <button
+                onClick={acceptConsent}
+                className="w-full h-11 bg-ink text-paper font-body text-xs tracking-widest uppercase hover:bg-sage transition-colors"
+              >
+                Akzeptieren &amp; fortfahren
+              </button>
+              <button
+                onClick={() => setShowConsent(false)}
+                className="w-full h-10 font-body text-xs tracking-widest uppercase text-ink3 hover:text-ink transition-colors"
+              >
+                Abbrechen
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+
       {/* ── Floating trigger button ──────────────────────────────────── */}
       {!open && (
         <button
-          onClick={() => setOpen(true)}
+          onClick={handleTriggerClick}
           className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 bg-ink text-paper pl-3 pr-4 h-12 shadow-lg hover:bg-sage transition-colors group"
           aria-label="AI Stylist öffnen"
           style={{ animation: "fadeInUp 0.4s ease 0.5s both" }}
