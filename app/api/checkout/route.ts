@@ -101,7 +101,19 @@ export async function POST(request: NextRequest) {
   const order = await wcRes.json() as { id: number; total: string; order_key: string };
   const amountCents = Math.round(parseFloat(order.total) * 100);
 
-  /* ── 2. Stripe Payment Intent erstellen ────────────────────────────── */
+  /* ── 2. Kostenlose Bestellung (100% Rabatt) — kein Stripe nötig ────── */
+  if (amountCents === 0) {
+    // Bestellung direkt auf "processing" setzen
+    await fetch(`${wooUrl}/wp-json/wc/v3/orders/${order.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", Authorization: auth },
+      body: JSON.stringify({ status: "processing" }),
+      cache: "no-store",
+    });
+    return NextResponse.json({ free: true, orderId: order.id });
+  }
+
+  /* ── 3. Stripe Payment Intent erstellen ────────────────────────────── */
   const paymentIntent = await stripe.paymentIntents.create({
     amount:   amountCents,
     currency: "eur",

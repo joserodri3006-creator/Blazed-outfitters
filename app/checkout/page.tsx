@@ -186,11 +186,23 @@ export default function CheckoutPage() {
       body: JSON.stringify({ items, billing: form, couponCode: coupon?.code }),
     });
 
-    const data = await res.json() as { clientSecret?: string; error?: string; detail?: string; woo_status?: number };
+    const data = await res.json() as { clientSecret?: string; free?: boolean; error?: string; detail?: string; woo_status?: number };
 
-    if (!res.ok || !data.clientSecret) {
+    if (!res.ok) {
       setError(data.error ?? "Fehler beim Erstellen der Bestellung.");
       if (data.detail) console.error("[checkout] detail:", data.detail, "woo_status:", data.woo_status);
+      setLoading(false);
+      return;
+    }
+
+    // 100% Rabatt — kein Stripe nötig
+    if (data.free) {
+      handleSuccess();
+      return;
+    }
+
+    if (!data.clientSecret) {
+      setError("Fehler beim Erstellen der Zahlung.");
       setLoading(false);
       return;
     }
