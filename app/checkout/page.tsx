@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { loadStripe } from "@stripe/stripe-js";
@@ -115,6 +115,8 @@ export default function CheckoutPage() {
   const [loading,      setLoading]      = useState(false);
   const [error,        setError]        = useState<string | null>(null);
 
+  const completing = useRef(false); // prevents cart-empty redirect during success navigation
+
   const [couponInput,   setCouponInput]   = useState("");
   const [coupon,        setCoupon]        = useState<{ code: string; discount_type: string; amount: string } | null>(null);
   const [couponError,   setCouponError]   = useState<string | null>(null);
@@ -132,9 +134,9 @@ export default function CheckoutPage() {
     country:    "DE",
   });
 
-  // Redirect to cart if empty
+  // Redirect to cart if empty — but not when we're completing a purchase
   useEffect(() => {
-    if (items.length === 0) router.replace("/cart");
+    if (items.length === 0 && !completing.current) router.replace("/cart");
   }, [items, router]);
 
   function set(field: keyof typeof form) {
@@ -213,6 +215,7 @@ export default function CheckoutPage() {
   }
 
   function handleSuccess() {
+    completing.current = true;
     clearCart();
     router.push("/checkout/danke");
   }
