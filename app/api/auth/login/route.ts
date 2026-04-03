@@ -17,26 +17,35 @@ export async function POST(request: NextRequest) {
 
   const { email, password } = await request.json() as { email: string; password: string };
 
-  // Verify credentials via WordPress JWT Auth plugin
-  const jwtRes = await fetch(`${wooUrl}/wp-json/jwt-auth/v1/token`, {
+  // Verify credentials via WordPress XMLRPC (built-in, no plugin required)
+  const xmlBody = `<?xml version="1.0"?>
+<methodCall>
+  <methodName>wp.getUsersBlogs</methodName>
+  <params>
+    <param><value><string>${escapeXml(email)}</string></value></param>
+    <param><value><string>${escapeXml(password)}</string></value></param>
+  </params>
+</methodCall>`;
+
+  const xmlRes = await fetch(`${wooUrl}/xmlrpc.php`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ username: email, password }),
+    headers: { "Content-Type": "text/xml" },
+    body: xmlBody,
     cache: "no-store",
-  });
+  }).catch(() => null);
 
-  if (jwtRes.status === 404) {
-    return NextResponse.json(
-      { error: "Server-Konfigurationsfehler: WordPress JWT Auth Plugin ist nicht installiert. Bitte das Plugin 'JWT Authentication for WP-API' aktivieren." },
-      { status: 503 }
-    );
-  }
-
-  if (!jwtRes.ok) {
+  if (!xmlRes || !xmlRes.ok) {
     return NextResponse.json({ error: "E-Mail oder Passwort falsch." }, { status: 401 });
   }
 
-  // Fetch WooCommerce customer record
+  const xmlText = await xmlRes.text();
+
+  // XMLRPC returns a fault element on invalid credentials
+  if (xmlText.includes("<fault>") || xmlText.includes("faultCode")) {
+    return NextResponse.json({ error: "E-Mail oder Passwort falsch." }, { status: 401 });
+  }
+
+  // Credentials valid — fetch WooCommerce customer record
   const auth = `Basic ${Buffer.from(`${wooKey}:${wooSecret}`).toString("base64")}`;
   const custRes = await fetch(
     `${wooUrl}/wp-json/wc/v3/customers?email=${encodeURIComponent(email)}`,
@@ -57,4 +66,13 @@ export async function POST(request: NextRequest) {
 
   await setSessionCookie(user);
   return NextResponse.json({ user });
+}
+
+function escapeXml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
 }
