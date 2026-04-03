@@ -11,6 +11,7 @@ import {
   useElements,
 } from "@stripe/react-stripe-js";
 import { useCart } from "@/context/CartContext";
+import { useAuth } from "@/context/AuthContext";
 
 const stripePromise = loadStripe(
   process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!
@@ -108,6 +109,7 @@ type Step = "details" | "payment";
 
 export default function CheckoutPage() {
   const { items, total, clearCart } = useCart();
+  const { user } = useAuth();
   const router = useRouter();
 
   const [step,         setStep]         = useState<Step>("details");
@@ -138,6 +140,30 @@ export default function CheckoutPage() {
   useEffect(() => {
     if (items.length === 0 && !completing.current) router.replace("/cart");
   }, [items, router]);
+
+  // Pre-fill address from logged-in user's WooCommerce profile
+  useEffect(() => {
+    if (!user) return;
+    fetch("/api/konto/profil")
+      .then((r) => r.ok ? r.json() : null)
+      .then((d: { first_name?: string; last_name?: string; email?: string; shipping?: Record<string, string> } | null) => {
+        if (!d) return;
+        const s = d.shipping ?? {};
+        setForm((prev) => ({
+          ...prev,
+          first_name: d.first_name || prev.first_name,
+          last_name:  d.last_name  || prev.last_name,
+          email:      d.email      || prev.email,
+          address_1:  s.address_1  || prev.address_1,
+          address_2:  s.address_2  || prev.address_2,
+          city:       s.city       || prev.city,
+          postcode:   s.postcode   || prev.postcode,
+          country:    s.country    || prev.country,
+          phone:      s.phone      || prev.phone,
+        }));
+      })
+      .catch(() => null);
+  }, [user]);
 
   function set(field: keyof typeof form) {
     return (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>

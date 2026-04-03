@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/context/CartContext";
+import { useAuth } from "@/context/AuthContext";
 
 const NAV_LINKS = [
   { label: "Shop",         href: "/shop" },
@@ -13,6 +14,7 @@ const NAV_LINKS = [
 
 export default function Nav() {
   const { count } = useCart();
+  const { user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -56,6 +58,19 @@ export default function Nav() {
           {/* Right side */}
           <div className="flex items-center gap-5">
             <div id="google_translate_element" className="hidden sm:block" />
+
+            {/* Account icon */}
+            <Link
+              href={user ? "/konto" : "/login"}
+              aria-label={user ? "Mein Konto" : "Einloggen"}
+              className="relative text-ink hover:text-ink3 transition-colors hidden sm:block"
+              title={user ? `Eingeloggt als ${user.name}` : "Einloggen"}
+            >
+              <AccountIcon />
+              {user && (
+                <span className="absolute -top-1.5 -right-1.5 w-2 h-2 rounded-full bg-sage" />
+              )}
+            </Link>
             <Link
               href="/cart"
               aria-label={`Warenkorb${count > 0 ? `, ${count} Artikel` : ""}`}
@@ -125,6 +140,15 @@ export default function Nav() {
                   )}
                 </Link>
               </li>
+              <li>
+                <Link
+                  href={user ? "/konto" : "/login"}
+                  onClick={() => setMenuOpen(false)}
+                  className="block font-body text-xs tracking-[0.3em] uppercase text-ink3 hover:text-ink py-3 border-b border-paper3 transition-colors"
+                >
+                  {user ? `Mein Konto` : "Einloggen"}
+                </Link>
+              </li>
             </ul>
 
             {/* Footer */}
@@ -156,6 +180,15 @@ function CartIcon() {
       <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
       <line x1="3" y1="6" x2="21" y2="6" />
       <path d="M16 10a4 4 0 0 1-8 0" />
+    </svg>
+  );
+}
+
+function AccountIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
     </svg>
   );
 }
