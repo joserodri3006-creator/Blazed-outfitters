@@ -1,8 +1,10 @@
 'use client';
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import type { User } from "@supabase/supabase-js";
 import { useCart } from "@/context/CartContext";
+import { createClient } from "@/lib/supabase";
 
 const NAV_LINKS = [
   { label: "Shop",         href: "/shop" },
@@ -14,6 +16,16 @@ const NAV_LINKS = [
 export default function Nav() {
   const { count } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [user,     setUser]     = useState<User | null>(null);
+
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_, session) => {
+      setUser(session?.user ?? null);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
 
   return (
     <>
@@ -56,6 +68,20 @@ export default function Nav() {
           {/* Right side */}
           <div className="flex items-center gap-5">
             <div id="google_translate_element" className="hidden sm:block" />
+
+            {/* Account icon — desktop */}
+            <Link
+              href={user ? "/konto" : "/auth/login"}
+              aria-label={user ? "Mein Konto" : "Einloggen"}
+              title={user ? "Mein Konto" : "Einloggen"}
+              className="relative text-ink hover:text-ink3 transition-colors hidden sm:block"
+            >
+              <AccountIcon />
+              {user && (
+                <span className="absolute -top-1.5 -right-1.5 w-2 h-2 rounded-full bg-sage" />
+              )}
+            </Link>
+
             <Link
               href="/cart"
               aria-label={`Warenkorb${count > 0 ? `, ${count} Artikel` : ""}`}
@@ -80,7 +106,6 @@ export default function Nav() {
             onClick={() => setMenuOpen(false)}
           />
           <div className="fixed top-0 left-0 bottom-0 z-50 w-72 bg-paper flex flex-col shadow-2xl md:hidden">
-            {/* Header */}
             <div className="flex items-center justify-between px-6 h-16 border-b border-paper3 shrink-0">
               <Link
                 href="/"
@@ -98,7 +123,6 @@ export default function Nav() {
               </button>
             </div>
 
-            {/* Nav links */}
             <ul className="flex-1 flex flex-col px-6 py-8 gap-1">
               {NAV_LINKS.map(({ label, href }) => (
                 <li key={label}>
@@ -125,9 +149,17 @@ export default function Nav() {
                   )}
                 </Link>
               </li>
+              <li>
+                <Link
+                  href={user ? "/konto" : "/auth/login"}
+                  onClick={() => setMenuOpen(false)}
+                  className="block font-body text-xs tracking-[0.3em] uppercase text-ink3 hover:text-ink py-3 border-b border-paper3 transition-colors"
+                >
+                  {user ? "Mein Konto" : "Einloggen"}
+                </Link>
+              </li>
             </ul>
 
-            {/* Footer */}
             <div className="px-6 py-6 border-t border-paper3">
               <p className="font-body text-[10px] text-ink3 tracking-wide">
                 Stay Blazed. Stay Low.
@@ -142,20 +174,19 @@ export default function Nav() {
 
 function CartIcon() {
   return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
       <line x1="3" y1="6" x2="21" y2="6" />
       <path d="M16 10a4 4 0 0 1-8 0" />
+    </svg>
+  );
+}
+
+function AccountIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
     </svg>
   );
 }
