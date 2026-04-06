@@ -10,9 +10,9 @@
   --color-sage: #4A6B52;
   --color-tan: #B8A898;
 
-  /* Font families — populated by next/font CSS variables */
-  --font-heading: var(--font-cormorant), "Cormorant", Georgia, serif;
-  --font-body: var(--font-jost), "Jost", system-ui, sans-serif;
+  /* Font families */
+  --font-heading: "Cormorant", Georgia, serif;
+  --font-body: "Jost", system-ui, sans-serif;
 }
 
 :root {
