@@ -1,25 +1,10 @@
 import type { Metadata } from "next";
-import { Cormorant, Jost } from "next/font/google";
 import Link from "next/link";
 import Nav from "@/app/components/Nav";
 import CookieBanner from "@/app/components/CookieBanner";
 import ShoppingAssistant from "@/app/components/ShoppingAssistant";
 import { CartProvider } from "@/context/CartContext";
 import "./globals.css";
-
-const cormorant = Cormorant({
-  variable: "--font-cormorant",
-  subsets: ["latin"],
-  display: "swap",
-  preload: false,
-});
-
-const jost = Jost({
-  variable: "--font-jost",
-  subsets: ["latin"],
-  display: "swap",
-  preload: false,
-});
 
 export const metadata: Metadata = {
   title: "Blazed Outfitters",
@@ -201,9 +186,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${cormorant.variable} ${jost.variable} h-full`}
+      className="h-full"
     >
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* eslint-disable-next-line @next/next/google-font-display */}
+        <link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@300;400;500;600;700&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script dangerouslySetInnerHTML={{ __html: `
           function googleTranslateElementInit() {
