@@ -1,44 +1,30 @@
-import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function proxy(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({ request });
+/**
+ * Protect /konto routes: redirect to /auth/login if the Supabase
+ * auth cookie is absent. Full session validation happens in the
+ * Server Component itself via createClient() → supabase.auth.getUser().
+ */
+export function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll();
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) =>
-            request.cookies.set(name, value)
-          );
-          supabaseResponse = NextResponse.next({ request });
-          cookiesToSet.forEach(({ name, value, options }) =>
-            supabaseResponse.cookies.set(name, value, options)
-          );
-        },
-      },
-    }
+  if (!pathname.startsWith("/konto")) {
+    return NextResponse.next();
+  }
+
+  // Supabase sets cookies with prefix sb-<project-ref>-auth-token
+  const hasSession = [...request.cookies.getAll()].some(
+    (c) => c.name.startsWith("sb-") && c.name.endsWith("-auth-token")
   );
 
-  // Refresh session — keeps auth tokens alive
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  // Protect /konto routes
-  if (!user && request.nextUrl.pathname.startsWith("/konto")) {
+  if (!hasSession) {
     const url = request.nextUrl.clone();
     url.pathname = "/auth/login";
-    url.searchParams.set("next", request.nextUrl.pathname);
+    url.searchParams.set("next", pathname);
     return NextResponse.redirect(url);
   }
 
-  return supabaseResponse;
+  return NextResponse.next();
 }
 
 export const config = {
