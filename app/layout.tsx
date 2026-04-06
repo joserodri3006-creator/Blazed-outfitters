@@ -11,12 +11,14 @@ const cormorant = Cormorant({
   variable: "--font-cormorant",
   subsets: ["latin"],
   display: "swap",
+  preload: false,
 });
 
 const jost = Jost({
   variable: "--font-jost",
   subsets: ["latin"],
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
