@@ -5,7 +5,6 @@ import Nav from "@/app/components/Nav";
 import CookieBanner from "@/app/components/CookieBanner";
 import ShoppingAssistant from "@/app/components/ShoppingAssistant";
 import { CartProvider } from "@/context/CartContext";
-import { AuthProvider } from "@/context/AuthContext";
 import "./globals.css";
 
 const cormorant = Cormorant({
@@ -218,7 +217,6 @@ export default function RootLayout({
         <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" />
       </head>
       <body className="min-h-full flex flex-col bg-paper text-ink antialiased">
-        <AuthProvider>
         <CartProvider>
           <Nav />
           {children}
@@ -226,7 +224,6 @@ export default function RootLayout({
           <CookieBanner />
           <ShoppingAssistant />
         </CartProvider>
-        </AuthProvider>
       </body>
     </html>
   );
