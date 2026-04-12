@@ -38,7 +38,7 @@ export const metadata: Metadata = {
       "Kuratierter Premium Streetwear Shop. Oversized Hoodies, Jacken & T-Shirts im minimalistischen Dark-Aesthetic-Stil. Kostenloser Versand.",
     images: [
       {
-        url: "/og-image.png",
+        url: "/photos/hero.jpg",
         width: 1200,
         height: 630,
         alt: "Blazed Outfitters – Premium Streetwear",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Blazed Outfitters – Premium Streetwear",
     description: "Kuratierter Premium Streetwear Shop. Kostenloser Versand.",
-    images: ["/og-image.png"],
+    images: ["/photos/hero.jpg"],
   },
   robots: {
     index: true,
