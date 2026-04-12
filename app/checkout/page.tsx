@@ -11,7 +11,6 @@ import {
   useElements,
 } from "@stripe/react-stripe-js";
 import { useCart } from "@/context/CartContext";
-import { createClient } from "@/lib/supabase";
 
 const stripePromise = loadStripe(
   process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!
@@ -139,29 +138,6 @@ export default function CheckoutPage() {
   useEffect(() => {
     if (items.length === 0 && !completing.current) router.replace("/cart");
   }, [items, router]);
-
-  // Pre-fill from Supabase customer profile if logged in
-  useEffect(() => {
-    const supabase = createClient();
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      if (!session?.user) return;
-      const { data } = await supabase
-        .from("customers")
-        .select("first_name, last_name, email, phone, city")
-        .eq("user_id", session.user.id)
-        .eq("venture", "blazed_outfitters")
-        .maybeSingle<{ first_name: string; last_name: string; email: string; phone: string; city: string }>();
-      if (!data) return;
-      setForm((prev) => ({
-        ...prev,
-        first_name: data.first_name || prev.first_name,
-        last_name:  data.last_name  || prev.last_name,
-        email:      data.email      || prev.email,
-        phone:      data.phone      || prev.phone,
-        city:       data.city       || prev.city,
-      }));
-    });
-  }, []);
 
   function set(field: keyof typeof form) {
     return (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
