@@ -1,7 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 
-export const metadata = { title: "Lookbook – Blazed Outfitters" };
+export const metadata = {
+  title: "Lookbook",
+  description: "Das Blazed Outfitters Lookbook – Styling-Inspiration für minimalistischen Premium Streetwear-Style. Dark Aesthetic, Oversized Fits, kuratierte Outfits.",
+  alternates: { canonical: "https://blazedoutfitters.com/lookbook" },
+};
 
 const EDITORIAL = [
   {

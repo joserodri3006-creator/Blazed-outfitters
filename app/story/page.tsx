@@ -2,8 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 
 export const metadata = {
-  title: "Unsere Story – Blazed Outfitters",
-  description: "Die Geschichte hinter Blazed Outfitters. Frankfurt am Main, 2024.",
+  title: "Unsere Story",
+  description: "Die Geschichte hinter Blazed Outfitters – eine Premium Streetwear Marke aus Frankfurt. Stay Blazed. Stay Low. Erfahre mehr über unsere Vision und Philosophie.",
+  alternates: { canonical: "https://blazedoutfitters.com/story" },
 };
 
 export default function Story() {

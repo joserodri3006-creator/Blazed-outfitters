@@ -7,8 +7,58 @@ import { CartProvider } from "@/context/CartContext";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Blazed Outfitters",
-  description: "Premium streetwear — curated with intention.",
+  metadataBase: new URL("https://blazedoutfitters.com"),
+  title: {
+    default: "Blazed Outfitters – Premium Streetwear Online Shop",
+    template: "%s – Blazed Outfitters",
+  },
+  description:
+    "Blazed Outfitters – kuratierter Premium Streetwear Shop aus Frankfurt. Oversized Hoodies, Jacken & T-Shirts im minimalistischen Dark-Aesthetic-Stil. Kostenloser Versand.",
+  keywords: [
+    "premium streetwear",
+    "streetwear kaufen",
+    "oversized hoodie",
+    "streetwear online shop deutschland",
+    "minimal streetwear",
+    "dark aesthetic streetwear",
+    "streetwear jacken",
+    "designer streetwear",
+    "blazed outfitters",
+    "streetwear frankfurt",
+  ],
+  authors: [{ name: "Blazed Outfitters" }],
+  creator: "Blazed Outfitters",
+  openGraph: {
+    type: "website",
+    locale: "de_DE",
+    url: "https://blazedoutfitters.com",
+    siteName: "Blazed Outfitters",
+    title: "Blazed Outfitters – Premium Streetwear Online Shop",
+    description:
+      "Kuratierter Premium Streetwear Shop. Oversized Hoodies, Jacken & T-Shirts im minimalistischen Dark-Aesthetic-Stil. Kostenloser Versand.",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Blazed Outfitters – Premium Streetwear",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Blazed Outfitters – Premium Streetwear",
+    description: "Kuratierter Premium Streetwear Shop. Kostenloser Versand.",
+    images: ["/og-image.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large" },
+  },
+  alternates: {
+    canonical: "https://blazedoutfitters.com",
+  },
 };
 
 
@@ -185,10 +235,31 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="de"
       className="h-full"
     >
       <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "ClothingStore",
+              name: "Blazed Outfitters",
+              url: "https://blazedoutfitters.com",
+              description: "Kuratierter Premium Streetwear Online Shop aus Frankfurt. Oversized Hoodies, Jacken & T-Shirts im minimalistischen Dark-Aesthetic-Stil.",
+              slogan: "Stay Blazed. Stay Low.",
+              logo: "https://blazedoutfitters.com/logo.png",
+              image: "https://blazedoutfitters.com/og-image.jpg",
+              address: { "@type": "PostalAddress", addressCountry: "DE" },
+              priceRange: "€€",
+              sameAs: [
+                "https://instagram.com/blazedoutfitters",
+                "https://tiktok.com/@blazedoutfitters",
+              ],
+            }),
+          }}
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* eslint-disable-next-line @next/next/google-font-display */}
