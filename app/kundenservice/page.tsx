@@ -1,6 +1,12 @@
 import LegalLayout from "@/app/components/LegalLayout";
 
-export const metadata = { title: "Kundenservice – Blazed Outfitters" };
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Kundenservice",
+  description: "Kundenservice bei Blazed Outfitters – Informationen zu Versand, Rückgabe, Zahlungsmethoden und häufigen Fragen. Wir helfen dir schnell und unkompliziert.",
+  alternates: { canonical: "https://blazedoutfitters.com/kundenservice" },
+};
 
 const cards = [
   {

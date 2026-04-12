@@ -1,6 +1,13 @@
 import LegalLayout, { Section, Divider } from "@/app/components/LegalLayout";
 
-export const metadata = { title: "Datenschutz – Blazed Outfitters" };
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Datenschutzerklärung",
+  description: "Datenschutzerklärung von Blazed Outfitters – DSGVO-konforme Informationen zur Verarbeitung deiner personenbezogenen Daten.",
+  alternates: { canonical: "https://blazedoutfitters.com/datenschutz" },
+  robots: { index: false, follow: false },
+};
 
 export default function Datenschutz() {
   return (

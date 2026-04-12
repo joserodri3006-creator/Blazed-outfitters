@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import NewsletterForm from "./components/NewsletterForm";
+
+export const metadata: Metadata = {
+  title: "Blazed Outfitters – Premium Streetwear Online Shop",
+  description: "Blazed Outfitters – kuratierter Premium Streetwear Shop. Oversized Hoodies, Jacken & T-Shirts im minimalistischen Dark-Aesthetic-Stil. Kostenloser Versand ab ersten Bestellung.",
+  alternates: { canonical: "https://blazedoutfitters.com" },
+};
 import LookbookGrid from "./components/LookbookGrid";
 import ProductGrid from "./components/ProductGrid";
 import { getProducts } from "@/lib/woocommerce";

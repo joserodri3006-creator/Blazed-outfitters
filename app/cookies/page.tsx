@@ -1,6 +1,13 @@
 import LegalLayout, { Section, Divider } from "@/app/components/LegalLayout";
 
-export const metadata = { title: "Cookie-Richtlinie – Blazed Outfitters" };
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Cookie-Richtlinie",
+  description: "Cookie-Richtlinie von Blazed Outfitters – Informationen zu den verwendeten Cookies und wie du deine Einstellungen verwalten kannst.",
+  alternates: { canonical: "https://blazedoutfitters.com/cookies" },
+  robots: { index: false, follow: false },
+};
 
 export default function Cookies() {
   return (

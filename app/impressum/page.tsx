@@ -1,6 +1,13 @@
 import LegalLayout, { Section, Divider } from "@/app/components/LegalLayout";
 
-export const metadata = { title: "Impressum – Blazed Outfitters" };
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Impressum",
+  description: "Impressum von Blazed Outfitters – R&C Lifestyle UG, Frankfurt am Main. Angaben gemäß § 5 TMG.",
+  alternates: { canonical: "https://blazedoutfitters.com/impressum" },
+  robots: { index: false, follow: false },
+};
 
 export default function Impressum() {
   return (

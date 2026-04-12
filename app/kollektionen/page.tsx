@@ -1,7 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 
-export const metadata = { title: "Kollektionen – Blazed Outfitters" };
+export const metadata = {
+  title: "Kollektionen",
+  description: "Entdecke alle Kollektionen von Blazed Outfitters – kuratierte Premium Streetwear im minimalistischen Dark-Aesthetic-Stil. Oversized Hoodies, Jacken & T-Shirts.",
+  alternates: { canonical: "https://blazedoutfitters.com/kollektionen" },
+};
 
 const COLLECTIONS = [
   {

@@ -1,6 +1,13 @@
 import LegalLayout, { Section, Divider } from "@/app/components/LegalLayout";
 
-export const metadata = { title: "AGB – Blazed Outfitters" };
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "AGB",
+  description: "Allgemeine Geschäftsbedingungen von Blazed Outfitters – R&C Lifestyle UG. Alle Informationen zu Vertragsschluss, Zahlung, Lieferung und Widerrufsrecht.",
+  alternates: { canonical: "https://blazedoutfitters.com/agb" },
+  robots: { index: false, follow: false },
+};
 
 export default function AGB() {
   return (
