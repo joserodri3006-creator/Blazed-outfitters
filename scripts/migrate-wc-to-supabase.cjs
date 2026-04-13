@@ -119,18 +119,25 @@ async function main() {
   console.log('[OK] Datenbankverbindung hergestellt');
 
   // ── 0. WooCommerce-Zugangsdaten aus system_config ────────
+  // system_config hat keine venture-Spalte — globale Abfrage
   const cfgRes = await db.query(
     `SELECT key, value FROM system_config
-     WHERE venture = $1 AND key IN ('shop_url','wc_consumer_key','wc_consumer_secret')`,
-    [VENTURE]
+     WHERE key IN ('shop_url','wc_consumer_key','wc_consumer_secret')`
   );
   const cfg = {};
   for (const r of cfgRes.rows) cfg[r.key] = r.value;
 
   if (!cfg.shop_url || !cfg.wc_consumer_key || !cfg.wc_consumer_secret) {
+    // Fehlende Keys anzeigen
+    const missing = ['shop_url','wc_consumer_key','wc_consumer_secret'].filter(k => !cfg[k]);
     throw new Error(
-      'WooCommerce-Zugangsdaten nicht vollstaendig in system_config.\n' +
-      'Benoetigt: shop_url, wc_consumer_key, wc_consumer_secret fuer venture=' + VENTURE
+      `WooCommerce-Zugangsdaten nicht vollstaendig in system_config.\n` +
+      `Fehlende Keys: ${missing.join(', ')}\n\n` +
+      `Bitte in Supabase einfuegen:\n` +
+      `INSERT INTO system_config (key, value, description) VALUES\n` +
+      `  ('shop_url', 'https://dein-shop.de', 'WooCommerce Shop URL'),\n` +
+      `  ('wc_consumer_key', 'ck_...', 'WooCommerce Consumer Key'),\n` +
+      `  ('wc_consumer_secret', 'cs_...', 'WooCommerce Consumer Secret');`
     );
   }
   const shopUrl = cfg.shop_url.replace(/\/+$/, '');
