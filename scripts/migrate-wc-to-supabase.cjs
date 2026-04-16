@@ -118,23 +118,45 @@ async function main() {
   await db.connect();
   console.log('[OK] Datenbankverbindung hergestellt');
 
-  // ── 0. WooCommerce-Zugangsdaten aus system_config ────────
-  const cfgRes = await db.query(
-    `SELECT key, value FROM system_config
-     WHERE venture = $1 AND key IN ('shop_url','wc_consumer_key','wc_consumer_secret')`,
-    [VENTURE]
-  );
-  const cfg = {};
-  for (const r of cfgRes.rows) cfg[r.key] = r.value;
+  // ── 0. WooCommerce-Zugangsdaten ──────────────────────────
+  // Prioritaet: Umgebungsvariablen > system_config
+  let shopUrlRaw  = process.env.WOOCOMMERCE_URL;
+  let wcKey       = process.env.WOOCOMMERCE_KEY;
+  let wcSecret    = process.env.WOOCOMMERCE_SECRET;
 
-  if (!cfg.shop_url || !cfg.wc_consumer_key || !cfg.wc_consumer_secret) {
+  if (!shopUrlRaw || !wcKey || !wcSecret) {
+    console.log('  Umgebungsvariablen nicht gefunden, pruefe system_config...');
+    const cfgRes = await db.query(
+      `SELECT key, value FROM system_config
+       WHERE key IN ('shop_url','wc_consumer_key','wc_consumer_secret')`
+    );
+    for (const r of cfgRes.rows) {
+      if (r.key === 'shop_url')           shopUrlRaw = r.value;
+      if (r.key === 'wc_consumer_key')    wcKey      = r.value;
+      if (r.key === 'wc_consumer_secret') wcSecret   = r.value;
+    }
+  }
+
+  if (!shopUrlRaw || !wcKey || !wcSecret) {
+    const missing = [
+      !shopUrlRaw ? 'WOOCOMMERCE_URL'    : null,
+      !wcKey      ? 'WOOCOMMERCE_KEY'    : null,
+      !wcSecret   ? 'WOOCOMMERCE_SECRET' : null,
+    ].filter(Boolean);
     throw new Error(
-      'WooCommerce-Zugangsdaten nicht vollstaendig in system_config.\n' +
-      'Benoetigt: shop_url, wc_consumer_key, wc_consumer_secret fuer venture=' + VENTURE
+      `WooCommerce-Zugangsdaten fehlen.\n` +
+      `Fehlende Umgebungsvariablen: ${missing.join(', ')}\n\n` +
+      `Loesung — eine der folgenden Optionen:\n` +
+      `1) In .env.local eintragen:\n` +
+      `   WOOCOMMERCE_URL=https://dein-shop.de\n` +
+      `   WOOCOMMERCE_KEY=ck_...\n` +
+      `   WOOCOMMERCE_SECRET=cs_...\n\n` +
+      `2) Als Inline-Umgebungsvariablen:\n` +
+      `   WOOCOMMERCE_URL=... WOOCOMMERCE_KEY=... WOOCOMMERCE_SECRET=... node scripts/migrate-wc-to-supabase.cjs`
     );
   }
-  const shopUrl = cfg.shop_url.replace(/\/+$/, '');
-  const auth    = `${cfg.wc_consumer_key}:${cfg.wc_consumer_secret}`;
+  const shopUrl = shopUrlRaw.replace(/\/+$/, '');
+  const auth    = `${wcKey}:${wcSecret}`;
   console.log(`[OK] Shop-URL: ${shopUrl}`);
 
   // ── 1. Alle WC-Produkte abrufen ─────────────────────────
