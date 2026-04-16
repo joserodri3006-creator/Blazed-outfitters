@@ -3,8 +3,8 @@ import { getProductsFiltered } from "@/lib/woocommerce";
 import ShopPage from "@/app/components/ShopPage";
 
 export const metadata: Metadata = {
-  title: "Shop – Premium Streetwear kaufen",
-  description: "Premium Streetwear online kaufen bei Blazed Outfitters. Oversized Hoodies, Streetwear Jacken, T-Shirts & mehr im minimalistischen Dark-Aesthetic-Stil. Kostenloser Versand.",
+  title: { absolute: "Shop – Blazed Outfitters | Cannabis Streetwear & Accessoires" },
+  description: "Entdecke 176+ Produkte: Hoodies, T-Shirts, Caps & mehr. Bio-Baumwolle, faire Produktion. Kostenloser Versand in Deutschland.",
   alternates: { canonical: "https://blazedoutfitters.com/shop" },
 };
 

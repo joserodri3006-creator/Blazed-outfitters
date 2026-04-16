@@ -13,6 +13,14 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      { source: "/produkt/:slug*",           destination: "/shop/:slug*",      permanent: true  },
+      { source: "/produkt-kategorie/:slug*", destination: "/shop?tag=:slug*",  permanent: true  },
+      { source: "/shop/page/:num",           destination: "/shop",             permanent: true  },
+      { source: "/magazin",                  destination: "/",                 permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;

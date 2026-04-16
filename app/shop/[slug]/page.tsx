@@ -10,13 +10,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = await getProductBySlug(slug);
   if (!product) return {};
 
-  const title       = product.name;
-  const description = product.short_description
-    ? product.short_description.replace(/<[^>]+>/g, "").slice(0, 155)
-    : `${product.name} – Premium Streetwear bei Blazed Outfitters. Jetzt kaufen.`;
-  const image       = product.images[0]?.src;
-  const price       = product.price;
-  const url         = `https://blazedoutfitters.com/shop/${slug}`;
+  const title      = product.name;
+  const shortDesc  = product.short_description?.replace(/<[^>]+>/g, "").trim();
+  const price      = product.price || product.regular_price;
+  const description = shortDesc
+    ? `${shortDesc.slice(0, 110)} | Ab ${price}€ | Kostenloser Versand in DE`
+    : `${title} | Ab ${price}€ | Kostenloser Versand in DE`;
+  const image      = product.images[0]?.src;
+  const url        = `https://blazedoutfitters.com/shop/${slug}`;
 
   return {
     title,
@@ -61,6 +62,11 @@ export default async function ProductPage({ params }: Props) {
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
       seller:        { "@type": "Organization", name: "Blazed Outfitters" },
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingDestination: { "@type": "DefinedRegion", addressCountry: "DE" },
+        shippingRate: { "@type": "MonetaryAmount", value: "0", currency: "EUR" },
+      },
     },
   };
 

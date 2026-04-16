@@ -4,8 +4,8 @@ import Link from "next/link";
 import NewsletterForm from "./components/NewsletterForm";
 
 export const metadata: Metadata = {
-  title: "Blazed Outfitters – Premium Streetwear Online Shop",
-  description: "Blazed Outfitters – kuratierter Premium Streetwear Shop. Oversized Hoodies, Jacken & T-Shirts im minimalistischen Dark-Aesthetic-Stil. Kostenloser Versand ab ersten Bestellung.",
+  title: { absolute: "Blazed Outfitters – Cannabis Culture Streetwear aus Frankfurt" },
+  description: "Premium Streetwear für Cannabis-Kultur. Hoodies, T-Shirts & Accessoires – nachhaltig, stylisch, mit Haltung. Kostenloser Versand in DE.",
   alternates: { canonical: "https://blazedoutfitters.com" },
 };
 import LookbookGrid from "./components/LookbookGrid";
