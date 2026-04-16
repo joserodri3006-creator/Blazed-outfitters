@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/cart", "/checkout", "/api/"],
+        disallow: ["/cart", "/checkout", "/api/", "/konto/"],
       },
     ],
     sitemap: "https://blazedoutfitters.com/sitemap.xml",

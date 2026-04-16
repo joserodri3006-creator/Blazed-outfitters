@@ -3,8 +3,8 @@ import LegalLayout from "@/app/components/LegalLayout";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Kundenservice",
-  description: "Kundenservice bei Blazed Outfitters – Informationen zu Versand, Rückgabe, Zahlungsmethoden und häufigen Fragen. Wir helfen dir schnell und unkompliziert.",
+  title: { absolute: "Kundenservice – Blazed Outfitters | Versand, Retoure & Kontakt" },
+  description: "Kostenloser Versand in DE, 30 Tage Rückgabe, Zahlung per Karte, PayPal, Klarna. Antwort innerhalb 24h.",
   alternates: { canonical: "https://blazedoutfitters.com/kundenservice" },
 };
 

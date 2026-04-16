@@ -1,9 +1,10 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
-export const metadata = {
-  title: "Unsere Story",
-  description: "Die Geschichte hinter Blazed Outfitters – eine Premium Streetwear Marke aus Frankfurt. Stay Blazed. Stay Low. Erfahre mehr über unsere Vision und Philosophie.",
+export const metadata: Metadata = {
+  title: { absolute: "Unsere Story – Blazed Outfitters | Cannabis Culture aus Frankfurt" },
+  description: "Gegründet 2024 in Frankfurt. Cannabis-Kultur tragbar machen – ohne Klischees, mit Haltung. Stay Blazed. Stay Low.",
   alternates: { canonical: "https://blazedoutfitters.com/story" },
 };
 
