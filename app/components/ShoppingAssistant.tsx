@@ -512,7 +512,11 @@ export default function ShoppingAssistant() {
                 </svg>
               </button>
             </div>
-            <p className="font-body text-[9px] text-ink3 tracking-wide mt-2 text-center">
+            <p className="font-body text-[10px] leading-relaxed mt-2 text-center" style={{ color: "rgba(0,0,0,0.3)" }}>
+              Dieser Chat wird von Claude AI (Anthropic, USA) betrieben. Deine Nachrichten werden zur Verarbeitung an Anthropic übermittelt und nach 7 Tagen gelöscht.{" "}
+              <Link href="/datenschutz" className="underline hover:opacity-60 transition-opacity">Datenschutzerklärung</Link>
+            </p>
+            <p className="font-body text-[9px] text-ink3 tracking-wide mt-1 text-center">
               Powered by Claude AI · Blazed Outfitters
             </p>
           </div>
