@@ -75,6 +75,72 @@ export default function Datenschutz() {
 
       <Divider />
 
+      <Section title="KI-gestützter Shopping-Assistent (AI Stylist)">
+        <p>
+          Unser Online-Shop verwendet einen KI-gestützten Shopping-Assistenten („AI Stylist") zur
+          Produktberatung und im Kundenservice. Dieser wird durch die Claude API von{" "}
+          <strong className="text-ink">Anthropic, PBC</strong> (San Francisco, USA) betrieben.
+        </p>
+
+        <p className="font-body text-[10px] tracking-[0.25em] uppercase text-ink mt-4 mb-1">Datenverarbeitung</p>
+        <p>
+          Bei der Nutzung des AI Stylists werden Ihre eingegebenen Nachrichten an die Server von
+          Anthropic in den USA übermittelt und dort verarbeitet. Die Verarbeitung dient
+          ausschließlich der Generierung einer Antwort auf Ihre Anfrage.
+        </p>
+        <p>Es werden verarbeitet:</p>
+        <ul className="list-disc list-inside space-y-1 mt-1">
+          <li>Ihre Chat-Nachrichten (Texteingaben)</li>
+          <li>Produktinformationen aus unserem Katalog (zur Beratung)</li>
+        </ul>
+        <p className="mt-2">Es werden <strong className="text-ink">nicht</strong> verarbeitet:</p>
+        <ul className="list-disc list-inside space-y-1 mt-1">
+          <li>Zahlungsdaten</li>
+          <li>Passwörter oder Login-Daten</li>
+        </ul>
+
+        <p className="font-body text-[10px] tracking-[0.25em] uppercase text-ink mt-4 mb-1">Speicherdauer</p>
+        <p>
+          Anthropic speichert API-Eingaben und -Ausgaben für maximal 7 Tage und löscht diese
+          anschließend automatisch. Eine Nutzung Ihrer Daten zum Training von KI-Modellen findet
+          nicht statt.
+        </p>
+
+        <p className="font-body text-[10px] tracking-[0.25em] uppercase text-ink mt-4 mb-1">Rechtsgrundlage</p>
+        <p>
+          Die Verarbeitung erfolgt auf Grundlage unseres berechtigten Interesses gemäß
+          Art. 6 Abs. 1 lit. f DSGVO, eine effiziente und hilfreiche Kundenberatung anzubieten.
+        </p>
+
+        <p className="font-body text-[10px] tracking-[0.25em] uppercase text-ink mt-4 mb-1">Drittlandtransfer</p>
+        <p>
+          Die Datenübermittlung in die USA erfolgt auf Grundlage der EU-Standardvertragsklauseln
+          gemäß Art. 46 Abs. 2 lit. c DSGVO, die Anthropic als Auftragsverarbeiter umsetzt.
+        </p>
+
+        <p className="font-body text-[10px] tracking-[0.25em] uppercase text-ink mt-4 mb-1">Freiwilligkeit</p>
+        <p>
+          Die Nutzung des AI Stylists ist freiwillig. Sie können den Shop vollständig nutzen,
+          ohne den AI Stylist zu verwenden.
+        </p>
+
+        <p className="font-body text-[10px] tracking-[0.25em] uppercase text-ink mt-4 mb-1">Auftragsverarbeitung</p>
+        <p>
+          Mit Anthropic wurde ein Auftragsverarbeitungsvertrag (Data Processing Agreement) gemäß
+          Art. 28 DSGVO geschlossen.
+        </p>
+
+        <p className="mt-4">
+          <strong className="text-ink">Verantwortlicher:</strong> R&amp;C Lifestyle UG (haftungsbeschränkt),
+          Seckbacher Landstraße 17, 60389 Frankfurt am Main ·{" "}
+          <a href="mailto:info@blazedoutfitters.com" className="underline underline-offset-2 hover:text-ink transition-colors">
+            info@blazedoutfitters.com
+          </a>
+        </p>
+      </Section>
+
+      <Divider />
+
       <Section title="Deine Rechte">
         <p>Du hast gemäß DSGVO folgende Rechte:</p>
         <ul className="list-disc list-inside space-y-1 mt-2">
