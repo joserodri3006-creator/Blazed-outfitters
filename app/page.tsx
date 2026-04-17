@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import NewsletterForm from "./components/NewsletterForm";
+import { COLLECTIONS } from "@/lib/collections";
 
 export const metadata: Metadata = {
   title: { absolute: "Blazed Outfitters – Cannabis Culture Streetwear aus Frankfurt" },
@@ -245,6 +246,104 @@ export default async function Home() {
           ))}
         </div>
       </section>
+
+      {/* ── Featured Collection Spotlight ─────────────────────────────── */}
+      {(() => {
+        const featured = COLLECTIONS[0]; // REDEFINED.
+        return (
+          <section className="bg-ink overflow-hidden">
+            <div className="max-w-7xl mx-auto px-6 pt-20 pb-4">
+              <p className="font-body text-[10px] tracking-[0.4em] uppercase text-tan mb-3">
+                Featured Collection
+              </p>
+              <div className="flex items-end justify-between mb-10">
+                <h2
+                  className="text-[clamp(2.5rem,7vw,6rem)] leading-none font-extrabold text-paper"
+                  style={{ fontFamily: "var(--font-col-heading)" }}
+                >
+                  {featured.name}
+                </h2>
+                <Link
+                  href={`/kollektionen/${featured.slug}`}
+                  className="hidden sm:inline-flex font-body text-xs tracking-widest uppercase text-tan hover:text-paper border-b border-tan pb-0.5 transition-colors shrink-0 ml-6"
+                >
+                  Kollektion entdecken →
+                </Link>
+              </div>
+            </div>
+
+            {/* Wide hero image */}
+            <Link href={`/kollektionen/${featured.slug}`} className="group block relative w-full overflow-hidden" style={{ aspectRatio: "21/9" }}>
+              <Image
+                src={featured.photo}
+                alt={featured.name}
+                fill
+                sizes="100vw"
+                className="object-cover group-hover:scale-105 transition-transform duration-700"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-ink/70 to-transparent" />
+              <div className="absolute bottom-10 left-6 md:left-10">
+                <p
+                  className="text-paper/60 italic text-lg mb-2"
+                  style={{ fontFamily: "var(--font-col-body)" }}
+                >
+                  {featured.tagline}
+                </p>
+                <p className="font-body text-sm text-paper/45 max-w-xs">{featured.teaser}</p>
+              </div>
+            </Link>
+
+            {/* Horizontal scroller — all collections */}
+            <div className="px-6 py-10">
+              <p className="font-body text-[10px] tracking-[0.35em] uppercase text-tan mb-6">
+                Alle Kollektionen
+              </p>
+              <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-none" style={{ scrollbarWidth: "none" }}>
+                {COLLECTIONS.map((col) => (
+                  <Link
+                    key={col.slug}
+                    href={col.externalUrl ?? `/kollektionen/${col.slug}`}
+                    {...(col.externalUrl ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    className="group relative shrink-0 overflow-hidden bg-paper/5"
+                    style={{ width: 180, aspectRatio: "3/4" }}
+                  >
+                    <Image
+                      src={col.photo}
+                      alt={col.name}
+                      fill
+                      sizes="180px"
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-ink/50 group-hover:bg-ink/65 transition-colors" />
+                    {col.badge && (
+                      <span className="absolute top-3 left-3 bg-sage text-paper text-[8px] tracking-widest uppercase px-2 py-0.5 font-body">
+                        {col.badge}
+                      </span>
+                    )}
+                    <div className="absolute bottom-0 left-0 right-0 p-4">
+                      <p
+                        className="text-xs font-bold text-paper leading-tight"
+                        style={{ fontFamily: "var(--font-col-heading)" }}
+                      >
+                        {col.name}
+                      </p>
+                      <p className="font-body text-[9px] text-paper/50 mt-1 truncate">{col.tagline}</p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+              <div className="mt-8 text-center sm:text-left">
+                <Link
+                  href="/kollektionen"
+                  className="inline-flex items-center justify-center h-11 px-8 border border-paper/20 text-paper/70 font-body text-xs tracking-[0.25em] uppercase hover:bg-paper hover:text-ink transition-colors"
+                >
+                  Alle Kollektionen entdecken →
+                </Link>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
 
       {/* ── Lookbook Grid ──────────────────────────────────────────────── */}
       <section className="bg-ink py-20 px-6">
