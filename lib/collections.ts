@@ -1,0 +1,101 @@
+export interface Collection {
+  slug: string;
+  name: string;
+  tagline: string;
+  teaser: string;
+  story: string[];
+  badge?: string;
+  wcTag: string | null;       // null = Community (external redirect)
+  externalUrl?: string;
+  photo: string;
+  accentColor: string;        // CSS color for subtle tinting
+  subCategories?: string[];   // optional filter tabs (REDEFINED)
+}
+
+export const COLLECTIONS: Collection[] = [
+  {
+    slug: "redefined",
+    name: "REDEFINED.",
+    tagline: "A shift in context.",
+    teaser:
+      "Nicht alles, was sichtbar ist, wird verstanden. Minimal Pieces. Statement Pieces. Essentials.",
+    story: [
+      "420 war ein Code. Heute ist es Kontext. REDEFINED. steht für Kultur, Identität und Normalität — neu definiert.",
+      "Kein Hype. Keine Stereotypen. Nur Präsenz. Balance. Kleidung, die nichts erklärt und nichts entschuldigt.",
+      "Jedes Stück in dieser Kollektion ist ein Vokabular. Für die, die keine Bühne brauchen — aber trotzdem gesehen werden.",
+    ],
+    badge: "Newest",
+    wcTag: "redefined",
+    photo: "/photos/editorial.jpg",
+    accentColor: "#1C1914",
+    subCategories: ["Essentials", "Minimal", "Culture"],
+  },
+  {
+    slug: "timeless",
+    name: "Timeless",
+    tagline: "Bleibt. Immer.",
+    teaser:
+      "Minimalistisches Design trifft auf Premium-Qualität. Deine Basics für jeden Moment.",
+    story: [
+      "Die Timeless-Kollektion ist inspiriert von minimalistischen Designs, die Eleganz und Komfort vereinen.",
+      "Premium-Qualität in neutralen Farben — für jede Gelegenheit. Stücke, die mit dir wachsen statt nach einer Saison verschwinden.",
+      "Kein Trend. Kein Ablaufdatum. Einfach gut.",
+    ],
+    wcTag: "timeless",
+    photo: "/photos/hero.jpg",
+    accentColor: "#4A6B52",
+  },
+  {
+    slug: "blazed-ritual",
+    name: "The Blazed Ritual",
+    tagline: "Celebrate the culture.",
+    teaser:
+      "420 ist kein Datum. Es ist ein Ritual. Limitierte Pieces für bewusste Momente.",
+    story: [
+      "Jedes Jahr am 420 droppen wir limitierte Pieces, die den Moment feiern. Nicht als Party — als Ritual.",
+      "Bewusst. Gemeinsam. Für Menschen, die verstehen, worum es geht.",
+      "Wenn das Drop weg ist, ist es weg. Kein Restbestand. Kein Reprint.",
+    ],
+    badge: "Limited",
+    wcTag: "ritual",
+    photo: "/photos/lb3.jpg",
+    accentColor: "#B8A040",
+  },
+  {
+    slug: "crank-work-tattoo",
+    name: "Crank Work Tattoo",
+    tagline: "Ink meets fabric.",
+    teaser:
+      "Artist Collab mit echten Tattoo-Künstlern. Subkultur trifft Streetwear.",
+    story: [
+      "Eine Kollaboration mit echten Tattoo-Artists. Jedes Design erzählt eine Geschichte — von der Nadel auf den Stoff.",
+      "Subkultur trifft Streetwear. Handgemacht in Konzept und Ausdruck, maschinengenau in Qualität.",
+      "Krank Work Tattoo ist kein Merch. Es ist ein Kunstprojekt zum Tragen.",
+    ],
+    badge: "Collab",
+    wcTag: "crank-work",
+    photo: "/photos/lb4.jpg",
+    accentColor: "#2A2A2A",
+  },
+  {
+    slug: "community",
+    name: "Community Collection",
+    tagline: "Von euch. Für euch.",
+    teaser:
+      "Designs von unserer Creator-Community über Droplane. Mode demokratisch gedacht.",
+    story: [
+      "Designs von unserer Community, produziert über Droplane. Jeder Creator verdient mit.",
+      "Mode, wie sie sein sollte — demokratisch, transparent, fair.",
+      "Die Community Collection wächst mit euch. Heute dein Design, morgen dein Drop.",
+    ],
+    badge: "Droplane",
+    wcTag: null,
+    externalUrl: "https://droplane.eu/blazed-outfitters/",
+    photo: "/photos/lb1.jpg",
+    accentColor: "#4A6B52",
+  },
+];
+
+export function getCollection(slug: string): Collection | undefined {
+  return COLLECTIONS.find((c) => c.slug === slug);
+}

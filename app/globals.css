@@ -13,6 +13,8 @@
   /* Font families */
   --font-heading: "Cormorant", Georgia, serif;
   --font-body: "Jost", system-ui, sans-serif;
+  --font-col-heading: "Syne", system-ui, sans-serif;
+  --font-col-body: "Space Mono", monospace;
 }
 
 :root {
