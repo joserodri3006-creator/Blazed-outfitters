@@ -6,8 +6,9 @@ export interface Article {
   category: ArticleCategory;
   title: string;
   teaser: string;
-  date: string;        // ISO date string
-  readingTime: number; // minutes
+  seoDescription?: string; // overrides teaser for meta description (120-155 chars)
+  date: string;            // ISO date string
+  readingTime: number;     // minutes
   featured?: boolean;
 }
 
@@ -44,6 +45,7 @@ export const ARTICLES: Article[] = [
     category: "Lifestyle",
     title: "Der 420 Lifestyle – Was bedeutet er wirklich?",
     teaser: "Der Begriff 420 ist längst nicht mehr nur ein Zahlencode – er steht für eine ganze Bewegung, einen Lifestyle und eine Einstellung zum Leben.",
+    seoDescription: "Was bedeutet 420 wirklich? Herkunft, Philosophie & Werte des 420-Lifestyles: Gemeinschaft, Kreativität, Achtsamkeit und Cannabis-Kultur erklärt.",
     date: "2024-04-20",
     readingTime: 5,
   },

@@ -10,6 +10,7 @@ import {
   CATEGORY_STYLES,
   formatDate,
 } from "@/lib/magazin";
+import { ARTICLE_CONTENT } from "@/lib/magazin-content";
 import ShareButtons from "@/app/components/ShareButtons";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -32,8 +33,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = getArticle(slug);
   if (!article) return {};
 
-  const wpPost = await getWpPost(article.wpSlug);
-  const description = article.teaser.slice(0, 155);
+  // Only hit WP API if we don't have a static featured image already
+  const hasStaticContent = Boolean(ARTICLE_CONTENT[slug]);
+  const wpPost = hasStaticContent ? null : await getWpPost(article.wpSlug);
+
+  const description = (article.seoDescription ?? article.teaser).slice(0, 155);
   const imageUrl = wpPost?._embedded?.["wp:featuredmedia"]?.[0]?.source_url;
 
   return {
@@ -57,13 +61,15 @@ export default async function ArticlePage({ params }: Props) {
   const article = getArticle(slug);
   if (!article) notFound();
 
+  // Static content takes priority over WP API (faster + no external dependency)
+  const staticContent = ARTICLE_CONTENT[slug] ?? null;
   const [wpPost, related] = await Promise.all([
-    getWpPost(article.wpSlug),
+    staticContent ? Promise.resolve(null) : getWpPost(article.wpSlug),
     Promise.resolve(getRelated(slug, article.category)),
   ]);
 
   const featuredImage = wpPost?._embedded?.["wp:featuredmedia"]?.[0];
-  const content = wpPost?.content.rendered ?? null;
+  const content = staticContent ?? wpPost?.content.rendered ?? null;
   const cta = ARTICLE_CTA[article.category];
 
   /* ── JSON-LD ──────────────────────────────────────────────────────── */
@@ -71,7 +77,7 @@ export default async function ArticlePage({ params }: Props) {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: article.title,
-    description: article.teaser,
+    description: article.seoDescription ?? article.teaser,
     datePublished: article.date,
     author: { "@type": "Organization", name: "Blazed Outfitters" },
     publisher: {
