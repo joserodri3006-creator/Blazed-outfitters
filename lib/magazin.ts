@@ -55,6 +55,7 @@ export const ARTICLES: Article[] = [
     category: "Mode",
     title: "Nachhaltige Mode: Mehr als ein Trend",
     teaser: "Fast Fashion boomt, aber der Preis für Umwelt und Menschen ist hoch. Nachhaltige Mode setzt auf Qualität, Fairness und Langlebigkeit.",
+    seoDescription: "Fast Fashion schadet Umwelt und Menschen. Warum nachhaltige Mode mehr als ein Trend ist – und wie du mit Blazed Outfitters bewusst Streetwear trägst.",
     date: "2024-03-15",
     readingTime: 4,
   },

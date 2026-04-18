@@ -42,4 +42,45 @@ export const ARTICLE_CONTENT: Record<string, string> = {
 <p>Der 420-Lifestyle ist mehr als nur eine Uhrzeit oder ein Code. Es ist eine Bewegung, die Menschen auf der ganzen Welt verbindet. Es geht darum, das Leben zu feiern, die Gemeinschaft zu stärken und sich bewusst Zeit für das zu nehmen, was wirklich zählt. Egal, ob du ein Teil der Cannabis-Community bist oder einfach nur nach einer positiveren Lebensweise suchst – der 420-Lifestyle bietet für jeden etwas.</p>
 `,
 
+
+  "nachhaltige-mode": `
+<p>Mode, die nachhaltig ist, ist in aller Munde – doch ist sie nur ein vorübergehender Hype oder tatsächlich die Zukunft der Fashion-Industrie? Immer mehr Menschen hinterfragen, woher ihre Kleidung kommt und welche Auswirkungen sie auf die Umwelt hat. Wenn du dich fragst, warum nachhaltige Mode mehr als nur ein Trend ist und was sie so besonders macht, dann bleib dran!</p>
+
+<h2>Was bedeutet nachhaltige Mode eigentlich?</h2>
+<p>Nachhaltige Mode – oft auch <em>Slow Fashion</em> genannt – bedeutet, dass Kleidung unter fairen Bedingungen hergestellt wird, aus umweltfreundlichen Materialien besteht und möglichst lange getragen werden kann. Es geht darum, Ressourcen zu schonen, Abfall zu vermeiden und menschenwürdige Arbeitsbedingungen in der Modebranche zu fördern.</p>
+<p>Während Fast Fashion auf Masse, niedrige Preise und schnelle Trends setzt, verfolgt nachhaltige Mode einen ganz anderen Ansatz: <strong>Qualität statt Quantität.</strong></p>
+
+<h2>Warum es so wichtig ist</h2>
+<p>Die Modeindustrie gehört zu den größten Umweltverschmutzern der Welt. Hier ein paar erschreckende Fakten:</p>
+<ul>
+  <li>Jährlich landen Millionen Tonnen Kleidung auf dem Müll – oft nach nur wenigen Malen Tragen.</li>
+  <li>Fast Fashion ist für enorme CO₂-Emissionen verantwortlich – von der Produktion bis zum Transport.</li>
+  <li>Die Textilindustrie verbraucht Unmengen an Wasser – für ein einziges Baumwoll-T-Shirt werden ca. 2700 Liter Wasser benötigt.</li>
+  <li>Giftige Chemikalien in der Färbung und Verarbeitung schaden nicht nur der Umwelt, sondern auch den Menschen, die in den Fabriken arbeiten.</li>
+</ul>
+<p>Nachhaltige Mode setzt genau hier an und bietet eine Lösung: umweltfreundliche Materialien, faire Produktionsbedingungen und langlebige Designs.</p>
+
+<h2>Nachhaltige Mode ist nicht langweilig – sie ist revolutionär</h2>
+<p>Viele Leute denken, dass nachhaltige Mode nur aus schlichten, beigen Leinen-Klamotten besteht. Aber das stimmt nicht. Mittlerweile gibt es zahlreiche nachhaltige Marken, die richtig coole Styles bieten – von Streetwear bis High Fashion. Nachhaltige Mode kann bunt, kreativ und modern sein.</p>
+<p>Blazed Outfitters zeigt, dass nachhaltige Cannabis Streetwear nicht nur gut aussieht, sondern auch mit gutem Gewissen getragen werden kann. <a href="/kollektionen">Entdecke jetzt die Kollektionen von Blazed Outfitters</a> und finde Styles, die nicht nur fresh aussehen, sondern auch Gutes tun.</p>
+
+<h2>Wie erkennst du nachhaltige Mode?</h2>
+<p>Es gibt einige Dinge, auf die du beim Kauf achten kannst:</p>
+<ul>
+  <li><strong>Materialien:</strong> Achte auf Bio-Baumwolle, recycelte Stoffe oder innovative Alternativen wie Hanf oder Tencel.</li>
+  <li><strong>Fair Trade &amp; Zertifikate:</strong> Siegel wie GOTS (Global Organic Textile Standard) oder Fair Wear zeigen, dass die Kleidung unter guten Bedingungen hergestellt wurde.</li>
+  <li><strong>Langlebigkeit:</strong> Hochwertige Mode hält länger – investiere lieber in ein gutes Teil als in fünf billige.</li>
+  <li><strong>Transparenz:</strong> Nachhaltige Marken sind offen über ihre Produktion und die Herkunft der Materialien.</li>
+</ul>
+<p>Wenn du Mode mit Bedacht kaufst, reduzierst du nicht nur deinen ökologischen Fußabdruck, sondern unterstützt auch Unternehmen, die sich für eine bessere Zukunft einsetzen.</p>
+
+<h2>Warum nachhaltige Mode die Zukunft ist</h2>
+<p>Der Wandel in der Modebranche ist bereits in vollem Gange. Immer mehr große Marken setzen auf nachhaltige Kollektionen und Second-Hand-Plattformen boomen. Menschen werden sich zunehmend bewusst, dass ihr Konsumverhalten direkte Auswirkungen auf die Umwelt hat.</p>
+<p>Nachhaltige Mode ist keine kurzfristige Bewegung – sie ist eine notwendige Veränderung. Und du kannst ein Teil davon sein.</p>
+
+<h2>Fazit: Dein Style, deine Entscheidung</h2>
+<p>Nachhaltige Mode bedeutet nicht, dass du auf Style verzichten musst – im Gegenteil. Du kannst deine Persönlichkeit ausdrücken, ohne dabei der Umwelt zu schaden. Der wichtigste Schritt ist, bewusster einzukaufen und lieber in Qualität statt Quantität zu investieren.</p>
+<p>Be part of the change – entdecke jetzt die <a href="/kollektionen">nachhaltige Streetwear-Kollektion von Blazed Outfitters</a>.</p>
+`,
+
 };
