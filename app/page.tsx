@@ -30,20 +30,20 @@ export default async function Home() {
   const [col2, col3, col4, col5] = rest;
 
   return (
-    <main className="flex-1 bg-[#0a0a0f]">
+    <main className="flex-1 bg-ink">
 
       {/* ── 01 HERO ──────────────────────────────────────────────────────── */}
-      <section className="relative min-h-screen flex items-center overflow-hidden bg-[#0a0a0f]">
+      <section className="relative min-h-screen flex items-center overflow-hidden bg-ink">
         <Image
           src="/photos/hero.jpg"
           alt="Blazed Outfitters Spring 2026"
           fill
           priority
           sizes="100vw"
-          className="object-cover opacity-50"
+          className="object-cover opacity-60"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0a0f] via-[#0a0a0f]/70 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0f]/60 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/60 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink/50 via-transparent to-transparent" />
 
         <div className="relative z-10 w-full max-w-7xl mx-auto px-6 py-32">
           <p
@@ -91,7 +91,7 @@ export default async function Home() {
       </section>
 
       {/* ── 02 SHOP BY KOLLEKTION ─────────────────────────────────────────── */}
-      <section className="bg-[#0a0a0f] pt-3 pb-3 px-3">
+      <section className="bg-ink pt-3 pb-3 px-3">
         <div className="max-w-7xl mx-auto">
 
           {/* Label */}
@@ -257,10 +257,10 @@ export default async function Home() {
       </section>
 
       {/* ── 03 PICK YOUR STYLE ────────────────────────────────────────────── */}
-      <section className="bg-[#0a0a0f] py-3 px-3">
+      <section className="bg-paper py-3 px-3">
         <div className="max-w-7xl mx-auto">
           <p
-            className="text-[10px] tracking-[0.5em] uppercase text-paper/30 py-8 px-1"
+            className="text-[10px] tracking-[0.5em] uppercase text-ink/30 py-8 px-1"
             style={{ fontFamily: "var(--font-col-body)" }}
           >
             Pick Your Style
@@ -347,18 +347,18 @@ export default async function Home() {
 
       {/* ── 04 HOT RIGHT NOW ─────────────────────────────────────────────── */}
       {hotProducts.length > 0 && (
-        <section className="bg-[#0a0a0f] py-16 px-6">
+        <section className="bg-paper2 py-16 px-6">
           <div className="max-w-7xl mx-auto">
             <div className="flex items-end justify-between mb-10">
               <div>
                 <p
-                  className="text-[10px] tracking-[0.5em] uppercase text-paper/30 mb-3"
+                  className="text-[10px] tracking-[0.5em] uppercase text-ink/30 mb-3"
                   style={{ fontFamily: "var(--font-col-body)" }}
                 >
                   Gerade im Vibe
                 </p>
                 <h2
-                  className="text-[clamp(2rem,5vw,4rem)] font-extrabold text-paper leading-none"
+                  className="text-[clamp(2rem,5vw,4rem)] font-extrabold text-ink leading-none"
                   style={{ fontFamily: "var(--font-col-heading)" }}
                 >
                   Hot right now
@@ -366,7 +366,7 @@ export default async function Home() {
               </div>
               <Link
                 href="/shop"
-                className="hidden sm:inline-flex font-body text-[10px] tracking-widest uppercase text-paper/40 hover:text-paper border-b border-paper/20 pb-0.5 transition-colors"
+                className="hidden sm:inline-flex font-body text-[10px] tracking-widest uppercase text-ink/40 hover:text-ink border-b border-ink/20 pb-0.5 transition-colors"
               >
                 Alles shoppen →
               </Link>
@@ -380,7 +380,7 @@ export default async function Home() {
                   href={`/shop/${p.slug}`}
                   className="group shrink-0 w-[220px] md:w-auto"
                 >
-                  <div className="relative overflow-hidden bg-paper/5 mb-3" style={{ aspectRatio: "3/4" }}>
+                  <div className="relative overflow-hidden bg-ink/5 mb-3" style={{ aspectRatio: "3/4" }}>
                     {p.images[0] && (
                       <Image
                         src={p.images[0].src}
@@ -396,10 +396,10 @@ export default async function Home() {
                       </div>
                     )}
                   </div>
-                  <p className="font-body text-[9px] tracking-widest uppercase text-paper/30 mb-1">
+                  <p className="font-body text-[9px] tracking-widest uppercase text-ink/40 mb-1">
                     {p.categories[0]?.name ?? "Blazed Outfitters"}
                   </p>
-                  <p className="font-body text-sm text-paper leading-snug mb-1">{p.name}</p>
+                  <p className="font-body text-sm text-ink leading-snug mb-1">{p.name}</p>
                   <p className="font-body text-sm text-sage font-medium">
                     {p.price ? `€${p.price}` : "—"}
                   </p>
@@ -410,7 +410,7 @@ export default async function Home() {
             <div className="mt-10 text-center sm:hidden">
               <Link
                 href="/shop"
-                className="inline-flex items-center justify-center h-11 px-8 border border-paper/20 text-paper font-body text-xs tracking-[0.25em] uppercase hover:bg-paper hover:text-ink transition-colors"
+                className="inline-flex items-center justify-center h-11 px-8 border border-ink/30 text-ink font-body text-xs tracking-[0.25em] uppercase hover:bg-ink hover:text-paper transition-colors"
               >
                 Alles shoppen →
               </Link>
@@ -420,7 +420,7 @@ export default async function Home() {
       )}
 
       {/* ── 05 BRAND STORY ───────────────────────────────────────────────── */}
-      <section className="bg-[#0a0a0f] border-t border-paper/5">
+      <section className="bg-ink">
         <div className="max-w-7xl mx-auto grid md:grid-cols-2">
           {/* Image */}
           <div className="relative min-h-[60vh] md:min-h-[70vh]">
@@ -431,19 +431,18 @@ export default async function Home() {
               sizes="(min-width: 768px) 50vw, 100vw"
               className="object-cover"
             />
-            <div className="absolute inset-0 bg-ink/20" />
           </div>
 
-          {/* Copy */}
-          <div className="flex flex-col justify-center px-10 py-16 md:py-24 lg:px-16 bg-[#0d0d12]">
+          {/* Copy — light panel */}
+          <div className="flex flex-col justify-center px-10 py-16 md:py-24 lg:px-16 bg-paper">
             <p
-              className="text-[9px] tracking-[0.5em] uppercase text-paper/30 mb-8"
+              className="text-[9px] tracking-[0.5em] uppercase text-ink/30 mb-8"
               style={{ fontFamily: "var(--font-col-body)" }}
             >
               Wer wir sind
             </p>
             <h2
-              className="text-[clamp(2.5rem,4vw,3.5rem)] font-extrabold text-paper leading-tight mb-8"
+              className="text-[clamp(2.5rem,4vw,3.5rem)] font-extrabold text-ink leading-tight mb-8"
               style={{ fontFamily: "var(--font-col-heading)" }}
             >
               Style over
@@ -451,7 +450,7 @@ export default async function Home() {
               Stereotypes
             </h2>
 
-            <p className="font-body text-sm text-paper/55 leading-relaxed mb-10 max-w-sm">
+            <p className="font-body text-sm text-ink/60 leading-relaxed mb-10 max-w-sm">
               Cannabis-Kultur tragbar machen — ohne Klischees, mit Haltung. Kleidung, die nichts erklärt und nichts entschuldigt.
             </p>
 
@@ -463,8 +462,8 @@ export default async function Home() {
                 <li key={v.label} className="flex gap-4">
                   <span className="w-px bg-sage shrink-0 mt-1" aria-hidden="true" />
                   <div>
-                    <p className="font-body text-[10px] tracking-widest uppercase text-paper/60 mb-1">{v.label}</p>
-                    <p className="font-body text-sm text-paper/40 leading-relaxed">{v.body}</p>
+                    <p className="font-body text-[10px] tracking-widest uppercase text-ink/50 mb-1">{v.label}</p>
+                    <p className="font-body text-sm text-ink/45 leading-relaxed">{v.body}</p>
                   </div>
                 </li>
               ))}
@@ -472,7 +471,7 @@ export default async function Home() {
 
             <Link
               href="/story"
-              className="self-start inline-flex items-center justify-center h-12 px-10 bg-paper text-ink font-body text-xs tracking-[0.3em] uppercase hover:bg-sage hover:text-paper transition-colors"
+              className="self-start inline-flex items-center justify-center h-12 px-10 bg-ink text-paper font-body text-xs tracking-[0.3em] uppercase hover:bg-sage hover:text-paper transition-colors"
             >
               Unsere Story →
             </Link>
@@ -481,7 +480,7 @@ export default async function Home() {
       </section>
 
       {/* ── 06 LOOKBOOK ──────────────────────────────────────────────────── */}
-      <section className="bg-[#0a0a0f] py-20 px-6">
+      <section className="bg-ink py-20 px-6">
         <div className="max-w-7xl mx-auto">
           <header className="flex items-end justify-between mb-10">
             <div>
@@ -510,27 +509,27 @@ export default async function Home() {
       </section>
 
       {/* ── 07 NEWSLETTER ────────────────────────────────────────────────── */}
-      <section className="bg-[#0d0d12] border-t border-paper/5 py-24 px-6">
+      <section className="bg-paper3 border-t border-ink/5 py-24 px-6">
         <div className="max-w-xl mx-auto text-center">
           <p
-            className="text-[9px] tracking-[0.5em] uppercase text-paper/25 mb-6"
+            className="text-[9px] tracking-[0.5em] uppercase text-ink/30 mb-6"
             style={{ fontFamily: "var(--font-col-body)" }}
           >
             Inner Circle
           </p>
           <h2
-            className="text-[clamp(2rem,5vw,3.5rem)] font-extrabold text-paper mb-4 leading-tight"
+            className="text-[clamp(2rem,5vw,3.5rem)] font-extrabold text-ink mb-4 leading-tight"
             style={{ fontFamily: "var(--font-col-heading)" }}
           >
             Sei dabei.
           </h2>
-          <p className="font-body text-sm text-paper/40 mb-10">
+          <p className="font-body text-sm text-ink/50 mb-10">
             Drops. Deals. Kein Spam.
             <br />
             15% Rabatt auf deine erste Bestellung.
           </p>
           <NewsletterForm />
-          <p className="font-body text-[10px] text-paper/20 mt-5 tracking-wide">
+          <p className="font-body text-[10px] text-ink/25 mt-5 tracking-wide">
             Jederzeit abmeldbar.
           </p>
         </div>
