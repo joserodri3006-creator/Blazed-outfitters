@@ -7,6 +7,7 @@ import { useCart } from "@/context/CartContext";
 const NAV_LINKS = [
   { label: "Shop",         href: "/shop" },
   { label: "Kollektionen", href: "/kollektionen" },
+  { label: "Magazin",      href: "/magazin" },
   { label: "Lookbook",     href: "/lookbook" },
   { label: "Story",        href: "/story" },
 ];

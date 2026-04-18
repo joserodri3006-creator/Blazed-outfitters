@@ -3,22 +3,26 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-      },
-      {
-        protocol: "https",
-        hostname: "blazedoutfitters.com",
-      },
+      { protocol: "https", hostname: "images.unsplash.com" },
+      { protocol: "https", hostname: "blazedoutfitters.com" },
+      { protocol: "https", hostname: "backend.blazedoutfitters.com" },
     ],
   },
   async redirects() {
     return [
-      { source: "/produkt/:slug*",           destination: "/shop/:slug*",      permanent: true  },
-      { source: "/produkt-kategorie/:slug*", destination: "/shop?tag=:slug*",  permanent: true  },
-      { source: "/shop/page/:num",           destination: "/shop",             permanent: true  },
-      { source: "/magazin",                  destination: "/",                 permanent: false },
+      // WooCommerce product URL migrations
+      { source: "/produkt/:slug*",           destination: "/shop/:slug*",     permanent: true },
+      { source: "/produkt-kategorie/:slug*", destination: "/shop?tag=:slug*", permanent: true },
+      { source: "/shop/page/:num",           destination: "/shop",            permanent: true },
+
+      // WordPress article URL migrations → /magazin/[slug]
+      { source: "/der-420-lifestyle-was-bedeutet-er-wirklich",                     destination: "/magazin/der-420-lifestyle",         permanent: true },
+      { source: "/nachhaltige-mode-mehr-als-ein-trend",                            destination: "/magazin/nachhaltige-mode",           permanent: true },
+      { source: "/die-besten-420-playlists",                                       destination: "/magazin/420-playlists",             permanent: true },
+      { source: "/nachhaltiger-hanfanbau-umweltfreundliche-techniken",             destination: "/magazin/nachhaltiger-hanfanbau",    permanent: true },
+      { source: "/magazin-potstop-die-plattform-fuer-die-cannabis-community",      destination: "/magazin/potstop-cannabis-community", permanent: true },
+      { source: "/magazin-streetwear-der-zukunft",                                 destination: "/magazin/streetwear-der-zukunft",    permanent: true },
+      { source: "/cannabis-kreativitaet-wie-bewusster-konsum-inspiration-foerdern-kann", destination: "/magazin/cannabis-kreativitaet", permanent: true },
     ];
   },
 };

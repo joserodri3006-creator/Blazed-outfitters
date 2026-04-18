@@ -125,6 +125,27 @@ body { top: 0 !important; }
   background: #E4DDD2 !important;
 }
 
+/* ── Article body (WordPress rendered HTML) ─────────────────────────── */
+.article-body {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.75;
+  color: rgba(237, 232, 223, 0.75);
+}
+.article-body p         { margin-bottom: 1.5rem; }
+.article-body h2        { font-family: var(--font-col-heading); font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 700; color: #EDE8DF; margin: 2.5rem 0 1rem; line-height: 1.15; }
+.article-body h3        { font-family: var(--font-col-heading); font-size: 1.25rem; font-weight: 600; color: #EDE8DF; margin: 2rem 0 0.75rem; }
+.article-body ul, .article-body ol { padding-left: 1.5rem; margin-bottom: 1.5rem; }
+.article-body li        { margin-bottom: 0.5rem; }
+.article-body ul        { list-style: disc; }
+.article-body ol        { list-style: decimal; }
+.article-body a         { color: #4A6B52; text-decoration: underline; text-underline-offset: 3px; }
+.article-body a:hover   { color: #EDE8DF; }
+.article-body blockquote { border-left: 3px solid #4A6B52; padding: 0.5rem 0 0.5rem 1.5rem; margin: 2rem 0; color: rgba(237,232,223,0.5); font-style: italic; }
+.article-body img       { max-width: 100%; height: auto; margin: 2rem 0; }
+.article-body strong    { color: #EDE8DF; font-weight: 600; }
+.article-body hr        { border: none; border-top: 1px solid rgba(237,232,223,0.1); margin: 2.5rem 0; }
+
 /* Lookbook grid: explicit row heights on desktop */
 @media (min-width: 1024px) {
   .lookbook-grid {
