@@ -83,4 +83,78 @@ export const ARTICLE_CONTENT: Record<string, string> = {
 <p>Be part of the change – entdecke jetzt die <a href="/kollektionen">nachhaltige Streetwear-Kollektion von Blazed Outfitters</a>.</p>
 `,
 
+  "420-playlists": `
+<p>Musik und 420-Vibes – eine perfekte Kombination! Egal, ob du gerade mit Freunden chillst, kreativ werden willst oder einfach eine entspannte Zeit für dich brauchst: Der richtige Sound macht den Moment noch besser. Aber welche Songs passen am besten zu einem 420-Lifestyle? Wir haben die besten 420-Playlists für dich zusammengestellt – von klassischen Reggae-Vibes bis zu modernen Hip-Hop-Beats.</p>
+
+<h2>Warum Musik &amp; 420 so gut zusammenpassen</h2>
+<p>Es gibt kaum etwas Besseres, als sich zurückzulehnen, die Welt um sich herum für einen Moment auszublenden und einfach den perfekten Sound zu genießen. Musik kann Stimmungen verstärken, Erinnerungen wecken und eine besondere Atmosphäre schaffen. Besonders für den 420-Lifestyle ist der richtige Mix entscheidend – von relaxenden Klängen bis zu mitreißenden Rhythmen.</p>
+<p>Welche Genres eignen sich besonders gut für eine 420-Playlist? Hier sind die Klassiker:</p>
+<ul>
+  <li><strong>Reggae</strong> – Die Musikrichtung, die am engsten mit der Cannabis-Kultur verbunden ist. Bob Marley ist Pflicht.</li>
+  <li><strong>Hip-Hop &amp; Lo-Fi</strong> – Perfekt für entspannte Sessions mit deepen Lyrics und sanften Beats.</li>
+  <li><strong>Psychedelic Rock</strong> – Oldschool-Vibes und hypnotische Klänge für ein einzigartiges Erlebnis.</li>
+  <li><strong>Chill-Elektro &amp; Dub</strong> – Moderne Beats, die zum Träumen einladen.</li>
+</ul>
+
+<h2>1. Reggae Vibes – Der Klassiker für entspannte Sessions</h2>
+<p>Es gibt wohl kaum eine Musikrichtung, die besser zum 420-Lifestyle passt als Reggae. Die entspannten Rhythmen und positiven Vibes sind der perfekte Soundtrack für jede entspannte Runde.</p>
+<p><strong>Must-Have-Songs für deine Reggae-420-Playlist:</strong></p>
+<ul>
+  <li>Bob Marley – „Kaya"</li>
+  <li>Peter Tosh – „Legalize It"</li>
+  <li>Damian Marley – „Welcome to Jamrock"</li>
+  <li>Collie Buddz – „Come Around"</li>
+  <li>Slightly Stoopid – „Wiseman"</li>
+</ul>
+
+<h2>2. Hip-Hop &amp; Lo-Fi – Smoothe Beats für entspannte Gedanken</h2>
+<p>Hip-Hop und 420 gehen Hand in Hand. Viele Rapper haben das Thema in ihren Songs verarbeitet – sei es als Lifestyle oder als kreative Inspiration. Wenn du auf smoothe Beats und entspannte Lo-Fi-Sounds stehst, ist das hier deine Playlist.</p>
+<p><strong>Must-Have-Songs für deine Hip-Hop-420-Playlist:</strong></p>
+<ul>
+  <li>Wiz Khalifa – „Still Blazin"</li>
+  <li>Snoop Dogg – „Smoke Weed Everyday"</li>
+  <li>Cypress Hill – „Hits from the Bong"</li>
+  <li>Kid Cudi – „Day 'n' Nite"</li>
+  <li>Mac Miller – „Best Day Ever"</li>
+</ul>
+<p>Für noch entspanntere Sessions lohnt sich auch Lo-Fi – perfekte Hintergrundmusik für kreative Köpfe.</p>
+
+<h2>3. Psychedelic Rock – Wenn du es ein bisschen spaciger magst</h2>
+<p>Manche 420-Sessions verlangen nach einem besonderen Sound. Hier kommt Psychedelic Rock ins Spiel – hypnotische Melodien, lange Instrumental-Solos und Texte, die dich auf eine Reise schicken.</p>
+<p><strong>Must-Have-Songs für deine Psychedelic-420-Playlist:</strong></p>
+<ul>
+  <li>Pink Floyd – „Comfortably Numb"</li>
+  <li>The Doors – „Riders on the Storm"</li>
+  <li>Jimi Hendrix – „Purple Haze"</li>
+  <li>Tame Impala – „Feels Like We Only Go Backwards"</li>
+  <li>Jefferson Airplane – „White Rabbit"</li>
+</ul>
+<p>Mit diesen Tracks vergisst du die Zeit und tauchst tief in den Sound ein.</p>
+
+<h2>4. Chill-Elektro &amp; Dub – Moderne Vibes für tiefenentspannte Sessions</h2>
+<p>Wenn du elektronische Beats liebst, aber nichts zu Hektisches willst, dann ist eine Mischung aus Chill-Elektro und Dub genau das Richtige. Sanfte Bässe, sphärische Sounds und ein Flow, der dich treiben lässt.</p>
+<p><strong>Must-Have-Songs für deine Chill-Elektro-420-Playlist:</strong></p>
+<ul>
+  <li>Bonobo – „Kiara"</li>
+  <li>Thievery Corporation – „Lebanese Blonde"</li>
+  <li>Emancipator – „Lionheart"</li>
+  <li>Fat Freddy's Drop – „Cay's Crays"</li>
+  <li>Nightmares on Wax – „You Wish"</li>
+</ul>
+
+<h2>Bonus: Die ultimative 420-Playlist für jede Stimmung</h2>
+<p>Falls du nicht lange suchen willst, gibt es schon einige vorgefertigte 420-Playlists auf Spotify und YouTube:</p>
+<ul>
+  <li><strong>„420 Blaze It"</strong> (Spotify) – Ein Mix aus Reggae, Hip-Hop und modernen Sounds</li>
+  <li><strong>„Lo-Fi for Chillin'"</strong> (YouTube) – Perfekt für entspannte Abende mit sanften Beats</li>
+  <li><strong>„Wake &amp; Bake"</strong> (Spotify) – Eine Playlist für den perfekten Start in den Tag</li>
+  <li><strong>„Trippy Psychedelic Mix"</strong> (YouTube) – Für alle, die es etwas experimenteller mögen</li>
+</ul>
+<p>Einfach auf Spotify oder YouTube nach diesen Playlists suchen und direkt abtauchen.</p>
+
+<h2>Fazit: Musik macht den Moment perfekt</h2>
+<p>Ob chillige Reggae-Beats, tiefgehender Hip-Hop oder spacige Rock-Hymnen – die perfekte 420-Playlist macht jede Session noch besser. Musik kann inspirieren, entspannen und die Atmosphäre genau auf das nächste Level bringen.</p>
+<blockquote>Du willst sofort in die besten Playlists eintauchen, ohne Werbung und mit unbegrenztem Zugriff? Mit <a href="https://www.amazon.de/music/unlimited" target="_blank" rel="noopener noreferrer">Amazon Music Unlimited</a> streamst du all deine Lieblingssongs in höchster Qualität. 30 Tage kostenlos testen.</blockquote>
+`,
+
 };

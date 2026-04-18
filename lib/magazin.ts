@@ -74,8 +74,9 @@ export const ARTICLES: Article[] = [
     category: "Lifestyle",
     title: "Die besten Songs für deine 420-Session",
     teaser: "Ob chillige Reggae-Beats, smoothe Lo-Fi-Sounds oder psychedelische Rock-Hymnen – die richtige Musik macht deine 420-Session noch intensiver.",
-    date: "2024-04-15",
-    readingTime: 3,
+    seoDescription: "Die besten Songs für deine 420-Session: Reggae, Hip-Hop, Psychedelic Rock & Chill-Elektro. Playlists mit Bob Marley, Pink Floyd, Tame Impala & mehr.",
+    date: "2025-02-06",
+    readingTime: 4,
   },
   {
     slug: "nachhaltiger-hanfanbau",
