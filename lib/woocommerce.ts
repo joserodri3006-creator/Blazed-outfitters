@@ -122,7 +122,7 @@ export async function getProducts(): Promise<WooProduct[]> {
     return [];
   }
 
-  const res = await fetch(`${getBaseUrl()}?per_page=8`, {
+  const res = await fetch(`${getBaseUrl()}?status=publish&per_page=8`, {
     headers,
     cache: "no-store",
   });
@@ -138,6 +138,7 @@ export async function getProductsFiltered(
   if (!headers) return { products: [], total: 0 };
 
   const qs = new URLSearchParams({
+    status: "publish",
     per_page: String(params.per_page ?? 12),
     page: String(params.page ?? 1),
   });
@@ -166,7 +167,7 @@ export async function getProductsByTag(slug: string): Promise<WooProduct[]> {
   if (!tagId) return [];
 
   const res = await fetch(
-    `${getBaseUrl()}?tag=${tagId}&per_page=100`,
+    `${getBaseUrl()}?status=publish&tag=${tagId}&per_page=100`,
     { headers, cache: "no-store" }
   );
 
@@ -210,7 +211,7 @@ export async function getProductBySlug(slug: string): Promise<WooProductDetail |
   if (!headers) return null;
 
   const res = await fetch(
-    `${getBaseUrl()}?slug=${encodeURIComponent(slug)}&per_page=1`,
+    `${getBaseUrl()}?status=publish&slug=${encodeURIComponent(slug)}&per_page=1`,
     { headers, cache: "no-store" }
   );
   if (!res.ok) return null;
@@ -265,7 +266,7 @@ export async function getProductsByCategory(categorySlug: string): Promise<WooPr
   if (!headers) return [];
 
   const res = await fetch(
-    `${getBaseUrl()}?category=${encodeURIComponent(categorySlug)}&per_page=8`,
+    `${getBaseUrl()}?status=publish&category=${encodeURIComponent(categorySlug)}&per_page=8`,
     { headers, cache: "no-store" }
   );
 

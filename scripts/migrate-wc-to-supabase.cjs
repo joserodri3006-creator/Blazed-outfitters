@@ -59,7 +59,7 @@ async function fetchAllProducts(shopUrl, auth) {
   const all = [];
   let page = 1;
   while (true) {
-    const url = `${shopUrl}/wp-json/wc/v3/products?per_page=100&page=${page}`;
+    const url = `${shopUrl}/wp-json/wc/v3/products?status=publish&per_page=100&page=${page}`;
     console.log(`  Seite ${page} abrufen...`);
     const { data, headers } = await fetchJson(url, auth);
     if (!Array.isArray(data) || data.length === 0) break;
