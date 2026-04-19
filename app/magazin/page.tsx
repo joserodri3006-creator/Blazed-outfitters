@@ -22,59 +22,57 @@ export default function MagazinPage() {
     <main className="flex-1 bg-ink text-paper">
 
       {/* ── Hero ────────────────────────────────────────────────────────── */}
-      <section className="bg-ink border-b border-paper/10 overflow-hidden">
-        <div className="max-w-7xl mx-auto grid md:grid-cols-2 min-h-[80vh]">
+      <section className="relative min-h-[85vh] flex items-end overflow-hidden">
+        <Image
+          src="/photos/magazin-cover.jpg"
+          alt="Blazed Outfitters Lifestyle Magazin Cover"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center"
+        />
+        {/* Gradient: fade top to ink (white area of cover), reveal middle, darken bottom */}
+        <div className="absolute inset-0 bg-gradient-to-b from-ink/75 via-ink/20 to-ink/85" />
+        {/* Left vignette for text legibility */}
+        <div className="absolute inset-0 bg-gradient-to-r from-ink/60 via-transparent to-transparent" />
 
-          {/* Text column */}
-          <div className="flex flex-col justify-center px-6 md:px-12 py-24 order-2 md:order-1">
-            <p
-              className="text-[10px] tracking-[0.5em] uppercase text-paper/30 mb-8"
-              style={{ fontFamily: "var(--font-col-body)" }}
-            >
-              Blazed Outfitters — Editorial
-            </p>
-            <h1
-              className="text-[clamp(3rem,7vw,6.5rem)] leading-none font-extrabold text-paper mb-8"
-              style={{ fontFamily: "var(--font-col-heading)" }}
-            >
-              The Blazed
-              <br />
-              <span className="text-sage">Lifestyle.</span>
-            </h1>
-            <p
-              className="text-sm text-paper/45 tracking-widest mb-12 max-w-xs"
-              style={{ fontFamily: "var(--font-col-body)" }}
-            >
-              Trends, Kultur &amp; Community
-            </p>
-
-            {/* Category pills */}
-            <div className="flex flex-wrap gap-3">
-              {["420 Lifestyle", "Cannabis Merch", "Community"].map((tag) => (
-                <span
-                  key={tag}
-                  className="px-4 py-1.5 border border-paper/15 font-body text-[10px] tracking-[0.3em] uppercase text-paper/40"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-6 pb-16 md:pb-24">
+          <p
+            className="text-[10px] tracking-[0.5em] uppercase text-paper/40 mb-6"
+            style={{ fontFamily: "var(--font-col-body)" }}
+          >
+            Blazed Outfitters — Editorial
+          </p>
+          <h1
+            className="text-[clamp(3.5rem,10vw,8rem)] leading-none font-extrabold text-paper mb-6"
+            style={{ fontFamily: "var(--font-col-heading)" }}
+          >
+            The Blazed
+            <br />
+            <span className="text-sage">Lifestyle.</span>
+          </h1>
+          <p
+            className="text-sm text-paper/50 tracking-widest mb-10"
+            style={{ fontFamily: "var(--font-col-body)" }}
+          >
+            Trends, Kultur &amp; Community
+          </p>
+          <div className="flex flex-wrap gap-3">
+            {["420 Lifestyle", "Cannabis Merch", "Community"].map((tag) => (
+              <span
+                key={tag}
+                className="px-4 py-1.5 border border-paper/20 font-body text-[10px] tracking-[0.3em] uppercase text-paper/50"
+              >
+                {tag}
+              </span>
+            ))}
           </div>
+        </div>
 
-          {/* Magazine cover image */}
-          <div className="relative order-1 md:order-2 min-h-[55vw] md:min-h-0">
-            <Image
-              src="/photos/magazin-cover.jpg"
-              alt="Blazed Outfitters Lifestyle Magazin Cover – Spring 2026"
-              fill
-              priority
-              sizes="(min-width: 768px) 50vw, 100vw"
-              className="object-cover object-top"
-            />
-            {/* Subtle fade into the dark bg on desktop */}
-            <div className="absolute inset-0 hidden md:block bg-gradient-to-r from-ink/30 via-transparent to-transparent pointer-events-none" />
-          </div>
-
+        {/* Scroll indicator */}
+        <div className="absolute bottom-8 right-8 flex flex-col items-center gap-2">
+          <span className="font-body text-[9px] tracking-[0.3em] uppercase text-paper/25">Scroll</span>
+          <div className="w-px h-8 bg-paper/15" aria-hidden="true" />
         </div>
       </section>
 
