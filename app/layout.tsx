@@ -3,6 +3,7 @@ import Link from "next/link";
 import Nav from "@/app/components/Nav";
 import CookieBanner from "@/app/components/CookieBanner";
 import ShoppingAssistant from "@/app/components/ShoppingAssistant";
+import PromoBanner from "@/app/components/PromoBanner";
 import { CartProvider } from "@/context/CartContext";
 import "./globals.css";
 
@@ -280,6 +281,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col bg-paper text-ink antialiased">
         <CartProvider>
+          <PromoBanner />
           <Nav />
           {children}
           <Footer />
