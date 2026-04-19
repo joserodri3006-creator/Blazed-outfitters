@@ -35,8 +35,9 @@ export const ARTICLES: Article[] = [
     category: "Mode",
     title: "Blazed Outfitters – Streetwear der Zukunft",
     teaser: "Wie sieht die Streetwear der Zukunft aus? Entdecke, wie Nachhaltigkeit, Community & Subkultur die Szene verändern.",
-    date: "2024-07-20",
-    readingTime: 4,
+    seoDescription: "Blazed Outfitters denkt Streetwear neu: 100% Bio-Baumwolle, nachhaltige Produktion & kreative Designs. Mode als Statement für Freiheit und Community.",
+    date: "2025-09-23",
+    readingTime: 3,
     featured: true,
   },
   {
@@ -65,7 +66,8 @@ export const ARTICLES: Article[] = [
     category: "Lifestyle",
     title: "Cannabis & Kreativität",
     teaser: "Kreativität entsteht nicht unter Druck, sondern im richtigen Moment. Warum weniger Kontrolle oft zu besseren Ideen führt.",
-    date: "2024-08-12",
+    seoDescription: "Wie Cannabis Kreativität fördert: Warum weniger Kontrolle zu besseren Ideen führt. Über Flow, freies Denken und Kreativität als Haltung beim Schaffen.",
+    date: "2025-12-29",
     readingTime: 5,
   },
   {
@@ -84,7 +86,8 @@ export const ARTICLES: Article[] = [
     category: "Grow",
     title: "Nachhaltiger Anbau",
     teaser: "Du willst kräftige Pflanzen züchten, ohne die Umwelt zu belasten? Nachhaltiger Hanfanbau ist genau das Richtige für dich.",
-    date: "2024-05-10",
+    seoDescription: "Hanf nachhaltig anbauen: Bio-Dünger, Wassersparen & Schädlingsbekämpfung ohne Chemie. Umweltfreundliche Techniken für bessere Ernte und gesunden Boden.",
+    date: "2025-02-05",
     readingTime: 6,
   },
   {
@@ -93,8 +96,9 @@ export const ARTICLES: Article[] = [
     category: "Community",
     title: "PotStop – Die Plattform für die Cannabis Community",
     teaser: "Suchst du neue Shops, coole Events oder News aus der Szene? Potspot.info ist dein Treffpunkt für alles, was die Cannabis Community bewegt.",
-    date: "2024-06-01",
-    readingTime: 3,
+    seoDescription: "PotStop: Das 420-Verzeichnis für die Cannabis Community. Shops, Events, Blog & Netzwerk auf potspot.info. Alles rund um Cannabis auf einen Blick.",
+    date: "2025-08-09",
+    readingTime: 4,
   },
 ];
 

@@ -157,4 +157,170 @@ export const ARTICLE_CONTENT: Record<string, string> = {
 <blockquote>Du willst sofort in die besten Playlists eintauchen, ohne Werbung und mit unbegrenztem Zugriff? Mit <a href="https://www.amazon.de/music/unlimited" target="_blank" rel="noopener noreferrer">Amazon Music Unlimited</a> streamst du all deine Lieblingssongs in höchster Qualität. 30 Tage kostenlos testen.</blockquote>
 `,
 
+  "nachhaltiger-hanfanbau": `
+<p>Hanf ist eine der ältesten Nutzpflanzen der Welt – vielseitig, robust und umweltfreundlich. Doch auch beim Anbau gibt es Unterschiede: Nachhaltiger Hanfanbau bedeutet, dass du nicht nur hochwertige Pflanzen züchtest, sondern auch verantwortungsbewusst mit Ressourcen umgehst.</p>
+
+<h2>Warum nachhaltiger Hanfanbau wichtig ist</h2>
+<p>Der industrielle Hanfanbau kann, wenn er falsch betrieben wird, negative Auswirkungen auf die Umwelt haben. Monokulturen, übermäßiger Wasserverbrauch und der Einsatz von chemischen Düngemitteln können dem Ökosystem schaden. Dabei hat Hanf eigentlich das Potenzial, die Erde zu regenerieren, CO₂ zu binden und sogar Böden zu verbessern.</p>
+<p>Deshalb lohnt es sich, nachhaltige Anbaumethoden zu nutzen – für die Umwelt, für eine bessere Ernte und natürlich auch für dich als Grower.</p>
+
+<h2>1. Der richtige Standort: Outdoor statt Indoor?</h2>
+<p>Der nachhaltigste Weg, Hanf anzubauen, ist unter freiem Himmel. Outdoor-Anbau spart Strom, da keine künstliche Beleuchtung benötigt wird. Hanfpflanzen wachsen am besten in sonnigen, gut belüfteten Gebieten mit nährstoffreichen Böden.</p>
+<p>Indoor-Anbau hat zwar Vorteile (mehr Kontrolle über Licht und Klima), verbraucht aber mehr Energie. Falls du Indoor anbaust, achte auf energieeffiziente LED-Lampen und reduziere den Stromverbrauch durch intelligente Zeitschaltuhren.</p>
+<blockquote>Tipp: Falls du auf der Suche nach nachhaltigem Grow-Equipment bist, lohnt sich ein Blick auf Krumme Gurken – dort findest du umweltfreundliche Anbaulösungen und hochwertiges Zubehör.</blockquote>
+
+<h2>2. Bio statt Chemie: Natürliche Düngemittel nutzen</h2>
+<p>Herkömmliche chemische Düngemittel enthalten oft Salze und synthetische Stoffe, die ins Grundwasser gelangen können. Eine nachhaltige Alternative sind organische Düngemittel, die aus natürlichen Quellen stammen.</p>
+<p><strong>Empfohlene Bio-Dünger für Hanf:</strong></p>
+<ul>
+  <li><strong>Kompost</strong> – Perfekt für nährstoffreiche Erde.</li>
+  <li><strong>Wurmhumus</strong> – Fördert das Bodenleben und sorgt für kräftige Wurzeln.</li>
+  <li><strong>Guano (Fledermausdünger)</strong> – Reich an Phosphor und Stickstoff.</li>
+  <li><strong>Brennnesseljauche</strong> – Einfache, selbstgemachte Dünger-Alternative.</li>
+</ul>
+<p>Durch diese natürlichen Düngemittel kannst du das Wachstum deiner Pflanzen unterstützen, ohne die Umwelt zu belasten.</p>
+
+<h2>3. Wasser sparen: Effiziente Bewässerungssysteme</h2>
+<p>Hanf ist zwar relativ trockenheitsresistent, aber eine falsche Bewässerung kann zu Wasserverschwendung führen. Nachhaltige Bewässerung bedeutet, dass du so wenig Wasser wie möglich verschwendest.</p>
+<ul>
+  <li><strong>Mulch verwenden:</strong> Eine Mulchschicht aus Stroh oder Blättern verhindert Verdunstung.</li>
+  <li><strong>Tropfbewässerungssysteme:</strong> Diese geben langsam und gezielt Wasser an die Wurzeln ab.</li>
+  <li><strong>Regenwassernutzung:</strong> Sammle Regenwasser und nutze es zur Bewässerung.</li>
+</ul>
+
+<h2>4. Schädlingsbekämpfung ohne Chemie</h2>
+<p>Chemische Pestizide sind Gift für die Umwelt – sie töten nicht nur Schädlinge, sondern oft auch nützliche Insekten. Es gibt jedoch viele natürliche Methoden, um Hanfpflanzen vor Schädlingen zu schützen.</p>
+<ul>
+  <li><strong>Marienkäfer &amp; Nützlinge fördern</strong> – Sie fressen Blattläuse und andere Schädlinge.</li>
+  <li><strong>Neemöl</strong> – Ein natürliches Mittel gegen Schädlinge wie Spinnmilben.</li>
+  <li><strong>Knoblauch- oder Zwiebelwasser</strong> – Natürliche Sprühlösungen gegen Insekten.</li>
+  <li><strong>Begleitpflanzen</strong> – Bestimmte Pflanzen wie Lavendel oder Ringelblumen halten Schädlinge fern.</li>
+</ul>
+<p>Ein gesunder, naturnaher Anbau schützt nicht nur deine Pflanzen, sondern fördert auch die Artenvielfalt in deinem Garten.</p>
+
+<h2>5. Bodenqualität verbessern &amp; langfristig gesund halten</h2>
+<p>Ein gesunder Boden ist die Basis für nachhaltigen Hanfanbau. Statt synthetischer Nährstoffe solltest du den Boden mit natürlichen Methoden verbessern.</p>
+<ul>
+  <li><strong>Fruchtwechsel anwenden</strong> – Jedes Jahr eine andere Pflanze anbauen, um Nährstoffmangel zu vermeiden.</li>
+  <li><strong>Boden lockern, aber nicht umgraben</strong> – So bleibt das natürliche Bodenleben erhalten.</li>
+  <li><strong>Kompost einarbeiten</strong> – Nährstoffe zurückführen und den Boden fruchtbar halten.</li>
+</ul>
+
+<h2>6. Hanf als nachhaltige Pflanze</h2>
+<p>Hanf ist an sich schon eine sehr nachhaltige Pflanze: Sie wächst schnell und benötigt wenig Wasser, verbessert den Boden und filtert Schadstoffe heraus, und speichert CO₂ – was die Umwelt aktiv entlastet.</p>
+<p>Wer Hanf nachhaltig anbaut, kann nicht nur eine gesunde Pflanze ernten, sondern auch aktiv zur Umweltverbesserung beitragen.</p>
+
+<h2>Fazit: Nachhaltiger Hanfanbau lohnt sich</h2>
+<p>Mit den richtigen Techniken kannst du Hanf nachhaltig anbauen, die Umwelt schonen und gleichzeitig eine bessere Ernte erzielen. Outdoor-Anbau bevorzugen, organische Düngemittel nutzen, effizient bewässern, Schädlinge natürlich bekämpfen, den Boden gesund erhalten – das sind die Grundpfeiler eines nachhaltigen Grows.</p>
+<p>Hanf kann nicht nur ein nützliches Produkt liefern, sondern auch aktiv die Umwelt verbessern – wenn du ihn nachhaltig anbaust.</p>
+`,
+
+  "potstop-cannabis-community": `
+<p>In den letzten Jahren hat sich der Blick auf Cannabis stark verändert. Immer mehr Länder erlauben die Nutzung – ob medizinisch oder zum Entspannen. Gleichzeitig steigt der Wunsch nach guten Infos, Tipps und Möglichkeiten, sich mit Gleichgesinnten zu vernetzen. <a href="https://potspot.info" target="_blank" rel="noopener noreferrer">Potspot.info</a> hat genau das im Blick und bietet Cannabis-Fans einen zentralen Treffpunkt im Netz.</p>
+
+<h2>Was ist PotSpot?</h2>
+<p>PotStop ist eine 420-Verzeichnis- und Blog-Plattform, die speziell für die Cannabis Community gemacht wurde. Ziel ist es, Konsument:innen, Anbieter:innen und Interessierte an einem Ort zusammenzubringen. Hier finden Besucher viele Einträge zu Unternehmen, Shops und Events – von Coffeeshops über Headshops bis hin zu Festivals und Fachmessen.</p>
+<p>Neben dem Verzeichnis gibt es einen Blog mit Artikeln, News und Hintergrundberichten. So ist potspot.info nicht nur ein Nachschlagewerk, sondern auch eine Quelle für Ideen, Trends und Hintergrundwissen.</p>
+
+<h2>Das 420-Verzeichnis – Angebote auf einen Blick</h2>
+<p>Das Herzstück der Plattform ist das 420-Verzeichnis. Es ist wie ein Branchenbuch, das sich komplett auf Cannabis-Angebote konzentriert. Dank klarer Kategorien und einfacher Suche findet man schnell, was man braucht.</p>
+<p><strong>Beispiele für Kategorien:</strong></p>
+<ul>
+  <li><strong>Shops &amp; Stores:</strong> Online- und vor Ort – Zubehör, Samen, CBD-Produkte und mehr</li>
+  <li><strong>Events &amp; Festivals:</strong> Infos zu Messen, Partys und Community-Treffen</li>
+</ul>
+<p>Über die Suchfunktion kann man nach Standort, Kategorie oder Schlagwort filtern – praktisch, um Neues in der eigenen Gegend zu entdecken.</p>
+
+<h2>Der Blog – Wissen, News und Ideen</h2>
+<p>Im Blog von potspot.info gibt's regelmäßig Beiträge rund um Cannabis:</p>
+<ul>
+  <li>Aktuelle Entwicklungen und Gesetze</li>
+  <li>Produktvorstellungen</li>
+  <li>Tipps für Anbau oder Konsum</li>
+  <li>Interviews mit Leuten aus der Szene</li>
+</ul>
+<p>Die Texte sind leicht verständlich und interessant – egal, ob man neu in der Materie ist oder schon länger Teil der Szene.</p>
+
+<h2>Vorteile für Unternehmen</h2>
+<p>PotSpot ist nicht nur für Konsument:innen da, sondern auch für Firmen, die in der Cannabis-Branche arbeiten. Anbieter können sich hier gezielt einer interessierten Zielgruppe zeigen.</p>
+<ul>
+  <li>Mehr Sichtbarkeit in der Cannabis Community</li>
+  <li>Optimierte Profile, die auch bei Google gefunden werden</li>
+  <li>Links zu eigener Website und Social Media</li>
+  <li>Chance auf Interviews oder Erwähnungen im Blog</li>
+</ul>
+<p>Das bringt nicht nur Reichweite, sondern kann auch neue Kunden bringen.</p>
+
+<h2>Community-Charakter und Vernetzung</h2>
+<p>Ein wichtiger Punkt bei potspot.info ist der Netzwerk-Gedanke. Alles rund um Cannabis wird hier gebündelt – von Wissen über Marken bis zu Events. Geprüfte Infos an einem Ort, neue Marken und Produkte entdecken, Inspiration durch Erfahrungsberichte – mit der Zeit hilft das, die Cannabis-Kultur bekannter zu machen und Vorurteile abzubauen.</p>
+
+<h2>Warum PotStop wichtig ist</h2>
+<p>Weil sich Gesetze und Regeln ständig ändern, ist eine verlässliche Anlaufstelle Gold wert. Potspot liefert nicht nur Infos, sondern auch ein sicheres Umfeld für den Austausch in der Cannabis Community. Das Zusammenspiel von Verzeichnis, Blog und Networking macht die Plattform vielseitig – egal, ob man Anbieter sucht, News lesen oder neue Leute kennenlernen will.</p>
+
+<h2>Fazit</h2>
+<p>PotStop ist viel mehr als ein einfaches Branchenbuch. Es ist ein Treffpunkt für die ganze Cannabis Community – mit Verzeichnis, Blog und einer wachsenden Gemeinschaft. Für Konsument:innen gibt's Orientierung und Ideen, für Anbieter eine Bühne, um mehr Menschen zu erreichen.</p>
+<p>Wer sich informieren, vernetzen und neue Impulse bekommen will, findet auf <a href="https://potspot.info" target="_blank" rel="noopener noreferrer">potspot.info</a> einen starken Begleiter.</p>
+`,
+
+  "streetwear-der-zukunft": `
+<p>Streetwear ist längst mehr als nur ein Trend – sie ist Ausdruck, Identität und ein kulturelles Statement. Mit Blazed Outfitters entsteht eine Marke, die Streetwear neu denkt und den Weg in die Zukunft weist.</p>
+
+<h2>Qualität trifft Innovation</h2>
+<p>Blazed Outfitters steht für hochwertige Materialien und nachhaltige Produktion. Mit 100% Bio-Baumwolle setzen wir ein Zeichen: Mode muss nicht nur gut aussehen, sie muss sich auch gut anfühlen – für dich, für die Umwelt und für kommende Generationen.</p>
+
+<h2>Fashion als Kunstform</h2>
+<p>Unsere Kollektionen sind mehr als Kleidung – sie sind Kunstwerke zum Tragen. Jedes Design erzählt eine Geschichte, inspiriert von Kultur, Kreativität und Community. So wird Streetwear zu einer Leinwand für Selbstverwirklichung und ein Symbol für Freiheit.</p>
+
+<h2>Eine Marke für alle</h2>
+<p>Die Zukunft gehört nicht einer einzelnen Szene oder einem bestimmten Lifestyle. Blazed Outfitters ist für alle da. Egal, ob du dich in der Street-Culture zuhause fühlst, Kunst liebst oder einfach Mode mit Message tragen willst – unsere Pieces verbinden Menschen weltweit.</p>
+
+<h2>Nachhaltigkeit als Zukunftsstandard</h2>
+<p>Streetwear der Zukunft bedeutet Verantwortung. Deshalb produzieren wir bewusst, fair und nachhaltig. Mit Bio-Materialien und langlebiger Qualität schaffen wir Mode, die mehr ist als ein kurzlebiger Trend.</p>
+
+<h2>Die Bewegung</h2>
+<p>Blazed Outfitters ist nicht nur eine Brand, sondern ein Movement. Wir bringen Menschen zusammen – auf Events, durch Kollaborationen und in einer Community, die dieselben Werte lebt: Kreativität, Freiheit und Zusammenhalt.</p>
+<p><strong>Blazed Outfitters – Die Streetwear der Zukunft. Nachhaltig. Kreativ. Für alle.</strong></p>
+`,
+
+  "cannabis-kreativitaet": `
+<p>Kreativität entsteht selten unter Druck. Sie braucht Raum, Ruhe und das Gefühl, sich treiben lassen zu dürfen. Genau hier erleben viele Menschen Cannabis als stillen Begleiter im kreativen Prozess – nicht als Antrieb, sondern als Türöffner für neue Perspektiven.</p>
+<p>Cannabis &amp; Kreativität bedeutet nicht automatisch bessere Ideen. Es bedeutet oft: anders denken, tiefer fühlen, freier kombinieren.</p>
+
+<h2>Weg vom Funktionieren, hin zum Fließen</h2>
+<p>Unser Alltag ist laut, getaktet und leistungsorientiert. Kreativität hingegen folgt keinem festen Plan. Cannabis kann helfen, diesen inneren Schalter umzulegen:</p>
+<ul>
+  <li>Gedanken werden weniger linear</li>
+  <li>Assoziationen entstehen freier</li>
+  <li>Details werden intensiver wahrgenommen</li>
+  <li>Perfektion tritt in den Hintergrund</li>
+</ul>
+<p>Statt „Was bringt das?" rückt die Frage in den Fokus: „Was fühlt sich richtig an?"</p>
+
+<h2>Kreativität ist nicht nur Kunst</h2>
+<p>Wenn wir über Kreativität sprechen, denken viele an Musik, Malerei oder Design. Doch Kreativität zeigt sich überall – beim Schreiben, beim Entwickeln neuer Ideen, beim Problemlösen, beim Reflektieren des eigenen Lebens.</p>
+<p>Cannabis kann helfen, bekannte Muster zu verlassen und neue Blickwinkel zuzulassen. Egal, ob im Studio, am Schreibtisch oder bei einem Spaziergang.</p>
+
+<h2>Der richtige Rahmen macht den Unterschied</h2>
+<p>Nicht jede Situation ist für Kreativität geeignet – und nicht jede kreative Phase braucht Cannabis. Entscheidend ist der Rahmen:</p>
+<ul>
+  <li>Ruhe statt Ablenkung</li>
+  <li>Musik statt Dauerbeschallung</li>
+  <li>Zeit ohne Zielvorgabe</li>
+  <li>Kein Leistungsdruck</li>
+</ul>
+<p>In diesem Raum kann Cannabis dabei helfen, den inneren Kritiker leiser zu drehen – genau den, der kreative Ideen oft schon im Keim erstickt.</p>
+
+<h2>Zwischen Inspiration und Balance</h2>
+<p>Wichtig: Cannabis ist kein Kreativitäts-Booster auf Knopfdruck. Zu viel kann genau das Gegenteil bewirken. Kreativität entsteht dort, wo Balance herrscht – zwischen Wachheit und Loslassen, Fokus und Freiheit.</p>
+
+<h2>Kreativität als Haltung – auch in Mode</h2>
+<p>Auch bei Blazed Outfitters ist Kreativität kein Selbstzweck. Sie ist Ausdruck einer Haltung: nicht lauter, sondern ehrlicher. Designs entstehen nicht aus Trends, sondern aus Gefühlen, Momenten und Gedanken, die bleiben.</p>
+<p>Cannabis ist dabei kein Mittelpunkt, sondern Teil eines Lifestyles, der Raum für Inspiration, Tiefe und Authentizität lässt.</p>
+
+<h2>Fazit</h2>
+<p>Cannabis &amp; Kreativität funktionieren dann am besten, wenn es nicht um Leistung geht, sondern um Erleben. Um das Zulassen neuer Gedanken. Um Flow statt Kontrolle.</p>
+<p>Kreativität beginnt dort, wo du dir erlaubst, nicht perfekt sein zu müssen.</p>
+<p><em>Stay blazed. Stay creative. Stay inspired.</em></p>
+`,
+
 };
