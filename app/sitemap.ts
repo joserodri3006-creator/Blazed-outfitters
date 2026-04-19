@@ -1,5 +1,6 @@
 import { MetadataRoute } from "next";
 import { getProducts } from "@/lib/woocommerce";
+import { ARTICLES } from "@/lib/magazin";
 
 const BASE = "https://blazedoutfitters.com";
 
@@ -9,6 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: BASE,                        lastModified: new Date(), changeFrequency: "weekly",  priority: 1.0 },
     { url: `${BASE}/shop`,              lastModified: new Date(), changeFrequency: "daily",   priority: 0.9 },
     { url: `${BASE}/kollektionen`,      lastModified: new Date(), changeFrequency: "weekly",  priority: 0.6 },
+    { url: `${BASE}/magazin`,           lastModified: new Date(), changeFrequency: "weekly",  priority: 0.7 },
     { url: `${BASE}/lookbook`,          lastModified: new Date(), changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/story`,             lastModified: new Date(), changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/kundenservice`,     lastModified: new Date(), changeFrequency: "monthly", priority: 0.6 },
@@ -16,6 +18,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/datenschutz`,       lastModified: new Date(), changeFrequency: "yearly",  priority: 0.2 },
     { url: `${BASE}/agb`,               lastModified: new Date(), changeFrequency: "yearly",  priority: 0.2 },
   ];
+
+  // Magazine articles
+  const magazinRoutes: MetadataRoute.Sitemap = ARTICLES.map((a) => ({
+    url: `${BASE}/magazin/${a.slug}`,
+    lastModified: new Date(a.date),
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  }));
 
   // Dynamic product pages
   let productRoutes: MetadataRoute.Sitemap = [];
@@ -31,5 +41,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // If WooCommerce is unreachable during build, skip products
   }
 
-  return [...staticRoutes, ...productRoutes];
+  return [...staticRoutes, ...magazinRoutes, ...productRoutes];
 }
