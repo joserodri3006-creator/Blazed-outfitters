@@ -32,6 +32,10 @@ export async function GET() {
     info.body_preview = body.slice(0, 500);
   } catch (err) {
     info.fetch_error = String(err);
+    if (err instanceof Error) {
+      info.error_message = err.message;
+      info.error_cause = String((err as NodeJS.ErrnoException & { cause?: unknown }).cause ?? "");
+    }
   }
 
   return Response.json(info, { status: 200 });
