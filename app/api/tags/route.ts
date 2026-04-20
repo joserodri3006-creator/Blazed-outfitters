@@ -1,7 +1,7 @@
 export async function GET() {
-  const url = process.env.WOOCOMMERCE_URL;
-  const key = process.env.WOOCOMMERCE_KEY;
-  const secret = process.env.WOOCOMMERCE_SECRET;
+  const url = process.env.WOOCOMMERCE_URL?.trim();
+  const key = process.env.WOOCOMMERCE_KEY?.trim();
+  const secret = process.env.WOOCOMMERCE_SECRET?.trim();
 
   if (!url || !key || !secret) return Response.json([], { status: 200 });
 
