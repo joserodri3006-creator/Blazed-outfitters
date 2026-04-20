@@ -14,7 +14,7 @@ export default async function Shop() {
     page: 1,
     orderby: "popularity",
     order: "desc",
-  });
+  }).catch(() => ({ products: [], total: 0 }));
 
   return <ShopPage initialProducts={products} initialTotal={total} />;
 }
