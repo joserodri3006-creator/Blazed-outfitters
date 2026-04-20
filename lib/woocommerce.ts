@@ -127,7 +127,7 @@ export async function getProducts(): Promise<WooProduct[]> {
     cache: "no-store",
   });
 
-  if (!res.ok) throw new Error(`WooCommerce API responded with ${res.status}`);
+  if (!res.ok) { console.error(`WooCommerce getProducts: ${res.status}`); return []; }
   return mapProducts(await res.json());
 }
 
@@ -153,7 +153,7 @@ export async function getProductsFiltered(
   }
 
   const res = await fetch(`${getBaseUrl()}?${qs}`, { headers, cache: "no-store" });
-  if (!res.ok) throw new Error(`WooCommerce API responded with ${res.status}`);
+  if (!res.ok) { console.error(`WooCommerce getProductsFiltered: ${res.status}`); return { products: [], total: 0 }; }
 
   const total = parseInt(res.headers.get("X-WP-Total") ?? "0", 10);
   return { products: mapProducts(await res.json()), total };
@@ -171,7 +171,7 @@ export async function getProductsByTag(slug: string): Promise<WooProduct[]> {
     { headers, cache: "no-store" }
   );
 
-  if (!res.ok) throw new Error(`WooCommerce API responded with ${res.status}`);
+  if (!res.ok) { console.error(`WooCommerce getProductsByTag: ${res.status}`); return []; }
   return mapProducts(await res.json());
 }
 
@@ -270,6 +270,6 @@ export async function getProductsByCategory(categorySlug: string): Promise<WooPr
     { headers, cache: "no-store" }
   );
 
-  if (!res.ok) throw new Error(`WooCommerce API responded with ${res.status}`);
+  if (!res.ok) { console.error(`WooCommerce getProductsByCategory: ${res.status}`); return []; }
   return mapProducts(await res.json());
 }
