@@ -55,15 +55,15 @@ export interface ProductFilterParams {
 /* ── private helpers ─────────────────────────────────────────────────── */
 
 function getAuthHeaders(): { Authorization: string } | null {
-  const url = process.env.WOOCOMMERCE_URL;
-  const key = process.env.WOOCOMMERCE_KEY;
-  const secret = process.env.WOOCOMMERCE_SECRET;
+  const url = process.env.WOOCOMMERCE_URL?.trim();
+  const key = process.env.WOOCOMMERCE_KEY?.trim();
+  const secret = process.env.WOOCOMMERCE_SECRET?.trim();
   if (!url || !key || !secret) return null;
   return { Authorization: `Basic ${btoa(`${key}:${secret}`)}` };
 }
 
 function getBaseUrl(): string {
-  return `${process.env.WOOCOMMERCE_URL}/wp-json/wc/v3/products`;
+  return `${process.env.WOOCOMMERCE_URL?.trim()}/wp-json/wc/v3/products`;
 }
 
 async function resolveTagId(
