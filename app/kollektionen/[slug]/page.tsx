@@ -124,22 +124,38 @@ export default async function CollectionPage({ params }: Props) {
             >
               Editorial
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {col.lookbookPhotos.map((src, i) => (
-                <div
-                  key={src}
-                  className={`relative overflow-hidden rounded-xl bg-paper/5 ${i === 0 ? "md:row-span-2 aspect-[3/4] md:aspect-auto" : "aspect-[3/4]"}`}
-                >
-                  <Image
-                    src={src}
-                    alt={`${col.name} Lookbook ${i + 1}`}
-                    fill
-                    sizes="(min-width: 768px) 33vw, 100vw"
-                    className="object-cover object-top hover:scale-105 transition-transform duration-700"
-                  />
-                </div>
-              ))}
-            </div>
+            {col.lookbookPhotos.length === 4 ? (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                {col.lookbookPhotos.map((src, i) => (
+                  <div key={src} className="relative aspect-[3/4] overflow-hidden rounded-xl bg-paper/5">
+                    <Image
+                      src={src}
+                      alt={`${col.name} Lookbook ${i + 1}`}
+                      fill
+                      sizes="(min-width: 768px) 25vw, 50vw"
+                      className="object-cover object-top hover:scale-105 transition-transform duration-700"
+                    />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {col.lookbookPhotos.map((src, i) => (
+                  <div
+                    key={src}
+                    className={`relative overflow-hidden rounded-xl bg-paper/5 ${i === 0 ? "md:row-span-2 aspect-[3/4] md:aspect-auto" : "aspect-[3/4]"}`}
+                  >
+                    <Image
+                      src={src}
+                      alt={`${col.name} Lookbook ${i + 1}`}
+                      fill
+                      sizes="(min-width: 768px) 33vw, 100vw"
+                      className="object-cover object-top hover:scale-105 transition-transform duration-700"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </section>
       )}
