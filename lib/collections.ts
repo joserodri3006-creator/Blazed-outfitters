@@ -80,8 +80,14 @@ export const COLLECTIONS: Collection[] = [
     ],
     badge: "Collab",
     wcTag: "crank-work",
-    photo: "/photos/lb4.jpg",
+    photo: "/photos/crank-work-1.jpg",
     accentColor: "#2A2A2A",
+    lookbookPhotos: [
+      "/photos/crank-work-1.jpg",
+      "/photos/crank-work-2.jpg",
+      "/photos/crank-work-3.jpg",
+      "/photos/crank-work-4.jpg",
+    ],
   },
   {
     slug: "community",
