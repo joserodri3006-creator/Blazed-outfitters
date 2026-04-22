@@ -77,7 +77,7 @@ export default async function CollectionPage({ params }: Props) {
             </span>
           )}
           <h1
-            className="text-[clamp(3.5rem,9vw,8rem)] leading-none font-extrabold text-paper mb-4"
+            className="text-[clamp(2rem,5.5vw,5rem)] leading-none font-extrabold text-paper mb-4"
             style={{ fontFamily: "var(--font-col-heading)" }}
           >
             {col.name}
@@ -128,7 +128,7 @@ export default async function CollectionPage({ params }: Props) {
               {col.lookbookPhotos.map((src, i) => (
                 <div
                   key={src}
-                  className={`relative overflow-hidden bg-paper/5 ${i === 0 ? "md:row-span-2 aspect-[3/4] md:aspect-auto" : "aspect-[3/4]"}`}
+                  className={`relative overflow-hidden rounded-xl bg-paper/5 ${i === 0 ? "md:row-span-2 aspect-[3/4] md:aspect-auto" : "aspect-[3/4]"}`}
                 >
                   <Image
                     src={src}
@@ -190,20 +190,20 @@ export default async function CollectionPage({ params }: Props) {
           </div>
 
           {products.length > 0 ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-px bg-paper/5">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-5">
               {products.map((product) => (
                 <Link
                   key={product.slug}
                   href={`/shop/${product.slug}`}
-                  className="group block bg-ink hover:bg-ink/80 transition-colors"
+                  className="group block"
                 >
-                  <div className="relative aspect-square overflow-hidden bg-paper/5">
+                  <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-paper/5">
                     {product.images[0] && (
                       <Image
                         src={product.images[0].src}
                         alt={product.images[0].alt || product.name}
                         fill
-                        sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+                        sizes="(min-width: 768px) 33vw, 50vw"
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                     )}
@@ -213,11 +213,11 @@ export default async function CollectionPage({ params }: Props) {
                       </span>
                     )}
                   </div>
-                  <div className="p-4">
+                  <div className="pt-3 px-1">
                     <p className="font-body text-xs text-paper/40 tracking-widest uppercase mb-1">
                       {product.categories[0]?.name ?? "Blazed Outfitters"}
                     </p>
-                    <p className="font-body text-sm text-paper leading-snug mb-2">{product.name}</p>
+                    <p className="font-body text-sm text-paper leading-snug mb-1">{product.name}</p>
                     <p className="font-body text-sm text-sage">
                       {product.price ? `€${product.price}` : "—"}
                     </p>
