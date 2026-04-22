@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Nav from "@/app/components/Nav";
 import CookieBanner from "@/app/components/CookieBanner";
-import ShoppingAssistant from "@/app/components/ShoppingAssistant";
 import PromoBanner from "@/app/components/PromoBanner";
 import { CartProvider } from "@/context/CartContext";
 import "./globals.css";
@@ -268,12 +267,9 @@ export default function RootLayout({
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script dangerouslySetInnerHTML={{ __html: `
           function googleTranslateElementInit() {
-            new google.translate.TranslateElement({
-              pageLanguage: 'de',
-              includedLanguages: 'en,es',
-              layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
-              autoDisplay: false
-            }, 'google_translate_element');
+            var opts = { pageLanguage: 'de', includedLanguages: 'en,es', layout: google.translate.TranslateElement.InlineLayout.SIMPLE, autoDisplay: false };
+            new google.translate.TranslateElement(opts, 'google_translate_element');
+            new google.translate.TranslateElement(opts, 'google_translate_element_mobile');
           }
         `}} />
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
@@ -286,7 +282,6 @@ export default function RootLayout({
           {children}
           <Footer />
           <CookieBanner />
-          <ShoppingAssistant />
         </CartProvider>
       </body>
     </html>

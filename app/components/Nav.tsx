@@ -35,7 +35,7 @@ export default function Nav() {
           {/* Logo */}
           <Link
             href="/"
-            className="text-ink font-heading text-xl tracking-widest uppercase absolute left-1/2 -translate-x-1/2 md:static md:translate-x-0"
+            className="text-ink font-heading text-xl tracking-widest uppercase whitespace-nowrap absolute left-1/2 -translate-x-1/2 md:static md:translate-x-0"
           >
             Blazed Outfitters
           </Link>
@@ -126,7 +126,8 @@ export default function Nav() {
               </li>
             </ul>
 
-            <div className="px-6 py-6 border-t border-paper3">
+            <div className="px-6 py-6 border-t border-paper3 space-y-4">
+              <div id="google_translate_element_mobile" />
               <p className="font-body text-[10px] text-ink3 tracking-wide">
                 Stay Blazed. Stay Low.
               </p>
