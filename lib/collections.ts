@@ -10,6 +10,7 @@ export interface Collection {
   photo: string;
   accentColor: string;        // CSS color for subtle tinting
   subCategories?: string[];   // optional filter tabs (REDEFINED)
+  lookbookPhotos?: string[];  // editorial lifestyle shots
 }
 
 export const COLLECTIONS: Collection[] = [
@@ -29,6 +30,11 @@ export const COLLECTIONS: Collection[] = [
     photo: "/photos/editorial.jpg",
     accentColor: "#1C1914",
     subCategories: ["Essentials", "Minimal", "Culture"],
+    lookbookPhotos: [
+      "/photos/redefined-1.jpg",
+      "/photos/redefined-2.jpg",
+      "/photos/redefined-3.jpg",
+    ],
   },
   {
     slug: "timeless",

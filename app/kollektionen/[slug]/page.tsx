@@ -114,6 +114,36 @@ export default async function CollectionPage({ params }: Props) {
         </div>
       </section>
 
+      {/* ── Lookbook gallery ──────────────────────────────────────────── */}
+      {col.lookbookPhotos && col.lookbookPhotos.length > 0 && (
+        <section className="bg-ink border-t border-paper/10 py-16 px-4 md:px-6">
+          <div className="max-w-7xl mx-auto">
+            <p
+              className="text-[9px] tracking-[0.45em] uppercase text-paper/30 mb-10 text-center"
+              style={{ fontFamily: "var(--font-col-body)" }}
+            >
+              Editorial
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {col.lookbookPhotos.map((src, i) => (
+                <div
+                  key={src}
+                  className={`relative overflow-hidden bg-paper/5 ${i === 0 ? "md:row-span-2 aspect-[3/4] md:aspect-auto" : "aspect-[3/4]"}`}
+                >
+                  <Image
+                    src={src}
+                    alt={`${col.name} Lookbook ${i + 1}`}
+                    fill
+                    sizes="(min-width: 768px) 33vw, 100vw"
+                    className="object-cover object-top hover:scale-105 transition-transform duration-700"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* ── Subcategory tabs (REDEFINED only) ─────────────────────────── */}
       {col.subCategories && col.subCategories.length > 0 && (
         <section className="border-t border-paper/10 py-8 px-6">
