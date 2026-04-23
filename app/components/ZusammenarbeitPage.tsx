@@ -65,7 +65,7 @@ const CARDS: Card[] = [
     perfectFor: "Creator, Influencer, Unternehmer, Startups",
     powered: { label: "Droplane", href: "https://droplane.eu" },
     cta: "Marke aufbauen",
-    accent: "#6B3FA0",
+    accent: "#4A6B52",
   },
   {
     key: "collab",
@@ -77,7 +77,7 @@ const CARDS: Card[] = [
     perfectFor: "Tattoo Artists, Grafiker, Influencer, andere Brands",
     reference: { label: "So wie unsere Crank Work Tattoo Kollektion →", href: "/kollektionen/crank-work-tattoo" },
     cta: "Collab starten",
-    accent: "#C0392B",
+    accent: "#B8A040",
   },
   {
     key: "affiliate",
@@ -89,7 +89,7 @@ const CARDS: Card[] = [
     perfectFor: "Content Creator, Blogger, Fans, Community Members",
     note: "Affiliate Programm startet bald — melde dich jetzt an und sei von Anfang an dabei.",
     cta: "Als Affiliate anmelden",
-    accent: "#c8f030",
+    accent: "#4A6B52",
   },
 ];
 
