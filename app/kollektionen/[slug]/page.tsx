@@ -213,14 +213,14 @@ export default async function CollectionPage({ params }: Props) {
                   href={`/shop/${product.slug}`}
                   className="group block"
                 >
-                  <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-paper/5">
+                  <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-paper/5 p-3">
                     {product.images[0] && (
                       <Image
                         src={product.images[0].src}
                         alt={product.images[0].alt || product.name}
                         fill
                         sizes="(min-width: 768px) 33vw, 50vw"
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="object-contain group-hover:scale-105 transition-transform duration-500"
                       />
                     )}
                     {col.badge === "Limited" && (
