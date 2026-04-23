@@ -152,10 +152,10 @@ export default function ZusammenarbeitPage() {
   }
 
   return (
-    <main className="flex-1 bg-ink text-paper">
+    <main className="flex-1">
 
-      {/* ── HERO ─────────────────────────────────────────────────────── */}
-      <section className="min-h-[80vh] flex flex-col items-center justify-center px-6 py-24 text-center relative overflow-hidden">
+      {/* ── HERO — dark ──────────────────────────────────────────────── */}
+      <section className="bg-ink min-h-[80vh] flex flex-col items-center justify-center px-6 py-24 text-center relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(200,240,48,0.06)_0%,transparent_70%)]" />
         <div className="relative z-10 max-w-4xl mx-auto">
           <p className="font-body text-[10px] tracking-[0.5em] uppercase text-paper/30 mb-8">
@@ -180,45 +180,47 @@ export default function ZusammenarbeitPage() {
         </div>
       </section>
 
-      {/* ── 5 WEGE ───────────────────────────────────────────────────── */}
-      <section className="px-4 md:px-6 py-16 border-t border-paper/10">
-        <div className="max-w-7xl mx-auto">
-          <p className="font-body text-[10px] tracking-[0.5em] uppercase text-paper/30 mb-12 text-center">
+      {/* ── 5 WEGE — light ───────────────────────────────────────────── */}
+      <section className="bg-paper py-20 px-4 md:px-6">
+        <div className="max-w-5xl mx-auto">
+          <p className="font-body text-[10px] tracking-[0.5em] uppercase text-ink3 mb-4 text-center">
             Die 5 Wege
           </p>
+          <h2
+            className="text-[clamp(1.8rem,3.5vw,3rem)] font-extrabold text-ink leading-tight mb-16 text-center"
+            style={{ fontFamily: "var(--font-col-heading)" }}
+          >
+            Wähle deinen Einstiegspunkt.
+          </h2>
 
-          {/* 2+2+1 layout */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            {CARDS.slice(0, 4).map((card) => (
-              <PartnerCard key={card.key} card={card} onCta={() => scrollToForm(card.key)} />
+          <div className="space-y-4">
+            {CARDS.map((card, i) => (
+              <PartnerCard key={card.key} card={card} index={i} onCta={() => scrollToForm(card.key)} />
             ))}
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
-            <PartnerCard card={CARDS[4]} onCta={() => scrollToForm(CARDS[4].key)} wide />
           </div>
         </div>
       </section>
 
-      {/* ── TRUST ────────────────────────────────────────────────────── */}
-      <section className="border-t border-paper/10 py-16 px-4 md:px-6">
-        <div className="max-w-7xl mx-auto">
-          <p className="font-body text-[10px] tracking-[0.5em] uppercase text-paper/30 mb-12 text-center">
+      {/* ── TRUST — light ────────────────────────────────────────────── */}
+      <section className="bg-paper2 border-t border-paper3 py-16 px-4 md:px-6">
+        <div className="max-w-5xl mx-auto">
+          <p className="font-body text-[10px] tracking-[0.5em] uppercase text-ink3 mb-12 text-center">
             Warum mit uns?
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {TRUST.map(({ icon, label, sub }) => (
-              <div key={label} className="border border-paper/10 p-6 hover:border-paper/30 transition-colors">
+              <div key={label} className="bg-paper p-6 border border-paper3">
                 <p className="text-3xl mb-4">{icon}</p>
-                <p className="font-body text-sm font-bold text-paper tracking-wide mb-1">{label}</p>
-                <p className="font-body text-xs text-paper/50 leading-relaxed">{sub}</p>
+                <p className="font-body text-sm font-bold text-ink tracking-wide mb-1">{label}</p>
+                <p className="font-body text-xs text-ink3 leading-relaxed">{sub}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── FORM ─────────────────────────────────────────────────────── */}
-      <section ref={formRef} className="border-t border-paper/10 py-20 px-4 md:px-6" id="anfrage">
+      {/* ── FORM — dark ──────────────────────────────────────────────── */}
+      <section ref={formRef} className="bg-ink border-t border-paper/10 py-20 px-4 md:px-6" id="anfrage">
         <div className="max-w-2xl mx-auto">
           <p className="font-body text-[10px] tracking-[0.5em] uppercase text-paper/30 mb-6 text-center">
             Jetzt anfragen
@@ -233,10 +235,7 @@ export default function ZusammenarbeitPage() {
           {success ? (
             <div className="border border-[#c8f030]/40 bg-[#c8f030]/5 p-10 text-center">
               <p className="text-4xl mb-4">✓</p>
-              <p
-                className="text-2xl font-bold text-paper mb-3"
-                style={{ fontFamily: "var(--font-col-heading)" }}
-              >
+              <p className="text-2xl font-bold text-paper mb-3" style={{ fontFamily: "var(--font-col-heading)" }}>
                 Danke!
               </p>
               <p className="font-body text-sm text-paper/60 leading-relaxed">
@@ -245,8 +244,6 @@ export default function ZusammenarbeitPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
-
-              {/* Interesse */}
               <div>
                 <label className="block font-body text-[10px] tracking-[0.25em] uppercase text-paper/50 mb-2">
                   Ich interessiere mich für *
@@ -268,71 +265,38 @@ export default function ZusammenarbeitPage() {
                 </div>
               </div>
 
-              {/* Name + Company */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-body text-[10px] tracking-[0.25em] uppercase text-paper/50 mb-2">
-                    Name / Kontaktperson *
-                  </label>
-                  <input
-                    name="name"
-                    type="text"
-                    required
-                    placeholder="Dein Name"
-                    className="w-full h-12 px-4 bg-paper/5 border border-paper/20 focus:border-paper/60 focus:outline-none font-body text-sm text-paper placeholder:text-paper/30"
-                  />
+                  <label className="block font-body text-[10px] tracking-[0.25em] uppercase text-paper/50 mb-2">Name / Kontaktperson *</label>
+                  <input name="name" type="text" required placeholder="Dein Name"
+                    className="w-full h-12 px-4 bg-paper/5 border border-paper/20 focus:border-paper/60 focus:outline-none font-body text-sm text-paper placeholder:text-paper/30" />
                 </div>
                 <div>
-                  <label className="block font-body text-[10px] tracking-[0.25em] uppercase text-paper/50 mb-2">
-                    Firma / Projekt
-                  </label>
-                  <input
-                    name="company"
-                    type="text"
-                    placeholder="Optional"
-                    className="w-full h-12 px-4 bg-paper/5 border border-paper/20 focus:border-paper/60 focus:outline-none font-body text-sm text-paper placeholder:text-paper/30"
-                  />
+                  <label className="block font-body text-[10px] tracking-[0.25em] uppercase text-paper/50 mb-2">Firma / Projekt</label>
+                  <input name="company" type="text" placeholder="Optional"
+                    className="w-full h-12 px-4 bg-paper/5 border border-paper/20 focus:border-paper/60 focus:outline-none font-body text-sm text-paper placeholder:text-paper/30" />
                 </div>
               </div>
 
-              {/* Email + Phone */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-body text-[10px] tracking-[0.25em] uppercase text-paper/50 mb-2">
-                    E-Mail *
-                  </label>
-                  <input
-                    name="email"
-                    type="email"
-                    required
-                    placeholder="deine@email.de"
-                    className="w-full h-12 px-4 bg-paper/5 border border-paper/20 focus:border-paper/60 focus:outline-none font-body text-sm text-paper placeholder:text-paper/30"
-                  />
+                  <label className="block font-body text-[10px] tracking-[0.25em] uppercase text-paper/50 mb-2">E-Mail *</label>
+                  <input name="email" type="email" required placeholder="deine@email.de"
+                    className="w-full h-12 px-4 bg-paper/5 border border-paper/20 focus:border-paper/60 focus:outline-none font-body text-sm text-paper placeholder:text-paper/30" />
                 </div>
                 <div>
-                  <label className="block font-body text-[10px] tracking-[0.25em] uppercase text-paper/50 mb-2">
-                    Telefon
-                  </label>
-                  <input
-                    name="phone"
-                    type="tel"
-                    placeholder="Optional"
-                    className="w-full h-12 px-4 bg-paper/5 border border-paper/20 focus:border-paper/60 focus:outline-none font-body text-sm text-paper placeholder:text-paper/30"
-                  />
+                  <label className="block font-body text-[10px] tracking-[0.25em] uppercase text-paper/50 mb-2">Telefon</label>
+                  <input name="phone" type="tel" placeholder="Optional"
+                    className="w-full h-12 px-4 bg-paper/5 border border-paper/20 focus:border-paper/60 focus:outline-none font-body text-sm text-paper placeholder:text-paper/30" />
                 </div>
               </div>
 
-              {/* Menge — conditional */}
               {showMenge && (
                 <div>
-                  <label className="block font-body text-[10px] tracking-[0.25em] uppercase text-paper/50 mb-2">
-                    Geschätzte Menge
-                  </label>
+                  <label className="block font-body text-[10px] tracking-[0.25em] uppercase text-paper/50 mb-2">Geschätzte Menge</label>
                   <div className="relative">
-                    <select
-                      name="menge"
-                      className="w-full h-12 px-4 bg-paper/5 border border-paper/20 focus:border-paper/60 focus:outline-none font-body text-sm text-paper appearance-none cursor-pointer"
-                    >
+                    <select name="menge"
+                      className="w-full h-12 px-4 bg-paper/5 border border-paper/20 focus:border-paper/60 focus:outline-none font-body text-sm text-paper appearance-none cursor-pointer">
                       <option value="">Bitte auswählen…</option>
                       {MENGEN.map((m) => <option key={m} value={m}>{m}</option>)}
                     </select>
@@ -341,28 +305,17 @@ export default function ZusammenarbeitPage() {
                 </div>
               )}
 
-              {/* Message */}
               <div>
-                <label className="block font-body text-[10px] tracking-[0.25em] uppercase text-paper/50 mb-2">
-                  Erzähl uns mehr
-                </label>
-                <textarea
-                  name="message"
-                  rows={4}
+                <label className="block font-body text-[10px] tracking-[0.25em] uppercase text-paper/50 mb-2">Erzähl uns mehr</label>
+                <textarea name="message" rows={4}
                   placeholder="Was hast du vor? Was brauchst du? Je mehr du schreibst, desto besser können wir helfen."
-                  className="w-full px-4 py-3 bg-paper/5 border border-paper/20 focus:border-paper/60 focus:outline-none font-body text-sm text-paper placeholder:text-paper/30 resize-none"
-                />
+                  className="w-full px-4 py-3 bg-paper/5 border border-paper/20 focus:border-paper/60 focus:outline-none font-body text-sm text-paper placeholder:text-paper/30 resize-none" />
               </div>
 
-              {error && (
-                <p className="font-body text-xs text-red-400">{error}</p>
-              )}
+              {error && <p className="font-body text-xs text-red-400">{error}</p>}
 
-              <button
-                type="submit"
-                disabled={sending}
-                className="w-full h-14 bg-paper text-ink font-body text-xs tracking-[0.3em] uppercase hover:bg-[#c8f030] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
+              <button type="submit" disabled={sending}
+                className="w-full h-14 bg-paper text-ink font-body text-xs tracking-[0.3em] uppercase hover:bg-[#c8f030] transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
                 {sending ? "Wird gesendet…" : "Anfrage senden"}
               </button>
 
@@ -375,10 +328,8 @@ export default function ZusammenarbeitPage() {
       </section>
 
       {/* ── FOOTER CTA ───────────────────────────────────────────────── */}
-      <section className="border-t border-paper/10 py-12 px-6 text-center">
-        <p className="font-body text-xs text-paper/40 tracking-widest uppercase mb-3">
-          Lieber direkt?
-        </p>
+      <section className="bg-ink border-t border-paper/10 py-12 px-6 text-center">
+        <p className="font-body text-xs text-paper/40 tracking-widest uppercase mb-3">Lieber direkt?</p>
         <p className="font-body text-sm text-paper/70">
           <a href="tel:017642946846" className="hover:text-paper transition-colors">017642946846</a>
           {" · "}
@@ -390,80 +341,103 @@ export default function ZusammenarbeitPage() {
   );
 }
 
-/* ── partner card ────────────────────────────────────────────────────── */
+/* ── partner card — light editorial ─────────────────────────────────── */
 
-function PartnerCard({ card, onCta, wide }: { card: Card; onCta: () => void; wide?: boolean }) {
+function PartnerCard({ card, index, onCta }: { card: Card; index: number; onCta: () => void }) {
+  const num = String(index + 1).padStart(2, "0");
+
   return (
-    <div
-      className={`border border-paper/10 hover:border-paper/25 transition-colors p-7 md:p-10 flex flex-col gap-6 ${wide ? "md:flex-row md:items-start md:gap-12" : ""}`}
-      style={{ borderTopColor: card.accent, borderTopWidth: "2px" }}
-    >
-      {/* Header */}
-      <div className={wide ? "flex-1" : ""}>
-        <div className="flex items-start justify-between mb-5">
-          <span className="font-body text-[9px] tracking-[0.3em] uppercase text-paper/40 border border-paper/15 px-2.5 py-1">
-            {card.tag}
+    <div className="group bg-paper border border-paper3 hover:border-ink3/40 transition-all duration-300 overflow-hidden">
+      <div className="flex flex-col md:flex-row">
+
+        {/* Number + accent bar */}
+        <div
+          className="flex-shrink-0 flex items-center justify-center md:items-start md:justify-start md:flex-col p-6 md:p-8 md:w-24 gap-3 md:gap-0"
+          style={{ backgroundColor: card.accent + "14" }}
+        >
+          <span
+            className="font-body text-[10px] tracking-[0.4em] uppercase leading-none"
+            style={{ color: card.accent }}
+          >
+            {num}
           </span>
-          <span className="text-2xl leading-none">{card.emoji}</span>
-        </div>
-        <h3
-          className="text-[clamp(1.4rem,2.5vw,2rem)] font-extrabold text-paper leading-tight mb-4"
-          style={{ fontFamily: "var(--font-col-heading)" }}
-        >
-          {card.headline}
-        </h3>
-        <p className="font-body text-sm text-paper/60 leading-relaxed mb-5">
-          {card.description}
-        </p>
-
-        {/* Highlights */}
-        <div className="flex flex-wrap gap-2 mb-5">
-          {card.highlights.map((h) => (
-            <span
-              key={h}
-              className="font-body text-[10px] tracking-wide px-2.5 py-1 bg-paper/5 text-paper/70"
-              style={{ borderLeft: `2px solid ${card.accent}` }}
-            >
-              {h}
-            </span>
-          ))}
+          <span className="text-2xl md:mt-4 leading-none">{card.emoji}</span>
         </div>
 
-        <p className="font-body text-[10px] text-paper/35 tracking-wide mb-2">
-          <span className="text-paper/25 uppercase tracking-widest text-[9px]">Perfekt für</span>
-          {" · "}
-          {card.perfectFor}
-        </p>
+        {/* Content */}
+        <div className="flex-1 p-6 md:p-8">
+          <div className="flex flex-col md:flex-row md:items-start md:gap-8">
+            <div className="flex-1">
+              <span
+                className="inline-block font-body text-[9px] tracking-[0.3em] uppercase px-2.5 py-1 mb-4 border"
+                style={{ color: card.accent, borderColor: card.accent + "40", backgroundColor: card.accent + "0d" }}
+              >
+                {card.tag}
+              </span>
+              <h3
+                className="text-[clamp(1.3rem,2.2vw,1.75rem)] font-extrabold text-ink leading-tight mb-3"
+                style={{ fontFamily: "var(--font-col-heading)" }}
+              >
+                {card.headline}
+              </h3>
+              <p className="font-body text-sm text-ink3 leading-relaxed mb-5 max-w-xl">
+                {card.description}
+              </p>
 
-        {card.powered && (
-          <p className="font-body text-[10px] text-paper/30 mb-1">
-            Powered by{" "}
-            <a href={card.powered.href} target="_blank" rel="noopener noreferrer" className="text-paper/50 hover:text-paper underline underline-offset-2 transition-colors">
-              {card.powered.label}
-            </a>
-          </p>
-        )}
-        {card.reference && (
-          <p className="font-body text-[10px] text-paper/30 mb-1">
-            <Link href={card.reference.href} className="text-paper/50 hover:text-paper underline underline-offset-2 transition-colors">
-              {card.reference.label}
-            </Link>
-          </p>
-        )}
-        {card.note && (
-          <p className="font-body text-[10px] text-paper/40 italic mt-2">{card.note}</p>
-        )}
-      </div>
+              {/* Highlights */}
+              <div className="flex flex-wrap gap-2 mb-4">
+                {card.highlights.map((h) => (
+                  <span
+                    key={h}
+                    className="font-body text-[10px] tracking-wide px-3 py-1.5 bg-paper2 text-ink3 border border-paper3"
+                    style={{ borderLeftColor: card.accent, borderLeftWidth: "2px" }}
+                  >
+                    {h}
+                  </span>
+                ))}
+              </div>
 
-      {/* CTA */}
-      <div className={wide ? "md:self-center md:shrink-0" : "mt-auto pt-2"}>
-        <button
-          onClick={onCta}
-          className="w-full md:w-auto inline-flex items-center justify-center h-12 px-8 font-body text-xs tracking-[0.25em] uppercase transition-colors text-ink"
-          style={{ backgroundColor: card.accent }}
-        >
-          {card.cta}
-        </button>
+              <p className="font-body text-[10px] text-ink3/60 mb-1">
+                <span className="uppercase tracking-widest text-[9px] text-ink3/40">Perfekt für</span>
+                {" · "}
+                {card.perfectFor}
+              </p>
+
+              {card.powered && (
+                <p className="font-body text-[10px] text-ink3/50 mt-1">
+                  Powered by{" "}
+                  <a href={card.powered.href} target="_blank" rel="noopener noreferrer"
+                    className="underline underline-offset-2 hover:text-ink transition-colors">
+                    {card.powered.label}
+                  </a>
+                </p>
+              )}
+              {card.reference && (
+                <p className="font-body text-[10px] text-ink3/50 mt-1">
+                  <Link href={card.reference.href} className="underline underline-offset-2 hover:text-ink transition-colors">
+                    {card.reference.label}
+                  </Link>
+                </p>
+              )}
+              {card.note && (
+                <p className="font-body text-[10px] text-ink3/60 italic mt-2 bg-paper2 border border-paper3 px-3 py-2 inline-block">
+                  ⏳ {card.note}
+                </p>
+              )}
+            </div>
+
+            {/* CTA */}
+            <div className="mt-6 md:mt-0 md:self-center md:shrink-0">
+              <button
+                onClick={onCta}
+                className="w-full md:w-auto inline-flex items-center justify-center h-11 px-7 font-body text-[10px] tracking-[0.25em] uppercase transition-all duration-200 text-paper hover:opacity-90"
+                style={{ backgroundColor: card.accent }}
+              >
+                {card.cta}
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
