@@ -75,67 +75,64 @@ export default function Nav() {
       </header>
 
       {/* ── Mobile menu overlay ──────────────────────────────────────────── */}
-      {menuOpen && (
-        <>
-          <div
-            className="fixed inset-0 z-50 bg-black/40 md:hidden"
+      {/* Always rendered so Google Translate can initialize the element on page load */}
+      <div
+        className={`fixed inset-0 z-50 bg-black/40 md:hidden transition-opacity duration-300 ${menuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
+        onClick={() => setMenuOpen(false)}
+      />
+      <div className={`fixed top-0 left-0 bottom-0 z-50 w-72 bg-paper flex flex-col shadow-2xl md:hidden transition-transform duration-300 ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}>
+        <div className="flex items-center justify-between px-6 h-16 border-b border-paper3 shrink-0">
+          <Link
+            href="/"
             onClick={() => setMenuOpen(false)}
-          />
-          <div className="fixed top-0 left-0 bottom-0 z-50 w-72 bg-paper flex flex-col shadow-2xl md:hidden">
-            <div className="flex items-center justify-between px-6 h-16 border-b border-paper3 shrink-0">
+            className="font-heading text-lg tracking-widest uppercase text-ink"
+          >
+            Blazed Outfitters
+          </Link>
+          <button
+            onClick={() => setMenuOpen(false)}
+            className="text-2xl leading-none text-ink3 hover:text-ink transition-colors w-8 h-8 flex items-center justify-center"
+            aria-label="Menü schließen"
+          >
+            ×
+          </button>
+        </div>
+
+        <ul className="flex-1 flex flex-col px-6 py-8 gap-1">
+          {NAV_LINKS.map(({ label, href }) => (
+            <li key={label}>
               <Link
-                href="/"
+                href={href}
                 onClick={() => setMenuOpen(false)}
-                className="font-heading text-lg tracking-widest uppercase text-ink"
+                className="block font-body text-xs tracking-[0.3em] uppercase text-ink3 hover:text-ink py-3 border-b border-paper3 transition-colors"
               >
-                Blazed Outfitters
+                {label}
               </Link>
-              <button
-                onClick={() => setMenuOpen(false)}
-                className="text-2xl leading-none text-ink3 hover:text-ink transition-colors w-8 h-8 flex items-center justify-center"
-                aria-label="Menü schließen"
-              >
-                ×
-              </button>
-            </div>
+            </li>
+          ))}
+          <li>
+            <Link
+              href="/cart"
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center justify-between font-body text-xs tracking-[0.3em] uppercase text-ink3 hover:text-ink py-3 border-b border-paper3 transition-colors"
+            >
+              Warenkorb
+              {count > 0 && (
+                <span className="w-5 h-5 rounded-full bg-sage text-paper font-body text-[9px] flex items-center justify-center">
+                  {count}
+                </span>
+              )}
+            </Link>
+          </li>
+        </ul>
 
-            <ul className="flex-1 flex flex-col px-6 py-8 gap-1">
-              {NAV_LINKS.map(({ label, href }) => (
-                <li key={label}>
-                  <Link
-                    href={href}
-                    onClick={() => setMenuOpen(false)}
-                    className="block font-body text-xs tracking-[0.3em] uppercase text-ink3 hover:text-ink py-3 border-b border-paper3 transition-colors"
-                  >
-                    {label}
-                  </Link>
-                </li>
-              ))}
-              <li>
-                <Link
-                  href="/cart"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex items-center justify-between font-body text-xs tracking-[0.3em] uppercase text-ink3 hover:text-ink py-3 border-b border-paper3 transition-colors"
-                >
-                  Warenkorb
-                  {count > 0 && (
-                    <span className="w-5 h-5 rounded-full bg-sage text-paper font-body text-[9px] flex items-center justify-center">
-                      {count}
-                    </span>
-                  )}
-                </Link>
-              </li>
-            </ul>
-
-            <div className="px-6 py-6 border-t border-paper3 space-y-4">
-              <div id="google_translate_element_mobile" />
-              <p className="font-body text-[10px] text-ink3 tracking-wide">
-                Stay Blazed. Stay Low.
-              </p>
-            </div>
-          </div>
-        </>
-      )}
+        <div className="px-6 py-6 border-t border-paper3 space-y-4">
+          <div id="google_translate_element_mobile" />
+          <p className="font-body text-[10px] text-ink3 tracking-wide">
+            Stay Blazed. Stay Low.
+          </p>
+        </div>
+      </div>
     </>
   );
 }
