@@ -57,7 +57,6 @@ export default function Nav() {
 
           {/* Right side */}
           <div className="flex items-center gap-5">
-            <div id="google_translate_element_mobile" className="sm:hidden" />
             <div id="google_translate_element" className="hidden sm:block" />
             <Link
               href="/cart"
@@ -71,6 +70,7 @@ export default function Nav() {
                 </span>
               )}
             </Link>
+            <div id="google_translate_element_mobile" className="sm:hidden" />
           </div>
         </nav>
       </header>
