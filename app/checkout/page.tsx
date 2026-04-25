@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { loadStripe } from "@stripe/stripe-js";
+import shopConfig from "@/shop.config";
 import {
   Elements,
   PaymentElement,
@@ -131,7 +132,7 @@ export default function CheckoutPage() {
     address_2:  "",
     city:       "",
     postcode:   "",
-    country:    "DE",
+    country:    shopConfig.shipping.defaultCountry,
   });
 
   // Redirect to cart if empty — but not when we're completing a purchase
@@ -231,7 +232,7 @@ export default function CheckoutPage() {
       {/* Header */}
       <div className="border-b border-paper3 bg-paper">
         <div className="max-w-6xl mx-auto px-6 py-7 flex items-center justify-between">
-          <p className="font-heading text-2xl text-ink">Blazed Outfitters</p>
+          <p className="font-heading text-2xl text-ink">{shopConfig.name}</p>
           <div className="flex items-center gap-2 font-body text-[10px] tracking-[0.2em] uppercase text-ink3">
             <span className={step === "details" ? "text-ink" : ""}>Adresse</span>
             <span className="mx-2">›</span>
@@ -299,9 +300,11 @@ export default function CheckoutPage() {
               <div>
                 <label className={labelCls}>Land *</label>
                 <select required value={form.country} onChange={set("country")} className={inputCls}>
-                  <option value="DE">Deutschland</option>
-                  <option value="AT">Österreich</option>
-                  <option value="CH">Schweiz</option>
+                  {shopConfig.shipping.availableCountries.map((code) => (
+                    <option key={code} value={code}>
+                      {code === "DE" ? "Deutschland" : code === "AT" ? "Österreich" : code === "CH" ? "Schweiz" : code}
+                    </option>
+                  ))}
                 </select>
               </div>
 

@@ -5,11 +5,14 @@ import NewsletterForm from "./components/NewsletterForm";
 import LookbookGrid from "./components/LookbookGrid";
 import { COLLECTIONS } from "@/lib/collections";
 import { getProductsFiltered } from "@/lib/woocommerce";
+import shopConfig from "@/shop.config";
+
+const { seo } = shopConfig;
 
 export const metadata: Metadata = {
-  title: { absolute: "Blazed Outfitters – Cannabis Culture Streetwear aus Frankfurt" },
+  title: { absolute: `${shopConfig.name} – Cannabis Culture Streetwear aus Frankfurt` },
   description: "Premium Streetwear für Cannabis-Kultur. Hoodies, T-Shirts & Accessoires – nachhaltig, stylisch, mit Haltung. Kostenloser Versand in DE.",
-  alternates: { canonical: "https://blazedoutfitters.com" },
+  alternates: { canonical: seo.baseUrl },
 };
 
 const BADGE_STYLES: Record<string, string> = {
