@@ -1,11 +1,13 @@
 import LegalLayout, { Section, Divider } from "@/app/components/LegalLayout";
-
 import type { Metadata } from "next";
+import shopConfig from "@/shop.config";
+
+const { legal, contact, seo } = shopConfig;
 
 export const metadata: Metadata = {
   title: "Datenschutzerklärung",
-  description: "Datenschutzerklärung von Blazed Outfitters – DSGVO-konforme Informationen zur Verarbeitung deiner personenbezogenen Daten.",
-  alternates: { canonical: "https://blazedoutfitters.com/datenschutz" },
+  description: `Datenschutzerklärung von ${shopConfig.name} – DSGVO-konforme Informationen zur Verarbeitung deiner personenbezogenen Daten.`,
+  alternates: { canonical: `${seo.baseUrl}/datenschutz` },
   robots: { index: false, follow: false },
 };
 
@@ -15,15 +17,15 @@ export default function Datenschutz() {
 
       <Section title="Verantwortlicher">
         <p>
-          R&amp;C Lifestyle UG (haftungsbeschränkt)<br />
-          Seckbacher Landstraße 17<br />
-          60389 Frankfurt am Main<br />
-          Deutschland
+          {legal.companyName}<br />
+          {legal.address.street}<br />
+          {legal.address.city}<br />
+          {legal.address.country}
         </p>
         <p>
           <strong className="text-ink">E-Mail:</strong>{" "}
-          <a href="mailto:info@blazedoutfitters.com" className="underline underline-offset-2 hover:text-ink transition-colors">
-            info@blazedoutfitters.com
+          <a href={`mailto:${contact.email}`} className="underline underline-offset-2 hover:text-ink transition-colors">
+            {contact.email}
           </a>
         </p>
       </Section>
@@ -131,10 +133,10 @@ export default function Datenschutz() {
         </p>
 
         <p className="mt-4">
-          <strong className="text-ink">Verantwortlicher:</strong> R&amp;C Lifestyle UG (haftungsbeschränkt),
-          Seckbacher Landstraße 17, 60389 Frankfurt am Main ·{" "}
-          <a href="mailto:info@blazedoutfitters.com" className="underline underline-offset-2 hover:text-ink transition-colors">
-            info@blazedoutfitters.com
+          <strong className="text-ink">Verantwortlicher:</strong> {legal.companyName},
+          {legal.address.street}, {legal.address.city} ·{" "}
+          <a href={`mailto:${contact.email}`} className="underline underline-offset-2 hover:text-ink transition-colors">
+            {contact.email}
           </a>
         </p>
       </Section>
@@ -153,14 +155,13 @@ export default function Datenschutz() {
         </ul>
         <p className="mt-3">
           Zur Ausübung deiner Rechte wende dich an:{" "}
-          <a href="mailto:info@blazedoutfitters.com" className="underline underline-offset-2 hover:text-ink transition-colors">
-            info@blazedoutfitters.com
+          <a href={`mailto:${contact.email}`} className="underline underline-offset-2 hover:text-ink transition-colors">
+            {contact.email}
           </a>
         </p>
         <p>
           Du hast außerdem das Recht, dich bei einer Datenschutzaufsichtsbehörde zu beschweren.
-          Die zuständige Behörde ist der Hessische Beauftragte für Datenschutz und
-          Informationsfreiheit (HBDI), Wiesbaden.
+          Die zuständige Behörde ist die {legal.dataProtectionAuthority}.
         </p>
       </Section>
 

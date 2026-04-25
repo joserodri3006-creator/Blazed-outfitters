@@ -3,15 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/context/CartContext";
+import shopConfig from "@/shop.config";
 
-const NAV_LINKS = [
-  { label: "Shop",             href: "/shop" },
-  { label: "Kollektionen",     href: "/kollektionen" },
-  { label: "Magazin",          href: "/magazin" },
-  { label: "Lookbook",         href: "/lookbook" },
-  { label: "Story",            href: "/story" },
-  { label: "Zusammenarbeit",   href: "/zusammenarbeit" },
-];
+const NAV_LINKS = shopConfig.nav;
 
 export default function Nav() {
   const { count } = useCart();

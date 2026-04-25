@@ -1,23 +1,25 @@
 import LegalLayout, { Section, Divider } from "@/app/components/LegalLayout";
-
 import type { Metadata } from "next";
+import shopConfig from "@/shop.config";
+
+const { legal, contact, seo } = shopConfig;
 
 export const metadata: Metadata = {
   title: "AGB",
-  description: "Allgemeine Geschäftsbedingungen von Blazed Outfitters – R&C Lifestyle UG. Alle Informationen zu Vertragsschluss, Zahlung, Lieferung und Widerrufsrecht.",
-  alternates: { canonical: "https://blazedoutfitters.com/agb" },
+  description: `Allgemeine Geschäftsbedingungen von ${shopConfig.name} – ${legal.companyName}. Alle Informationen zu Vertragsschluss, Zahlung, Lieferung und Widerrufsrecht.`,
+  alternates: { canonical: `${seo.baseUrl}/agb` },
   robots: { index: false, follow: false },
 };
 
 export default function AGB() {
   return (
-    <LegalLayout title="Allgemeine Geschäftsbedingungen" subtitle="Gültig ab 01. Januar 2025">
+    <LegalLayout title="Allgemeine Geschäftsbedingungen" subtitle={`Gültig ab ${legal.agbValidFrom}`}>
 
       <Section title="§ 1 Geltungsbereich">
         <p>
           Diese Allgemeinen Geschäftsbedingungen (AGB) gelten für alle Verträge zwischen
-          R&amp;C Lifestyle UG (haftungsbeschränkt), Seckbacher Landstraße 17, 60389 Frankfurt am Main
-          (nachfolgend „Verkäufer") und dem Kunden, die über den Online-Shop blazedoutfitters.com
+          {legal.companyName}, {legal.address.street}, {legal.address.city}
+          (nachfolgend „Verkäufer") und dem Kunden, die über den Online-Shop {seo.baseUrl.replace("https://", "")}
           geschlossen werden.
         </p>
         <p>
@@ -88,8 +90,8 @@ export default function AGB() {
         <p>
           Um dein Widerrufsrecht auszuüben, musst du uns mittels einer eindeutigen Erklärung
           (z. B. per E-Mail an{" "}
-          <a href="mailto:info@blazedoutfitters.com" className="underline underline-offset-2 hover:text-ink transition-colors">
-            info@blazedoutfitters.com
+          <a href={`mailto:${contact.email}`} className="underline underline-offset-2 hover:text-ink transition-colors">
+            {contact.email}
           </a>
           ) über deinen Entschluss, diesen Vertrag zu widerrufen, informieren.
         </p>

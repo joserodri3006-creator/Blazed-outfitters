@@ -1,11 +1,13 @@
 import LegalLayout, { Section, Divider } from "@/app/components/LegalLayout";
-
 import type { Metadata } from "next";
+import shopConfig from "@/shop.config";
+
+const { legal, contact, seo } = shopConfig;
 
 export const metadata: Metadata = {
   title: "Impressum",
-  description: "Impressum von Blazed Outfitters – R&C Lifestyle UG, Frankfurt am Main. Angaben gemäß § 5 TMG.",
-  alternates: { canonical: "https://blazedoutfitters.com/impressum" },
+  description: `Impressum von ${shopConfig.name} – ${legal.companyName}, ${legal.address.city}. Angaben gemäß § 5 TMG.`,
+  alternates: { canonical: `${seo.baseUrl}/impressum` },
   robots: { index: false, follow: false },
 };
 
@@ -15,20 +17,21 @@ export default function Impressum() {
 
       <Section title="Anbieter">
         <p>
-          <strong className="text-ink">Blazed Outfitters</strong><br />
-          Eine Marke von R&amp;C Lifestyle UG (haftungsbeschränkt)
+          <strong className="text-ink">{shopConfig.name}</strong><br />
+          Eine Marke von {legal.companyName}
         </p>
         <p>
-          Seckbacher Landstraße 17<br />
-          60389 Frankfurt am Main<br />
-          Deutschland
+          {legal.address.street}<br />
+          {legal.address.city}<br />
+          {legal.address.country}
         </p>
         <p>
-          <strong className="text-ink">Geschäftsführer:</strong> Jose Rodriguez und Diego Cardozo
+          <strong className="text-ink">Geschäftsführer:</strong>{" "}
+          {legal.directors.join(" und ")}
         </p>
         <p>
           <strong className="text-ink">Registereintrag:</strong><br />
-          HRB 136267 · Amtsgericht Frankfurt am Main
+          {legal.registerEntry} · {legal.registerCourt}
         </p>
       </Section>
 
@@ -37,13 +40,13 @@ export default function Impressum() {
       <Section title="Kontakt">
         <p>
           <strong className="text-ink">E-Mail:</strong>{" "}
-          <a href="mailto:info@blazedoutfitters.com" className="underline underline-offset-2 hover:text-ink transition-colors">
-            info@blazedoutfitters.com
+          <a href={`mailto:${contact.email}`} className="underline underline-offset-2 hover:text-ink transition-colors">
+            {contact.email}
           </a>
         </p>
-        <p>
-          <strong className="text-ink">Telefon:</strong> 017642946846
-        </p>
+        {contact.phone && (
+          <p><strong className="text-ink">Telefon:</strong> {contact.phone}</p>
+        )}
       </Section>
 
       <Divider />
