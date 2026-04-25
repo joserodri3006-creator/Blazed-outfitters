@@ -57,6 +57,7 @@ export default function Nav() {
 
           {/* Right side */}
           <div className="flex items-center gap-5">
+            <div id="google_translate_element_mobile" className="sm:hidden" />
             <div id="google_translate_element" className="hidden sm:block" />
             <Link
               href="/cart"
@@ -126,8 +127,7 @@ export default function Nav() {
           </li>
         </ul>
 
-        <div className="px-6 py-6 border-t border-paper3 space-y-4">
-          <div id="google_translate_element_mobile" />
+        <div className="px-6 py-6 border-t border-paper3">
           <p className="font-body text-[10px] text-ink3 tracking-wide">
             Stay Blazed. Stay Low.
           </p>
