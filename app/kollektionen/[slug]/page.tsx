@@ -219,6 +219,7 @@ export default async function CollectionPage({ params }: Props) {
                         src={product.images[0].src}
                         alt={product.images[0].alt || product.name}
                         fill
+                        unoptimized
                         sizes="(min-width: 768px) 33vw, 50vw"
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />
