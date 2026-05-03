@@ -226,6 +226,7 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
                       src={images[activeImg].src}
                       alt={images[activeImg].alt || product.name}
                       fill
+                      unoptimized
                       sizes="(min-width: 1024px) 55vw, 100vw"
                       className={[
                         "object-contain transition-all duration-700",
@@ -272,6 +273,7 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
                           src={img.src}
                           alt={img.alt || `Look ${i + 1}`}
                           fill
+                          unoptimized
                           sizes="15vw"
                           className="object-cover"
                         />
@@ -591,6 +593,7 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
                 src={product.images[0].src}
                 alt={product.name}
                 fill
+                unoptimized
                 sizes="48px"
                 className="object-cover"
               />

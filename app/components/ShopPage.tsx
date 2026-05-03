@@ -108,6 +108,7 @@ function ShopCard({
               src={product.images[0].src}
               alt={product.images[0].alt || product.name}
               fill
+              unoptimized
               sizes="(min-width: 1024px) 25vw, 50vw"
               className="object-cover transition-transform duration-500 group-hover:scale-110"
             />
