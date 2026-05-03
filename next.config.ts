@@ -5,8 +5,9 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "blazedoutfitters.com" },
+      { protocol: "https", hostname: "**.blazedoutfitters.com" },
       { protocol: "https", hostname: "blazedoutfitters.co" },
-      { protocol: "https", hostname: "backend.blazedoutfitters.com" },
+      { protocol: "https", hostname: "**.blazedoutfitters.co" },
     ],
   },
   async redirects() {
