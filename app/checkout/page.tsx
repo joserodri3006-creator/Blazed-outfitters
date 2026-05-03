@@ -360,7 +360,7 @@ export default function CheckoutPage() {
                 <div key={`${item.id}::${item.size}::${item.color}`} className="flex gap-3 items-center">
                   <div className="relative w-14 h-14 shrink-0 bg-paper2 rounded-sm overflow-hidden">
                     {item.image ? (
-                      <Image src={item.image} alt={item.name} fill sizes="56px" className="object-contain p-1" />
+                      <Image src={item.image} alt={item.name} fill unoptimized sizes="56px" className="object-contain p-1" />
                     ) : (
                       <div className="w-full h-full bg-paper3" />
                     )}

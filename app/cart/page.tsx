@@ -72,6 +72,7 @@ export default function CartPage() {
                       src={item.image}
                       alt={item.name}
                       fill
+                      unoptimized
                       sizes="80px"
                       className="object-contain p-1"
                     />
