@@ -15,6 +15,7 @@ export default function CookieBanner() {
 
   function accept(value: "all" | "necessary") {
     localStorage.setItem(STORAGE_KEY, value);
+    window.dispatchEvent(new CustomEvent("cookie_consent", { detail: value }));
     setVisible(false);
   }
 

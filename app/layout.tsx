@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Nav from "@/app/components/Nav";
 import CookieBanner from "@/app/components/CookieBanner";
+import GoogleAnalytics from "@/app/components/GoogleAnalytics";
 import PromoBanner from "@/app/components/PromoBanner";
 import { CartProvider } from "@/context/CartContext";
 import shopConfig from "@/shop.config";
@@ -209,6 +210,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           {children}
           <Footer />
           {features.cookieBanner && <CookieBanner />}
+          <GoogleAnalytics />
         </CartProvider>
       </body>
     </html>
