@@ -11,6 +11,7 @@ import { colorToHex, isLightColor, getProductColors } from "@/lib/colors";
 const CATEGORY_TABS = [
   { label: "Alle",        tag: null },
   { label: "Hoodies",     tag: "hoodie" },
+  { label: "Pullover",    tag: "pullover" },
   { label: "T-Shirts",    tag: "t-shirt" },
   { label: "Oversized",   tag: "oversized" },
   { label: "Damen",       tag: "damen" },
