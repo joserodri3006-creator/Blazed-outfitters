@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import styles from './mary-jane.module.css';
@@ -17,7 +17,6 @@ const MYSTERY_PRODUCTS = [
 
 export default function MaryJanePage() {
   const [cd, setCd] = useState<Cd>({ d: '--', h: '--', m: '--', s: '--' });
-  const [heroImgError, setHeroImgError] = useState(false);
 
   useEffect(() => {
     const target = new Date('2026-06-11T10:00:00+02:00').getTime();
@@ -61,18 +60,16 @@ export default function MaryJanePage() {
       ════════════════════════════════════════════════════════════════ */}
       <section className="relative min-h-[92vh] flex flex-col justify-center items-center text-center bg-ink overflow-hidden px-6 py-28">
 
-        {/* Berlin hero photo — lege /public/photos/berlin-hero.jpg ab */}
-        {!heroImgError && (
-          <Image
-            src="/photos/berlin-hero.jpg"
-            alt="Berlin Skyline"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center opacity-30"
-            onError={() => setHeroImgError(true)}
-          />
-        )}
+        {/* Berlin hero photo — /public/photos/berlin-hero.jpg */}
+        <Image
+          src="/photos/berlin-hero.jpg"
+          alt="Berlin Skyline"
+          fill
+          priority
+          unoptimized
+          sizes="100vw"
+          className="object-cover object-center opacity-30"
+        />
 
         {/* Gradient overlays for depth + readability */}
         <div
