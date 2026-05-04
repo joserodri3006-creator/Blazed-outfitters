@@ -1,0 +1,290 @@
+/* ── Countdown ───────────────────────────────────────────────────── */
+.countdown {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.countdownUnit { text-align: center; }
+
+.countdownNum {
+  font-family: var(--font-col-heading);
+  font-size: clamp(2.2rem, 6vw, 4rem);
+  font-weight: 800;
+  color: #c8f030;
+  line-height: 1;
+  display: block;
+  min-width: 2.8ch;
+  letter-spacing: -0.03em;
+}
+
+.countdownLabel {
+  font-family: var(--font-col-body);
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(237, 232, 223, 0.35);
+  margin-top: 0.4rem;
+  display: block;
+}
+
+.countdownSep {
+  font-family: var(--font-col-heading);
+  font-size: clamp(1.6rem, 4vw, 2.8rem);
+  color: rgba(237, 232, 223, 0.2);
+  padding-top: 0.1rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* ── Buttons (clip-path cutcorner) ───────────────────────────────── */
+.btnGreen {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 0.9rem 2.2rem;
+  background: #c8f030;
+  color: #1C1914;
+  cursor: pointer;
+  border: none;
+  transition: background 0.2s, transform 0.2s;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 12px));
+}
+.btnGreen:hover { background: #d8ff50; transform: translateY(-2px); }
+
+.btnGhostLight {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 0.9rem 2.2rem;
+  background: transparent;
+  color: rgba(237, 232, 223, 0.55);
+  border: 1px solid rgba(237, 232, 223, 0.18);
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, transform 0.2s;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 12px));
+}
+.btnGhostLight:hover { border-color: rgba(237,232,223,0.5); color: #EDE8DF; transform: translateY(-2px); }
+
+.btnDark {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 0.9rem 2.2rem;
+  background: #1C1914;
+  color: #EDE8DF;
+  cursor: pointer;
+  border: none;
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 12px));
+}
+.btnDark:hover { background: #c8f030; color: #1C1914; transform: translateY(-2px); }
+
+/* ── Scroll line ─────────────────────────────────────────────────── */
+.scrollLine {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, rgba(200, 240, 48, 0.5), transparent);
+  animation: scrollPulse 2s ease infinite;
+}
+
+/* ── Scroll reveal ───────────────────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+.visible { opacity: 1; transform: translateY(0); }
+
+/* ── Hero entry animations ───────────────────────────────────────── */
+.fadeUp1 { opacity: 0; animation: fadeSlideUp 0.75s ease 0s    forwards; }
+.fadeUp2 { opacity: 0; animation: fadeSlideUp 0.75s ease 0.15s forwards; }
+.fadeUp3 { opacity: 0; animation: fadeSlideUp 0.75s ease 0.28s forwards; }
+.fadeUp4 { opacity: 0; animation: fadeSlideUp 0.75s ease 0.42s forwards; }
+.fadeUp5 { opacity: 0; animation: fadeSlideUp 0.75s ease 0.56s forwards; }
+.fadeUp6 { opacity: 0; animation: fadeSlideUp 0.75s ease 0.68s forwards; }
+
+/* ── Highlight cards ─────────────────────────────────────────────── */
+.highlightCard {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.35s ease,
+              box-shadow 0.35s ease;
+  cursor: default;
+}
+
+/* Shimmer sweep on hover */
+.highlightCard::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 0%,
+    rgba(200, 240, 48, 0.04) 40%,
+    rgba(200, 240, 48, 0.08) 50%,
+    rgba(200, 240, 48, 0.04) 60%,
+    transparent 100%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.6s ease;
+  pointer-events: none;
+}
+.highlightCard:hover::before { transform: translateX(120%); }
+
+/* Accent top bar grows in on hover */
+.highlightCard::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #c8f030, transparent);
+  transform: scaleX(0);
+  transition: transform 0.4s ease;
+}
+.highlightCard:hover::after { transform: scaleX(1); }
+
+.highlightCard:hover {
+  transform: translateY(-6px);
+  border-color: rgba(200, 240, 48, 0.28) !important;
+  box-shadow: 0 12px 40px rgba(200, 240, 48, 0.07), 0 4px 16px rgba(0,0,0,0.3);
+}
+
+/* Number glow on hover */
+.highlightNum {
+  display: inline-block;
+  transition: color 0.3s ease, transform 0.3s ease, text-shadow 0.3s ease;
+}
+.highlightCard:hover .highlightNum {
+  color: #c8f030;
+  transform: scale(1.15);
+  text-shadow: 0 0 20px rgba(200, 240, 48, 0.5);
+}
+
+/* Title colour shift */
+.highlightTitle {
+  transition: color 0.3s ease;
+}
+.highlightCard:hover .highlightTitle { color: #EDE8DF; }
+
+/* Arrow indicator that slides in on hover */
+.highlightArrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  color: #c8f030;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  margin-left: 0.5rem;
+}
+.highlightCard:hover .highlightArrow { opacity: 1; transform: translateX(0); }
+
+/* ── Mystery product boxes ───────────────────────────────────────── */
+.mysteryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.mysteryBox {
+  position: relative;
+  aspect-ratio: 3/4;
+  overflow: hidden;
+  background: #141210;
+  border: 1px solid rgba(200, 240, 48, 0.08);
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+  cursor: default;
+}
+.mysteryBox:hover {
+  border-color: rgba(200, 240, 48, 0.22);
+  box-shadow: 0 0 30px rgba(200, 240, 48, 0.06);
+}
+
+/* The blurred product image sits here */
+.mysteryImg {
+  position: absolute;
+  inset: 0;
+  filter: blur(18px) brightness(0.35) saturate(0.4);
+  transform: scale(1.15);
+  transition: filter 0.4s ease;
+}
+.mysteryBox:hover .mysteryImg {
+  filter: blur(22px) brightness(0.4) saturate(0.4);
+}
+
+/* Dark vignette overlay */
+.mysteryOverlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 80% at 50% 50%, transparent 30%, rgba(10,8,6,0.6) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.mysteryMark {
+  font-family: var(--font-col-heading);
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(200, 240, 48, 0.3);
+  transition: color 0.35s ease, text-shadow 0.35s ease;
+}
+.mysteryBox:hover .mysteryMark {
+  color: rgba(200, 240, 48, 0.55);
+  text-shadow: 0 0 30px rgba(200, 240, 48, 0.3);
+}
+
+.mysteryLabel {
+  font-family: var(--font-body);
+  font-size: 0.5rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(237, 232, 223, 0.2);
+}
+
+.mysterySoon {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  font-family: var(--font-body);
+  font-size: 0.45rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #c8f030;
+  border: 1px solid rgba(200, 240, 48, 0.3);
+  padding: 0.2rem 0.45rem;
+  background: rgba(10, 8, 6, 0.7);
+}
+
+/* ── Keyframes ───────────────────────────────────────────────────── */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scrollPulse {
+  0%, 100% { opacity: 0.25; transform: scaleY(0.5); transform-origin: top; }
+  50%       { opacity: 0.8;  transform: scaleY(1); }
+}
+
+/* ── Responsive ──────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .countdown { gap: 0.3rem; }
+  .mysteryGrid { gap: 0.4rem; }
+}
