@@ -1,28 +1,5 @@
 import type { Metadata } from "next";
-import { Syne, Space_Mono, Outfit } from "next/font/google";
 import MaryJanePage from "./MaryJanePage";
-
-const syne = Syne({
-  subsets: ["latin"],
-  weight: ["400", "600", "700", "800"],
-  variable: "--font-mj-syne",
-  display: "swap",
-});
-
-const spaceMono = Space_Mono({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-mj-mono",
-  display: "swap",
-});
-
-const outfit = Outfit({
-  subsets: ["latin"],
-  weight: ["300", "400", "500"],
-  variable: "--font-mj-outfit",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: { absolute: "Blazed Outfitters — Mary Jane Berlin 2026" },
@@ -38,12 +15,5 @@ export const metadata: Metadata = {
 };
 
 export default function MaryJane2026() {
-  return (
-    <div
-      className={`${syne.variable} ${spaceMono.variable} ${outfit.variable}`}
-      style={{ background: "#0a0a0f" }}
-    >
-      <MaryJanePage />
-    </div>
-  );
+  return <MaryJanePage />;
 }

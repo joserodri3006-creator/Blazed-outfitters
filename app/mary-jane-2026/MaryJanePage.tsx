@@ -6,10 +6,11 @@ import styles from './mary-jane.module.css';
 
 interface Cd { d: string; h: string; m: string; s: string }
 
+const ACCENT = '#c8f030';
+
 export default function MaryJanePage() {
   const [cd, setCd] = useState<Cd>({ d: '--', h: '--', m: '--', s: '--' });
 
-  /* Countdown to 11 June 2026 10:00 CET */
   useEffect(() => {
     const target = new Date('2026-06-11T10:00:00+02:00').getTime();
     function tick() {
@@ -27,274 +28,287 @@ export default function MaryJanePage() {
     return () => clearInterval(id);
   }, []);
 
-  /* Scroll reveal */
   useEffect(() => {
     const els = document.querySelectorAll('[data-reveal]');
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry, i) => {
           if (entry.isIntersecting) {
-            setTimeout(() => entry.target.classList.add(styles.visible), i * 80);
+            setTimeout(() => entry.target.classList.add(styles.visible), i * 75);
             io.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.15 }
+      { threshold: 0.12 }
     );
     els.forEach(el => io.observe(el));
     return () => io.disconnect();
   }, []);
 
   return (
-    <div className={styles.wrapper}>
-      <div className={styles.noise} aria-hidden="true" />
+    <div>
 
-      {/* ── HERO ──────────────────────────────────────────────────── */}
-      <section className={styles.hero}>
-        <span className={styles.heroBadge}>11. – 14. Juni 2026 · Messe Berlin</span>
+      {/* ═══════════════════════════════════════════════════════════════
+          01  HERO — dark (bg-ink)
+      ════════════════════════════════════════════════════════════════ */}
+      <section className="relative min-h-[92vh] flex flex-col justify-center items-center text-center bg-ink overflow-hidden px-6 py-28">
+        {/* Subtle accent glow */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{ background: `radial-gradient(ellipse 55% 35% at 50% 65%, rgba(200,240,48,0.045) 0%, transparent 70%)` }}
+          aria-hidden="true"
+        />
 
-        <h1 className={styles.heroCollab}>
-          <span className={styles.blazed}>BLAZED</span>
-          <span className={styles.x}>×</span>
-          <span className={styles.brandaryText}>BRANDARY</span>
+        {/* Badge */}
+        <span
+          className={`font-body text-[10px] tracking-[0.35em] uppercase border px-5 py-2 mb-8 inline-block ${styles.fadeUp1}`}
+          style={{ color: ACCENT, borderColor: `${ACCENT}40` }}
+        >
+          11. – 14. Juni 2026 · Messe Berlin
+        </span>
+
+        {/* Headline */}
+        <h1
+          className={`font-heading text-[clamp(3.5rem,10vw,8rem)] leading-[0.9] text-paper mb-6 ${styles.fadeUp2}`}
+          style={{ letterSpacing: '-0.02em' }}
+        >
+          Mary Jane<br />
+          Berlin{' '}
+          <span style={{ color: ACCENT }}>2026</span>
         </h1>
 
-        <p className={styles.heroEvent}>
-          auf der <em>Mary Jane Berlin 2026</em>
+        {/* Sub */}
+        <p className={`font-body text-sm text-paper/40 mb-12 tracking-wide ${styles.fadeUp3}`}>
+          Blazed Outfitters am Stand
+          <span className="mx-2 opacity-30">·</span>
+          mit Brandary Print Studio
         </p>
 
-        <div className={styles.countdown} aria-label="Countdown bis zur Messe">
-          <div className={styles.countdownUnit}>
-            <span className={styles.countdownNum}>{cd.d}</span>
-            <span className={styles.countdownLabel}>Tage</span>
-          </div>
-          <span className={styles.countdownSep} aria-hidden="true">:</span>
-          <div className={styles.countdownUnit}>
-            <span className={styles.countdownNum}>{cd.h}</span>
-            <span className={styles.countdownLabel}>Std</span>
-          </div>
-          <span className={styles.countdownSep} aria-hidden="true">:</span>
-          <div className={styles.countdownUnit}>
-            <span className={styles.countdownNum}>{cd.m}</span>
-            <span className={styles.countdownLabel}>Min</span>
-          </div>
-          <span className={styles.countdownSep} aria-hidden="true">:</span>
-          <div className={styles.countdownUnit}>
-            <span className={styles.countdownNum}>{cd.s}</span>
-            <span className={styles.countdownLabel}>Sek</span>
-          </div>
+        {/* Countdown */}
+        <div className={`${styles.countdown} ${styles.fadeUp4} mb-12`} aria-label="Countdown bis zur Messe">
+          {[
+            { val: cd.d, label: 'Tage' },
+            { val: cd.h, label: 'Std' },
+            { val: cd.m, label: 'Min' },
+            { val: cd.s, label: 'Sek' },
+          ].map((u, i) => (
+            <div key={u.label} className="flex items-start">
+              {i > 0 && <span className={styles.countdownSep}>:</span>}
+              <div className={styles.countdownUnit}>
+                <span className={styles.countdownNum}>{u.val}</span>
+                <span className={styles.countdownLabel}>{u.label}</span>
+              </div>
+            </div>
+          ))}
         </div>
 
-        <div className={styles.heroCtas}>
-          <Link href="/shop" className={`${styles.btn} ${styles.btnPrimary}`}>
-            Zum Shop
-          </Link>
-          <a href="#highlights" className={`${styles.btn} ${styles.btnOutline}`}>
-            Was erwartet dich
-          </a>
+        {/* CTAs */}
+        <div className={`flex flex-wrap gap-3 justify-center ${styles.fadeUp5}`}>
+          <Link href="/shop" className={styles.btnGreen}>Zum Shop</Link>
+          <a href="#highlights" className={styles.btnGhostLight}>Was erwartet dich</a>
         </div>
 
-        <div className={styles.scrollHint} aria-hidden="true">
-          <span>Scroll</span>
+        {/* Scroll indicator */}
+        <div
+          className={`absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 ${styles.fadeUp6}`}
+          aria-hidden="true"
+        >
+          <span className="font-body text-[8px] tracking-[0.3em] uppercase text-paper/25">Scroll</span>
           <div className={styles.scrollLine} />
         </div>
       </section>
 
-      {/* ── INFO BAR ──────────────────────────────────────────────── */}
-      <div className={styles.infoBar}>
-        <div className={styles.infoBarInner}>
+      {/* ═══════════════════════════════════════════════════════════════
+          02  INFO STRIP — light (bg-paper2)
+      ════════════════════════════════════════════════════════════════ */}
+      <div className="bg-paper2 border-y border-paper3">
+        <div className="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-4 divide-x divide-paper3">
           {[
-            { icon: '📍', value: 'Messe Berlin',  label: 'Eingang Nord' },
+            { icon: '🏷️', value: 'Stand E36',     label: 'Halle Nord' },
             { icon: '📅', value: '11.–14. Juni',  label: '4 Tage' },
-            { icon: '🎪', value: '60.000+',        label: 'Besucher' },
-            { icon: '🔥', value: '10 Jahre',       label: 'Jubiläum' },
+            { icon: '📍', value: 'Messe Berlin',  label: 'Eingang Nord' },
+            { icon: '🔥', value: '10 Jahre',       label: 'Jubiläum MJ' },
           ].map((item) => (
-            <div key={item.label} className={styles.infoItem} data-reveal>
-              <span className={styles.infoIcon}>{item.icon}</span>
-              <span className={styles.infoValue}>{item.value}</span>
-              <span className={styles.infoLabel}>{item.label}</span>
+            <div key={item.label} className={`py-7 px-5 text-center ${styles.reveal}`} data-reveal>
+              <span className="text-2xl block mb-2" aria-hidden="true">{item.icon}</span>
+              <span className="font-heading text-base text-ink block leading-tight">{item.value}</span>
+              <span className="font-body text-[9px] tracking-[0.18em] uppercase text-ink3 mt-1 block">{item.label}</span>
             </div>
           ))}
         </div>
       </div>
 
-      {/* ── TWO BRANDS ────────────────────────────────────────────── */}
-      <section className={styles.section} id="brands">
-        <span className={styles.sectionTag} data-reveal>Zwei Brands. Ein Stand.</span>
-        <h2 className={styles.sectionTitle} data-reveal>
-          Streetwear trifft<br />Print-Handwerk.
-        </h2>
-        <div className={styles.brandsGrid}>
-          <div className={`${styles.brandCard} ${styles.brandBlazed}`} data-reveal>
-            <div className={styles.brandLogoText}>BLAZED OUTFITTERS</div>
-            <div className={styles.brandSub}>Stay Blazed. Stay Low.</div>
-            <p className={styles.brandDesc}>
-              Cannabis Culture Streetwear aus Frankfurt. Heavy Hoodies, oversized Tees und Caps —
-              designed für alle, die Haltung zeigen. Auf der Mary Jane zeigen wir die neue Kollektion
-              und exklusive Messe-Drops, die es nur vor Ort gibt.
-            </p>
-            <div className={styles.brandTags}>
-              {['Streetwear', 'Hoodies', 'Heavy Tees', 'Caps', 'Limited Drops'].map(t => (
-                <span key={t} className={styles.tag}>{t}</span>
-              ))}
-            </div>
-          </div>
+      {/* ═══════════════════════════════════════════════════════════════
+          03  HIGHLIGHTS — dark (bg-ink)
+      ════════════════════════════════════════════════════════════════ */}
+      <section id="highlights" className="bg-ink py-24 px-6">
+        <div className="max-w-5xl mx-auto">
+          <span
+            className={`font-body text-[10px] tracking-[0.35em] uppercase block mb-4 ${styles.reveal}`}
+            style={{ color: ACCENT }}
+            data-reveal
+          >
+            Am Stand
+          </span>
+          <h2
+            className={`font-heading text-[clamp(2rem,4vw,3rem)] text-paper mb-14 leading-tight ${styles.reveal}`}
+            data-reveal
+          >
+            Was dich erwartet.
+          </h2>
 
-          <div className={`${styles.brandCard} ${styles.brandBrandary}`} data-reveal>
-            <div className={styles.brandLogoText}>BRANDARY</div>
-            <div className={styles.brandSub}>Print Studio Frankfurt</div>
-            <p className={styles.brandDesc}>
-              Wir drucken Blazed — und wir drucken auch deine Marke. DTF-Druck, Lasergravur,
-              Sublimation: alles aus einer Hand, alles aus Frankfurt. Am Stand zeigen wir live,
-              was wir können, und nehmen B2B-Anfragen direkt auf.
-            </p>
-            <div className={styles.brandTags}>
-              {['DTF-Druck', 'Lasergravur', 'Sublimation', 'B2B'].map(t => (
-                <span key={t} className={styles.tag}>{t}</span>
-              ))}
-            </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-paper/5">
+            {[
+              { num: '01', title: 'Exklusive Messe-Drops',   desc: 'Limitierte Pieces, die es nur auf der Mary Jane gibt. Keine Restocks, kein Online-Release.' },
+              { num: '02', title: 'Gewinnrad & Messe-Deals', desc: 'Dreh am Rad — 10% Rabatt bis zum kostenlosen Hoodie. Plus: Gutscheine für den Online-Shop.' },
+              { num: '03', title: 'Print-Showcase live',     desc: 'DTF-Druck, Lasergravur, Sublimation live am Stand. Von der Tasse bis zum Hoodie.' },
+              { num: '04', title: 'Neue Kollektion SS26',    desc: 'Spring/Summer 2026 zum Anfassen, Anprobieren und direkt Mitnehmen. Lookbook inklusive.' },
+              { num: '05', title: 'B2B-Beratung vor Ort',   desc: 'Brand mit Print-Bedarf? Wholesale, White-Label, Fullservice — Beratung direkt am Stand.' },
+              { num: '06', title: 'Community-Treffpunkt',   desc: 'Komm vorbei, quatschen, vernetzen. Offen für alle — Endkunden, Creator, Brands.' },
+            ].map((card) => (
+              <div
+                key={card.num}
+                className={`bg-ink border border-paper/8 p-8 hover:border-[#c8f030]/25 transition-colors duration-300 ${styles.reveal}`}
+                data-reveal
+              >
+                <span className="font-body text-[9px] tracking-[0.2em] block mb-5" style={{ color: ACCENT }}>{card.num}</span>
+                <h3 className="font-heading text-lg text-paper mb-3 leading-snug">{card.title}</h3>
+                <p className="font-body text-sm text-paper/45 leading-relaxed">{card.desc}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ── HIGHLIGHTS ────────────────────────────────────────────── */}
-      <section className={styles.section} id="highlights">
-        <span className={styles.sectionTag} data-reveal>Am Stand</span>
-        <h2 className={styles.sectionTitle} data-reveal>Was dich erwartet.</h2>
-        <div className={styles.highlightsGrid}>
-          {[
-            {
-              num: '01',
-              title: 'Exklusive Messe-Drops',
-              desc: 'Limitierte Pieces, die es nur auf der Mary Jane gibt. Wer zuerst kommt, druckt zuerst. Keine Restocks, keine Online-Releases.',
-            },
-            {
-              num: '02',
-              title: 'Gewinnrad & Messe-Deals',
-              desc: 'Dreh am Rad — von 10% Rabatt bis zum kostenlosen Hoodie ist alles drin. Plus: exklusive Messe-Gutscheine für den Online-Shop.',
-            },
-            {
-              num: '03',
-              title: 'Print-Showcase live',
-              desc: 'Sieh live, wie DTF-Druck, Lasergravur und Sublimation funktionieren. Von der Tasse bis zum Hoodie — Brandary zeigt das volle Spektrum.',
-            },
-            {
-              num: '04',
-              title: 'Neue Kollektion SS26',
-              desc: 'Die komplette Spring/Summer 2026 Linie zum Anfassen, Anprobieren und Mitnehmen. Editorial Lookbook inklusive.',
-            },
-            {
-              num: '05',
-              title: 'B2B-Beratung vor Ort',
-              desc: 'Du hast eine Brand und brauchst Print-Produktion? Brandary berät direkt am Stand — Wholesale, White-Label, Fullservice.',
-            },
-            {
-              num: '06',
-              title: 'Community-Treffpunkt',
-              desc: 'Komm vorbei, quatschen, vernetzen, Vibes teilen. Der Stand ist offen für alle — ob Endkunde, Creator oder Marke.',
-            },
-          ].map((card) => (
-            <div key={card.num} className={styles.highlightCard} data-reveal>
-              <span className={styles.highlightNum}>{card.num}</span>
-              <h3 className={styles.highlightTitle}>{card.title}</h3>
-              <p className={styles.highlightDesc}>{card.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      {/* ═══════════════════════════════════════════════════════════════
+          04  EXCLUSIVE DROP — light (bg-paper)
+      ════════════════════════════════════════════════════════════════ */}
+      <section className="bg-paper py-24 px-6">
+        <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-16 items-center">
 
-      {/* ── EXCLUSIVE DROP ────────────────────────────────────────── */}
-      <div className={styles.dropSection}>
-        <div className={styles.dropInner}>
-          <div className={styles.dropVisual} data-reveal>
-            <span className={styles.dropLabel}>/// Exclusive</span>
-            <span className={styles.dropName}>MARY JANE<br />EDITION 2026</span>
+          {/* Visual box */}
+          <div
+            className={`aspect-square bg-ink flex flex-col items-center justify-center relative ${styles.dropVisual} ${styles.reveal}`}
+            data-reveal
+          >
+            <span
+              className="font-body text-[10px] tracking-[0.4em] uppercase mb-3 relative z-10"
+              style={{ color: ACCENT }}
+            >
+              /// Exclusive
+            </span>
+            <span className="font-heading text-2xl text-paper text-center leading-snug relative z-10">
+              MARY JANE<br />EDITION 2026
+            </span>
           </div>
 
-          <div className={styles.dropText} data-reveal>
-            <span className={styles.sectionTag}>Limited Edition</span>
-            <h3>
-              Nur auf der Messe.<br />
-              <span className={styles.accent}>Nur für dich.</span>
+          {/* Text */}
+          <div className={styles.reveal} data-reveal>
+            <span
+              className="font-body text-[10px] tracking-[0.35em] uppercase block mb-5"
+              style={{ color: ACCENT }}
+            >
+              Limited Edition
+            </span>
+            <h3 className="font-heading text-[clamp(1.8rem,3vw,2.6rem)] text-ink leading-tight mb-5">
+              Nur auf der Messe.<br />Nur für dich.
             </h3>
-            <p>
-              Zur Feier des 10-jährigen Mary-Jane-Jubiläums droppen wir eine exklusive
-              Capsule Collection — designed und produziert in Frankfurt, erhältlich nur am Stand.
+            <p className="font-body text-sm text-ink3 leading-relaxed mb-7">
+              Zur Feier des 10-jährigen Jubiläums droppen wir eine exklusive Capsule Collection —
+              designed und produziert in Frankfurt, erhältlich nur am Stand E36.
             </p>
-            <ul className={styles.dropFeatures}>
-              <li>Heavy Oversize Tee — MJ26 Sondermotiv</li>
-              <li>Embroidered Cap — limitiert auf 50 Stück</li>
-              <li>Sticker Pack — nur mit Kauf</li>
-              <li>Mystery Goodie Bag — die ersten 100 Besucher</li>
+            <ul className="space-y-3 mb-9">
+              {[
+                'Heavy Oversize Tee — MJ26 Sondermotiv',
+                'Embroidered Cap — limitiert auf 50 Stück',
+                'Sticker Pack — nur mit Kauf',
+                'Mystery Goodie Bag — erste 100 Besucher',
+              ].map(item => (
+                <li key={item} className="font-body text-sm text-ink flex items-start gap-3">
+                  <span className="font-bold flex-shrink-0 mt-0.5" style={{ color: ACCENT }}>→</span>
+                  {item}
+                </li>
+              ))}
             </ul>
-            <Link href="/shop" className={`${styles.btn} ${styles.btnPrimary}`}>
-              Zum Shop
-            </Link>
+            <Link href="/shop" className={styles.btnDark}>Zum Shop</Link>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* ── LOCATION ──────────────────────────────────────────────── */}
-      <section className={styles.section} id="location">
-        <span className={styles.sectionTag} data-reveal>Find us</span>
-        <h2 className={styles.sectionTitle} data-reveal>So findest du uns.</h2>
-        <div className={styles.locationGrid}>
-          <div className={styles.locationDetails} data-reveal>
-            <div className={styles.locItem}>
-              <div className={styles.locIcon}>📍</div>
-              <div className={styles.locText}>
-                <strong>Messe Berlin, Eingang Nord</strong>
-                <span>Hammarskjöldplatz, 14055 Berlin</span>
+      {/* ═══════════════════════════════════════════════════════════════
+          05  LOCATION — dark (bg-ink)
+      ════════════════════════════════════════════════════════════════ */}
+      <section id="location" className="bg-ink py-24 px-6">
+        <div className="max-w-5xl mx-auto">
+
+          <span
+            className={`font-body text-[10px] tracking-[0.35em] uppercase block mb-3 ${styles.reveal}`}
+            style={{ color: ACCENT }}
+            data-reveal
+          >
+            Find us
+          </span>
+          <h2
+            className={`font-heading text-[clamp(2rem,4vw,3.5rem)] text-paper mb-2 leading-none ${styles.reveal}`}
+            data-reveal
+          >
+            Stand <span style={{ color: ACCENT }}>E36</span>
+          </h2>
+          <p className={`font-body text-sm text-paper/40 mb-14 ${styles.reveal}`} data-reveal>
+            Messe Berlin · Halle Nord · Eingang Nord
+          </p>
+
+          <div className={`grid sm:grid-cols-3 gap-8 ${styles.reveal}`} data-reveal>
+            {[
+              {
+                icon: '📍',
+                title: 'Adresse',
+                lines: ['Hammarskjöldplatz', '14055 Berlin'],
+              },
+              {
+                icon: '🚇',
+                title: 'ÖPNV',
+                lines: ['U2 Theodor-Heuss-Platz', 'S1 / S41 / S42 Messe Nord'],
+              },
+              {
+                icon: '🎟️',
+                title: 'Tickets',
+                lines: ['Ab ca. 15 € Tagesticket', 'maryjane-berlin.com · 18+'],
+              },
+            ].map(item => (
+              <div key={item.title} className="flex gap-4">
+                <div
+                  className="w-9 h-9 flex items-center justify-center flex-shrink-0 text-base mt-0.5"
+                  style={{ background: `${ACCENT}18` }}
+                >
+                  {item.icon}
+                </div>
+                <div>
+                  <strong className="font-heading text-sm text-paper block mb-1">{item.title}</strong>
+                  {item.lines.map(l => (
+                    <span key={l} className="font-body text-xs text-paper/45 block leading-relaxed">{l}</span>
+                  ))}
+                </div>
               </div>
-            </div>
-            <div className={styles.locItem}>
-              <div className={styles.locIcon}>🚇</div>
-              <div className={styles.locText}>
-                <strong>Anfahrt ÖPNV</strong>
-                <span>U2 Theodor-Heuss-Platz · S1/S41/S42 Messe Nord/ICC</span>
-              </div>
-            </div>
-            <div className={styles.locItem}>
-              <div className={styles.locIcon}>🅿️</div>
-              <div className={styles.locText}>
-                <strong>Parken</strong>
-                <span>Kostenlose Parkplätze P1 und P2 am Eingang Nord (begrenzt)</span>
-              </div>
-            </div>
-            <div className={styles.locItem}>
-              <div className={styles.locIcon}>🎟️</div>
-              <div className={styles.locText}>
-                <strong>Tickets</strong>
-                <span>
-                  Ab ca. 15 € Tagesticket auf{' '}
-                  <a
-                    href="https://maryjane-berlin.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ color: 'var(--mj-accent)', textDecoration: 'underline' }}
-                  >
-                    maryjane-berlin.com
-                  </a>{' '}
-                  · Einlass ab 18 Jahren
-                </span>
-              </div>
-            </div>
+            ))}
           </div>
 
-          <div className={styles.locationMap} data-reveal>
-            <span className={styles.mapPin}>📌</span>
-            <span className={styles.mapPlaceholderText}>Standnummer wird bekannt gegeben</span>
+          <div className={`mt-12 pt-10 border-t border-paper/8 ${styles.reveal}`} data-reveal>
             <a
               href="https://maps.google.com/?q=Messe+Berlin+Eingang+Nord"
               target="_blank"
               rel="noopener noreferrer"
-              className={styles.mapLink}
+              className="font-body text-xs tracking-[0.2em] uppercase transition-colors"
+              style={{ color: ACCENT, borderBottom: `1px solid ${ACCENT}40`, paddingBottom: '2px' }}
+              onMouseEnter={e => (e.currentTarget.style.borderBottomColor = ACCENT)}
+              onMouseLeave={e => (e.currentTarget.style.borderBottomColor = `${ACCENT}40`)}
             >
               → Google Maps öffnen
             </a>
           </div>
         </div>
       </section>
+
     </div>
   );
 }
