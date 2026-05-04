@@ -35,6 +35,28 @@ export default async function Home() {
   return (
     <main className="flex-1 bg-ink">
 
+      {/* ── MARY JANE 2026 BANNER ─────────────────────────────────────────── */}
+      <Link
+        href="/mary-jane-2026"
+        className="block bg-[#0a0a0f] border-b border-[#c8f030]/20 hover:border-[#c8f030]/50 transition-colors group"
+      >
+        <div className="max-w-7xl mx-auto px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2">
+          <div className="flex items-center gap-3 flex-wrap justify-center sm:justify-start">
+            <span className="font-body text-[9px] tracking-[0.35em] uppercase text-[#c8f030]">
+              11.–14. Juni 2026 · Messe Berlin
+            </span>
+            <span className="hidden sm:block w-px h-3 bg-[#c8f030]/20" />
+            <span className="font-body text-xs text-[#f0f0e8]/80">
+              <span className="text-[#c8f030] font-semibold">Blazed × Brandary</span>
+              {" "}auf der Mary Jane Berlin
+            </span>
+          </div>
+          <span className="font-body text-[9px] tracking-[0.25em] uppercase text-[#c8f030] group-hover:underline underline-offset-2 whitespace-nowrap">
+            Mehr erfahren →
+          </span>
+        </div>
+      </Link>
+
       {/* ── 01 HERO ──────────────────────────────────────────────────────── */}
       <section className="relative min-h-screen flex items-center overflow-hidden bg-ink">
         <Image
