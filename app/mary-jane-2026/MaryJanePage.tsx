@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import styles from './mary-jane.module.css';
 
@@ -8,8 +9,15 @@ interface Cd { d: string; h: string; m: string; s: string }
 
 const ACCENT = '#c8f030';
 
+const MYSTERY_PRODUCTS = [
+  { src: '/photos/lb1.jpg', alt: 'Unbekanntes Produkt 1' },
+  { src: '/photos/lb2.jpg', alt: 'Unbekanntes Produkt 2' },
+  { src: '/photos/lb3.jpg', alt: 'Unbekanntes Produkt 3' },
+];
+
 export default function MaryJanePage() {
   const [cd, setCd] = useState<Cd>({ d: '--', h: '--', m: '--', s: '--' });
+  const [heroImgError, setHeroImgError] = useState(false);
 
   useEffect(() => {
     const target = new Date('2026-06-11T10:00:00+02:00').getTime();
@@ -49,66 +57,82 @@ export default function MaryJanePage() {
     <div>
 
       {/* ═══════════════════════════════════════════════════════════════
-          01  HERO — dark (bg-ink)
+          01  HERO — dark (bg-ink) mit Berlin-Bild
       ════════════════════════════════════════════════════════════════ */}
       <section className="relative min-h-[92vh] flex flex-col justify-center items-center text-center bg-ink overflow-hidden px-6 py-28">
-        {/* Subtle accent glow */}
+
+        {/* Berlin hero photo — lege /public/photos/berlin-hero.jpg ab */}
+        {!heroImgError && (
+          <Image
+            src="/photos/berlin-hero.jpg"
+            alt="Berlin Skyline"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center opacity-30"
+            onError={() => setHeroImgError(true)}
+          />
+        )}
+
+        {/* Gradient overlays for depth + readability */}
         <div
           className="absolute inset-0 pointer-events-none"
-          style={{ background: `radial-gradient(ellipse 55% 35% at 50% 65%, rgba(200,240,48,0.045) 0%, transparent 70%)` }}
+          style={{
+            background: [
+              'linear-gradient(to bottom, rgba(28,25,20,0.55) 0%, rgba(28,25,20,0.2) 40%, rgba(28,25,20,0.7) 100%)',
+              'radial-gradient(ellipse 60% 40% at 50% 65%, rgba(200,240,48,0.04) 0%, transparent 70%)',
+            ].join(', '),
+          }}
           aria-hidden="true"
         />
 
-        {/* Badge */}
-        <span
-          className={`font-body text-[10px] tracking-[0.35em] uppercase border px-5 py-2 mb-8 inline-block ${styles.fadeUp1}`}
-          style={{ color: ACCENT, borderColor: `${ACCENT}40` }}
-        >
-          11. – 14. Juni 2026 · Messe Berlin
-        </span>
+        {/* Content — sits above both image and overlays */}
+        <div className="relative z-10 flex flex-col items-center">
+          <span
+            className={`font-body text-[10px] tracking-[0.35em] uppercase border px-5 py-2 mb-8 inline-block ${styles.fadeUp1}`}
+            style={{ color: ACCENT, borderColor: `${ACCENT}40` }}
+          >
+            11. – 14. Juni 2026 · Messe Berlin
+          </span>
 
-        {/* Headline */}
-        <h1
-          className={`font-heading text-[clamp(3.5rem,10vw,8rem)] leading-[0.9] text-paper mb-6 ${styles.fadeUp2}`}
-          style={{ letterSpacing: '-0.02em' }}
-        >
-          Mary Jane<br />
-          Berlin{' '}
-          <span style={{ color: ACCENT }}>2026</span>
-        </h1>
+          <h1
+            className={`font-heading text-[clamp(3.5rem,10vw,8rem)] leading-[0.9] text-paper mb-6 ${styles.fadeUp2}`}
+            style={{ letterSpacing: '-0.02em' }}
+          >
+            Mary Jane<br />
+            Berlin{' '}
+            <span style={{ color: ACCENT }}>2026</span>
+          </h1>
 
-        {/* Sub */}
-        <p className={`font-body text-sm text-paper/40 mb-12 tracking-wide ${styles.fadeUp3}`}>
-          Blazed Outfitters am Stand
-          <span className="mx-2 opacity-30">·</span>
-          mit Brandary Print Studio
-        </p>
+          <p className={`font-body text-sm text-paper/40 mb-12 tracking-wide ${styles.fadeUp3}`}>
+            Blazed Outfitters am Stand
+            <span className="mx-2 opacity-30">·</span>
+            mit Brandary Print Studio
+          </p>
 
-        {/* Countdown */}
-        <div className={`${styles.countdown} ${styles.fadeUp4} mb-12`} aria-label="Countdown bis zur Messe">
-          {[
-            { val: cd.d, label: 'Tage' },
-            { val: cd.h, label: 'Std' },
-            { val: cd.m, label: 'Min' },
-            { val: cd.s, label: 'Sek' },
-          ].map((u, i) => (
-            <div key={u.label} className="flex items-start">
-              {i > 0 && <span className={styles.countdownSep}>:</span>}
-              <div className={styles.countdownUnit}>
-                <span className={styles.countdownNum}>{u.val}</span>
-                <span className={styles.countdownLabel}>{u.label}</span>
+          <div className={`${styles.countdown} ${styles.fadeUp4} mb-12`} aria-label="Countdown bis zur Messe">
+            {[
+              { val: cd.d, label: 'Tage' },
+              { val: cd.h, label: 'Std' },
+              { val: cd.m, label: 'Min' },
+              { val: cd.s, label: 'Sek' },
+            ].map((u, i) => (
+              <div key={u.label} className="flex items-start">
+                {i > 0 && <span className={styles.countdownSep}>:</span>}
+                <div className={styles.countdownUnit}>
+                  <span className={styles.countdownNum}>{u.val}</span>
+                  <span className={styles.countdownLabel}>{u.label}</span>
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
+
+          <div className={`flex flex-wrap gap-3 justify-center ${styles.fadeUp5}`}>
+            <Link href="/shop" className={styles.btnGreen}>Zum Shop</Link>
+            <a href="#highlights" className={styles.btnGhostLight}>Was erwartet dich</a>
+          </div>
         </div>
 
-        {/* CTAs */}
-        <div className={`flex flex-wrap gap-3 justify-center ${styles.fadeUp5}`}>
-          <Link href="/shop" className={styles.btnGreen}>Zum Shop</Link>
-          <a href="#highlights" className={styles.btnGhostLight}>Was erwartet dich</a>
-        </div>
-
-        {/* Scroll indicator */}
         <div
           className={`absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 ${styles.fadeUp6}`}
           aria-hidden="true"
@@ -139,7 +163,7 @@ export default function MaryJanePage() {
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════
-          03  HIGHLIGHTS — dark (bg-ink)
+          03  HIGHLIGHTS — dark (bg-ink) mit animierten Karten
       ════════════════════════════════════════════════════════════════ */}
       <section id="highlights" className="bg-ink py-24 px-6">
         <div className="max-w-5xl mx-auto">
@@ -160,7 +184,7 @@ export default function MaryJanePage() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-paper/5">
             {[
               { num: '01', title: 'Exklusive Messe-Drops',   desc: 'Limitierte Pieces, die es nur auf der Mary Jane gibt. Keine Restocks, kein Online-Release.' },
-              { num: '02', title: 'Gewinnrad & Messe-Deals', desc: 'Dreh am Rad — 10% Rabatt bis zum kostenlosen Hoodie. Plus: Gutscheine für den Online-Shop.' },
+              { num: '02', title: 'Gewinnrad & Messe-Deals', desc: 'Dreh am Rad — 10% Rabatt bis zum kostenlosen Hoodie. Plus Gutscheine für den Online-Shop.' },
               { num: '03', title: 'Print-Showcase live',     desc: 'DTF-Druck, Lasergravur, Sublimation live am Stand. Von der Tasse bis zum Hoodie.' },
               { num: '04', title: 'Neue Kollektion SS26',    desc: 'Spring/Summer 2026 zum Anfassen, Anprobieren und direkt Mitnehmen. Lookbook inklusive.' },
               { num: '05', title: 'B2B-Beratung vor Ort',   desc: 'Brand mit Print-Bedarf? Wholesale, White-Label, Fullservice — Beratung direkt am Stand.' },
@@ -168,12 +192,17 @@ export default function MaryJanePage() {
             ].map((card) => (
               <div
                 key={card.num}
-                className={`bg-ink border border-paper/8 p-8 hover:border-[#c8f030]/25 transition-colors duration-300 ${styles.reveal}`}
+                className={`bg-ink border border-paper/8 p-8 ${styles.highlightCard} ${styles.reveal}`}
                 data-reveal
               >
-                <span className="font-body text-[9px] tracking-[0.2em] block mb-5" style={{ color: ACCENT }}>{card.num}</span>
-                <h3 className="font-heading text-lg text-paper mb-3 leading-snug">{card.title}</h3>
-                <p className="font-body text-sm text-paper/45 leading-relaxed">{card.desc}</p>
+                <span className={`font-body text-[9px] tracking-[0.2em] block mb-5 ${styles.highlightNum}`} style={{ color: ACCENT }}>
+                  {card.num}
+                </span>
+                <h3 className={`font-heading text-lg text-paper/80 mb-3 leading-snug ${styles.highlightTitle}`}>
+                  {card.title}
+                  <span className={styles.highlightArrow}>→</span>
+                </h3>
+                <p className="font-body text-sm text-paper/40 leading-relaxed">{card.desc}</p>
               </div>
             ))}
           </div>
@@ -181,25 +210,30 @@ export default function MaryJanePage() {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════
-          04  EXCLUSIVE DROP — light (bg-paper)
+          04  EXCLUSIVE DROP — light (bg-paper) mit Mystery-Produkte
       ════════════════════════════════════════════════════════════════ */}
       <section className="bg-paper py-24 px-6">
         <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-16 items-center">
 
-          {/* Visual box */}
-          <div
-            className={`aspect-square bg-ink flex flex-col items-center justify-center relative ${styles.dropVisual} ${styles.reveal}`}
-            data-reveal
-          >
-            <span
-              className="font-body text-[10px] tracking-[0.4em] uppercase mb-3 relative z-10"
-              style={{ color: ACCENT }}
-            >
-              /// Exclusive
-            </span>
-            <span className="font-heading text-2xl text-paper text-center leading-snug relative z-10">
-              MARY JANE<br />EDITION 2026
-            </span>
+          {/* Three mystery product images */}
+          <div className={`${styles.mysteryGrid} ${styles.reveal}`} data-reveal>
+            {MYSTERY_PRODUCTS.map((p, i) => (
+              <div key={i} className={styles.mysteryBox}>
+                <Image
+                  src={p.src}
+                  alt={p.alt}
+                  fill
+                  unoptimized
+                  sizes="20vw"
+                  className={styles.mysteryImg}
+                />
+                <div className={styles.mysteryOverlay}>
+                  <span className={styles.mysteryMark}>?</span>
+                  <span className={styles.mysteryLabel}>Bald enthüllt</span>
+                </div>
+                <span className={styles.mysterySoon}>Soon</span>
+              </div>
+            ))}
           </div>
 
           {/* Text */}
@@ -260,21 +294,9 @@ export default function MaryJanePage() {
 
           <div className={`grid sm:grid-cols-3 gap-8 ${styles.reveal}`} data-reveal>
             {[
-              {
-                icon: '📍',
-                title: 'Adresse',
-                lines: ['Hammarskjöldplatz', '14055 Berlin'],
-              },
-              {
-                icon: '🚇',
-                title: 'ÖPNV',
-                lines: ['U2 Theodor-Heuss-Platz', 'S1 / S41 / S42 Messe Nord'],
-              },
-              {
-                icon: '🎟️',
-                title: 'Tickets',
-                lines: ['Ab ca. 15 € Tagesticket', 'maryjane-berlin.com · 18+'],
-              },
+              { icon: '📍', title: 'Adresse',  lines: ['Hammarskjöldplatz', '14055 Berlin'] },
+              { icon: '🚇', title: 'ÖPNV',     lines: ['U2 Theodor-Heuss-Platz', 'S1 / S41 / S42 Messe Nord'] },
+              { icon: '🎟️', title: 'Tickets',  lines: ['Ab ca. 15 € Tagesticket', 'maryjane-berlin.com · 18+'] },
             ].map(item => (
               <div key={item.title} className="flex gap-4">
                 <div
@@ -300,8 +322,6 @@ export default function MaryJanePage() {
               rel="noopener noreferrer"
               className="font-body text-xs tracking-[0.2em] uppercase transition-colors"
               style={{ color: ACCENT, borderBottom: `1px solid ${ACCENT}40`, paddingBottom: '2px' }}
-              onMouseEnter={e => (e.currentTarget.style.borderBottomColor = ACCENT)}
-              onMouseLeave={e => (e.currentTarget.style.borderBottomColor = `${ACCENT}40`)}
             >
               → Google Maps öffnen
             </a>
