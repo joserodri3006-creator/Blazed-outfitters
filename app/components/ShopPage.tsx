@@ -14,7 +14,6 @@ const CATEGORY_TABS = [
   { label: "Pullover",    tag: "pullover" },
   { label: "T-Shirts",    tag: "t-shirt" },
   { label: "Oversized",   tag: "oversized" },
-  { label: "Damen",       tag: "damen" },
   { label: "Accessoires", tag: "accessoires" },
 ] as const;
 
@@ -344,69 +343,82 @@ export default function ShopPage({
 
       {/* ── STICKY FILTER BAR ──────────────────────────────────────── */}
       <div className="sticky top-16 z-40 bg-paper/95 backdrop-blur-sm border-b border-paper3">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex items-center gap-3 h-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
 
-            {/* Category tabs — scrollable on mobile */}
-            <div className="flex items-center gap-0.5 overflow-x-auto flex-1 min-w-0"
-              style={{ scrollbarWidth: "none" }}>
-              {CATEGORY_TABS.map((tab) => (
-                <button
-                  key={tab.label}
-                  onClick={() => handleCategoryChange(tab.tag)}
-                  disabled={loading}
-                  className={[
-                    "shrink-0 font-body text-[10px] tracking-[0.2em] uppercase px-4 h-8 transition-colors",
-                    activeTag === tab.tag
-                      ? "bg-ink text-paper"
-                      : "text-ink3 hover:text-ink disabled:opacity-40",
-                  ].join(" ")}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+          {/* Mobile: two stacked rows — Desktop: single row */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:gap-3 sm:h-14">
 
-            {/* Search */}
-            <form onSubmit={handleSearch} className="relative shrink-0 flex items-center">
-              <svg
-                className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-ink3 pointer-events-none"
-                viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-                aria-hidden="true"
+            {/* Row 1: Category tabs — scrollable, with fade hint */}
+            <div className="relative flex-1 min-w-0">
+              {/* Fade-out on right edge to hint scroll */}
+              <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-10 bg-gradient-to-l from-paper/95 to-transparent z-10 sm:hidden" />
+              <div
+                className="flex items-center gap-1 overflow-x-auto py-3 sm:py-0 sm:h-14"
+                style={{ scrollbarWidth: "none" }}
               >
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.35-4.35" />
-              </svg>
-              <input
-                ref={searchRef}
-                type="search"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Suchen…"
-                className="font-body text-xs h-8 pl-8 pr-3 bg-paper2 border border-paper3 focus:border-ink focus:outline-none text-ink placeholder:text-ink3 w-28 sm:w-32 focus:w-40 sm:focus:w-44 transition-all duration-200"
-              />
-            </form>
-
-            {/* Sort */}
-            <div className="relative shrink-0">
-              <select
-                value={sortIdx}
-                onChange={(e) => handleSortChange(parseInt(e.target.value))}
-                disabled={loading}
-                className="font-body text-[10px] tracking-[0.15em] uppercase h-8 pl-3 pr-7 bg-paper2 border border-paper3 focus:border-ink focus:outline-none text-ink3 appearance-none cursor-pointer disabled:opacity-40"
-              >
-                {SORT_OPTIONS.map((opt, i) => (
-                  <option key={opt.label} value={i}>{opt.label}</option>
+                {CATEGORY_TABS.map((tab) => (
+                  <button
+                    key={tab.label}
+                    onClick={() => handleCategoryChange(tab.tag)}
+                    disabled={loading}
+                    className={[
+                      "shrink-0 font-body text-[11px] tracking-[0.18em] uppercase px-4 h-9 sm:h-8 transition-colors whitespace-nowrap rounded-sm",
+                      activeTag === tab.tag
+                        ? "bg-ink text-paper"
+                        : "bg-paper2 text-ink3 hover:text-ink hover:bg-paper3 disabled:opacity-40 sm:bg-transparent",
+                    ].join(" ")}
+                  >
+                    {tab.label}
+                  </button>
                 ))}
-              </select>
-              <svg
-                className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-ink3 pointer-events-none"
-                viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-                aria-hidden="true"
-              >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
+              </div>
             </div>
+
+            {/* Row 2 (mobile) / Right section (desktop): Search + Sort */}
+            <div className="flex items-center gap-2 pb-3 sm:pb-0 border-t border-paper3 sm:border-t-0 pt-2 sm:pt-0">
+
+              {/* Search */}
+              <form onSubmit={handleSearch} className="relative flex-1 sm:flex-none flex items-center">
+                <svg
+                  className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 text-ink3 pointer-events-none"
+                  viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.35-4.35" />
+                </svg>
+                <input
+                  ref={searchRef}
+                  type="search"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  placeholder="Suchen…"
+                  className="font-body text-xs h-9 sm:h-8 pl-8 pr-3 bg-paper2 border border-paper3 focus:border-ink focus:outline-none text-ink placeholder:text-ink3 w-full sm:w-28 sm:focus:w-40 transition-all duration-200"
+                />
+              </form>
+
+              {/* Sort */}
+              <div className="relative shrink-0">
+                <select
+                  value={sortIdx}
+                  onChange={(e) => handleSortChange(parseInt(e.target.value))}
+                  disabled={loading}
+                  className="font-body text-[10px] tracking-[0.15em] uppercase h-9 sm:h-8 pl-3 pr-7 bg-paper2 border border-paper3 focus:border-ink focus:outline-none text-ink3 appearance-none cursor-pointer disabled:opacity-40"
+                >
+                  {SORT_OPTIONS.map((opt, i) => (
+                    <option key={opt.label} value={i}>{opt.label}</option>
+                  ))}
+                </select>
+                <svg
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-ink3 pointer-events-none"
+                  viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </div>
+            </div>
+
           </div>
         </div>
       </div>
