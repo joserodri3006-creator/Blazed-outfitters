@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "**.blazedoutfitters.com" },
       { protocol: "https", hostname: "blazedoutfitters.co" },
       { protocol: "https", hostname: "**.blazedoutfitters.co" },
+      { protocol: "https", hostname: "**.supabase.co" },
     ],
   },
   async redirects() {
