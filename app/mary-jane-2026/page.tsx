@@ -24,7 +24,14 @@ export default async function MaryJane2026() {
 
   const mysteryProducts = [...sbProducts, ...wcProducts]
     .filter((p) => p.images.length > 0)
-    .map((p) => ({ src: p.images[0].src, alt: p.name, slug: p.slug }));
+    .map((p) => ({
+      src:           p.images[0].src,
+      alt:           p.name,
+      slug:          p.slug,
+      name:          p.name,
+      price:         p.price,
+      regular_price: p.regular_price,
+    }));
 
   return <MaryJanePage mysteryProducts={mysteryProducts} />;
 }

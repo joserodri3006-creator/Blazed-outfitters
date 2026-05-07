@@ -9,16 +9,17 @@ interface Cd { d: string; h: string; m: string; s: string }
 
 const ACCENT = '#c8f030';
 
-const FALLBACK_PRODUCTS = [
-  { src: '/photos/lb1.jpg', alt: 'Unbekanntes Produkt 1', slug: '' },
-  { src: '/photos/lb2.jpg', alt: 'Unbekanntes Produkt 2', slug: '' },
-  { src: '/photos/lb3.jpg', alt: 'Unbekanntes Produkt 3', slug: '' },
-];
-
-interface MysteryProduct { src: string; alt: string; slug: string }
+interface MysteryProduct {
+  src: string;
+  alt: string;
+  slug: string;
+  name: string;
+  price: string;
+  regular_price: string;
+}
 
 export default function MaryJanePage({ mysteryProducts }: { mysteryProducts?: MysteryProduct[] }) {
-  const products = (mysteryProducts && mysteryProducts.length > 0) ? mysteryProducts : FALLBACK_PRODUCTS;
+  const products = mysteryProducts ?? [];
   const [cd, setCd] = useState<Cd>({ d: '--', h: '--', m: '--', s: '--' });
 
   useEffect(() => {
@@ -181,7 +182,7 @@ export default function MaryJanePage({ mysteryProducts }: { mysteryProducts?: My
             Was dich erwartet.
           </h2>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-paper/5">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {[
               { num: '01', title: 'Exklusive Messe-Drops',   desc: 'Limitierte Pieces, die es nur auf der Mary Jane gibt. Keine Restocks, kein Online-Release.' },
               { num: '02', title: 'Gewinnrad & Messe-Deals', desc: 'Dreh am Rad — 10% Rabatt bis zum kostenlosen Hoodie. Plus Gutscheine für den Online-Shop.' },
@@ -210,62 +211,60 @@ export default function MaryJanePage({ mysteryProducts }: { mysteryProducts?: My
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════
-          04  EXCLUSIVE DROP — light (bg-paper) mit Mystery-Produkte
+          04  MESSE-KOLLEKTION — light (bg-paper)
       ════════════════════════════════════════════════════════════════ */}
       <section className="bg-paper py-24 px-6">
-        <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-16 items-center">
+        <div className="max-w-5xl mx-auto">
 
-          {/* Three mystery product images */}
-          <div className={`${styles.mysteryGrid} ${styles.reveal}`} data-reveal>
-            {products.map((p, i) => (
-              <div key={i} className={styles.mysteryBox}>
-                <Image
-                  src={p.src}
-                  alt={p.alt}
-                  fill
-                  unoptimized
-                  sizes="20vw"
-                  className={styles.mysteryImg}
-                />
-                <div className={styles.mysteryOverlay}>
-                  <span className={styles.mysteryMark}>?</span>
-                  <span className={styles.mysteryLabel}>Bald enthüllt</span>
-                </div>
-                <span className={styles.mysterySoon}>Soon</span>
-              </div>
-            ))}
-          </div>
-
-          {/* Text */}
-          <div className={styles.reveal} data-reveal>
+          <div className={`mb-12 ${styles.reveal}`} data-reveal>
             <span
-              className="font-body text-[10px] tracking-[0.35em] uppercase block mb-5"
+              className="font-body text-[10px] tracking-[0.35em] uppercase block mb-4"
               style={{ color: ACCENT }}
             >
               Limited Edition
             </span>
-            <h3 className="font-heading text-[clamp(1.8rem,3vw,2.6rem)] text-ink leading-tight mb-5">
-              Nur auf der Messe.<br />Nur für dich.
-            </h3>
-            <p className="font-body text-sm text-ink3 leading-relaxed mb-7">
-              Zur Feier des 10-jährigen Jubiläums droppen wir eine exklusive Capsule Collection —
-              designed und produziert in Frankfurt, erhältlich nur am Stand E36.
+            <h2 className="font-heading text-[clamp(2rem,4vw,3rem)] text-ink leading-tight mb-4">
+              Exklusiv zur Mary Jane.
+            </h2>
+            <p className="font-body text-sm text-ink3 leading-relaxed max-w-xl">
+              Zur Feier des 10-jährigen Jubiläums — eine Capsule Collection, designed und produziert in Frankfurt.
             </p>
-            <ul className="space-y-3 mb-9">
-              {[
-                'Heavy Oversize Tee — MJ26 Sondermotiv',
-                'Embroidered Cap — limitiert auf 50 Stück',
-                'Sticker Pack — nur mit Kauf',
-                'Mystery Goodie Bag — erste 100 Besucher',
-              ].map(item => (
-                <li key={item} className="font-body text-sm text-ink flex items-start gap-3">
-                  <span className="font-bold flex-shrink-0 mt-0.5" style={{ color: ACCENT }}>→</span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <Link href="/shop" className={styles.btnDark}>Zum Shop</Link>
           </div>
+
+          {products.length > 0 ? (
+            <div className={`grid sm:grid-cols-2 lg:grid-cols-3 gap-6 ${styles.reveal}`} data-reveal>
+              {products.map((p) => (
+                <Link key={p.slug || p.src} href={p.slug ? `/shop/${p.slug}` : '/shop'} className={styles.productCard}>
+                  <div className={styles.productImageWrap}>
+                    <Image
+                      src={p.src}
+                      alt={p.alt}
+                      fill
+                      unoptimized
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className={styles.productImage}
+                    />
+                  </div>
+                  <div className={styles.productInfo}>
+                    <span className="font-heading text-sm text-ink leading-snug">{p.name}</span>
+                    <span className="font-body text-sm font-semibold text-ink">
+                      {Number(p.regular_price) > Number(p.price) && (
+                        <s className="text-ink3 font-normal mr-2">
+                          {parseFloat(p.regular_price).toLocaleString('de-DE', { minimumFractionDigits: 2 })} €
+                        </s>
+                      )}
+                      {parseFloat(p.price).toLocaleString('de-DE', { minimumFractionDigits: 2 })} €
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className={`py-16 text-center ${styles.reveal}`} data-reveal>
+              <p className="font-body text-sm text-ink3">Produkte werden in Kürze enthüllt.</p>
+              <Link href="/shop" className={`inline-block mt-6 ${styles.btnDark}`}>Zum Shop</Link>
+            </div>
+          )}
         </div>
       </section>
 
