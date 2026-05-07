@@ -411,6 +411,7 @@ export default async function Home() {
                         src={p.images[0].src}
                         alt={p.images[0].alt || p.name}
                         fill
+                        unoptimized
                         sizes="(min-width: 768px) 25vw, 220px"
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />
