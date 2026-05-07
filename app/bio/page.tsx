@@ -41,8 +41,8 @@ export default function BioPage() {
         {/* ── Brand header ─────────────────────────────────────────── */}
         <header className="text-center mb-10">
           <div
-            className="w-20 h-20 rounded-full mx-auto mb-5 overflow-hidden ring-2"
-            style={{ ringColor: `${SAGE}30` }}
+            className="w-20 h-20 rounded-full mx-auto mb-5 overflow-hidden"
+            style={{ boxShadow: `0 0 0 2px ${SAGE}30` }}
           >
             <Image
               src="/photos/hero.jpg"
