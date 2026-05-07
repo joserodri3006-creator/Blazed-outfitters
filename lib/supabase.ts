@@ -72,12 +72,19 @@ function sortedImages(images: SBProduct["images"]) {
 }
 
 function resolveImageSrc(img: NonNullable<SBProduct["images"]>[number]): string {
-  if (img.url) return img.url;
-  if (img.storage_path) {
-    const base = process.env.SUPABASE_URL ?? "https://bshuqljbanmphmjyicdc.supabase.co";
-    return `${base}/storage/v1/object/public/product-images/${img.storage_path}`;
+  // Extract storage_path either directly or from the stored URL
+  let storagePath = img.storage_path ?? null;
+
+  if (!storagePath && img.url) {
+    const match = img.url.match(/\/product-images\/(.+)$/);
+    if (match) storagePath = match[1];
   }
-  return "";
+
+  if (storagePath) {
+    return `/api/sb-image?path=${encodeURIComponent(storagePath)}`;
+  }
+
+  return img.url ?? "";
 }
 
 function toWooProduct(p: SBProduct): WooProduct {
