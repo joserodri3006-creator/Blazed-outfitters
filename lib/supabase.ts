@@ -90,6 +90,7 @@ function toWooProduct(p: SBProduct): WooProduct {
     attributes:    [],
     stock_status:  "instock",
     stock_quantity: null,
+    source:        "supabase",
   };
 }
 
@@ -217,5 +218,6 @@ export async function getSupabaseProductBySlug(slug: string): Promise<WooProduct
     stock_status:      "instock",
     variations:        variants.map(v => uuidToId(v.id)),
     variationData,
+    source:            "supabase",
   };
 }

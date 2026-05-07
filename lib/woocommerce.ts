@@ -11,6 +11,7 @@ export interface WooProduct {
   attributes: { id: number; name: string; options: string[] }[];
   stock_status: "instock" | "outofstock" | "onbackorder";
   stock_quantity: number | null;
+  source?: "supabase"; // undefined = WooCommerce
 }
 
 export interface WooVariation {
@@ -41,6 +42,7 @@ export interface WooProductDetail {
   stock_status: "instock" | "outofstock" | "onbackorder";
   variations: number[];
   variationData: WooVariation[];
+  source?: "supabase"; // undefined = WooCommerce
 }
 
 export interface ProductFilterParams {
