@@ -25,7 +25,7 @@ interface SBProduct {
   short_description: string | null;
   description: string | null;
   is_featured: boolean;
-  images: { url: string; alt?: string; sort_order: number }[] | null;
+  images: { url?: string | null; storage_path?: string | null; alt?: string; sort_order: number }[] | null;
   tags?: { tag: { name: string } | null }[];
 }
 
@@ -71,6 +71,15 @@ function sortedImages(images: SBProduct["images"]) {
   return (images ?? []).sort((a, b) => a.sort_order - b.sort_order);
 }
 
+function resolveImageSrc(img: NonNullable<SBProduct["images"]>[number]): string {
+  if (img.url) return img.url;
+  if (img.storage_path) {
+    const base = process.env.SUPABASE_URL ?? "https://bshuqljbanmphmjyicdc.supabase.co";
+    return `${base}/storage/v1/object/public/product-images/${img.storage_path}`;
+  }
+  return "";
+}
+
 function toWooProduct(p: SBProduct): WooProduct {
   const px = effectivePrice(p);
   return {
@@ -80,7 +89,7 @@ function toWooProduct(p: SBProduct): WooProduct {
     price:         String(px.current),
     regular_price: String(px.regular),
     sale_price:    px.sale,
-    images:        sortedImages(p.images).map(img => ({ src: img.url, alt: img.alt ?? p.name })),
+    images:        sortedImages(p.images).map(img => ({ src: resolveImageSrc(img), alt: img.alt ?? p.name })).filter(img => img.src),
     categories:    [],
     tags:          (p.tags ?? []).filter(t => t.tag).map((t, i) => ({
                      id:   i,
@@ -177,7 +186,7 @@ export async function getSupabaseProductBySlug(slug: string): Promise<WooProduct
   const tagMaps  = (tagRows     ?? []) as unknown as { tag: { name: string } | null }[];
 
   const px     = effectivePrice(p);
-  const images = sortedImages(p.images).map(img => ({ src: img.url, alt: img.alt ?? p.name }));
+  const images = sortedImages(p.images).map(img => ({ src: resolveImageSrc(img), alt: img.alt ?? p.name })).filter(img => img.src);
 
   const variationData: WooVariation[] = variants.map(v => ({
     id:            uuidToId(v.id),
