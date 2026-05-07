@@ -211,14 +211,7 @@ export default function BioPage() {
         <div className="text-center">
           <a
             href="mailto:info@blazedoutfitters.com"
-            className="font-body text-[11px] tracking-[0.18em] uppercase transition-colors duration-200"
-            style={{
-              color: `${ACCENT}55`,
-              borderBottom: `1px solid ${ACCENT}20`,
-              paddingBottom: '2px',
-            }}
-            onMouseOver={(e) => (e.currentTarget.style.color = ACCENT)}
-            onMouseOut={(e) => (e.currentTarget.style.color = `${ACCENT}55`)}
+            className="bio-contact-link font-body text-[11px] tracking-[0.18em] uppercase transition-colors duration-200"
           >
             info@blazedoutfitters.com
           </a>

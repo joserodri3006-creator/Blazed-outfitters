@@ -152,3 +152,11 @@ body { top: 0 !important; }
     grid-template-rows: 54vh 36vh;
   }
 }
+
+/* Bio page contact link */
+.bio-contact-link {
+  color: rgba(200, 240, 48, 0.35);
+  border-bottom: 1px solid rgba(200, 240, 48, 0.15);
+  padding-bottom: 2px;
+}
+.bio-contact-link:hover { color: #c8f030; }
