@@ -283,8 +283,51 @@
   50%       { opacity: 0.8;  transform: scaleY(1); }
 }
 
+/* ── Product cards (section 04) ──────────────────────────────────── */
+.productCard {
+  display: block;
+  text-decoration: none;
+  background: #fff;
+  border: 1px solid rgba(28, 25, 20, 0.08);
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.productCard:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(28, 25, 20, 0.1);
+  border-color: rgba(28, 25, 20, 0.18);
+}
+
+.productImageWrap {
+  position: relative;
+  aspect-ratio: 3/4;
+  overflow: hidden;
+  background: #f0ede8;
+}
+
+.productImage {
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+.productCard:hover .productImage { transform: scale(1.04); }
+
+.productInfo {
+  padding: 1rem 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
 /* ── Responsive ──────────────────────────────────────────────────── */
 @media (max-width: 640px) {
-  .countdown { gap: 0.3rem; }
-  .mysteryGrid { gap: 0.4rem; }
+  .countdown { gap: 0.2rem; }
+  .countdownNum { font-size: clamp(1.4rem, 7.5vw, 2.2rem); min-width: 0; }
+  .countdownSep { font-size: clamp(1rem, 4.5vw, 1.6rem); }
+  .btnGreen,
+  .btnGhostLight,
+  .btnDark {
+    padding: 0.75rem 1.5rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
+  }
 }
