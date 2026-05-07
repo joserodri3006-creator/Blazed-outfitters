@@ -9,13 +9,16 @@ interface Cd { d: string; h: string; m: string; s: string }
 
 const ACCENT = '#c8f030';
 
-const MYSTERY_PRODUCTS = [
-  { src: '/photos/lb1.jpg', alt: 'Unbekanntes Produkt 1' },
-  { src: '/photos/lb2.jpg', alt: 'Unbekanntes Produkt 2' },
-  { src: '/photos/lb3.jpg', alt: 'Unbekanntes Produkt 3' },
+const FALLBACK_PRODUCTS = [
+  { src: '/photos/lb1.jpg', alt: 'Unbekanntes Produkt 1', slug: '' },
+  { src: '/photos/lb2.jpg', alt: 'Unbekanntes Produkt 2', slug: '' },
+  { src: '/photos/lb3.jpg', alt: 'Unbekanntes Produkt 3', slug: '' },
 ];
 
-export default function MaryJanePage() {
+interface MysteryProduct { src: string; alt: string; slug: string }
+
+export default function MaryJanePage({ mysteryProducts }: { mysteryProducts?: MysteryProduct[] }) {
+  const products = (mysteryProducts && mysteryProducts.length > 0) ? mysteryProducts : FALLBACK_PRODUCTS;
   const [cd, setCd] = useState<Cd>({ d: '--', h: '--', m: '--', s: '--' });
 
   useEffect(() => {
@@ -214,7 +217,7 @@ export default function MaryJanePage() {
 
           {/* Three mystery product images */}
           <div className={`${styles.mysteryGrid} ${styles.reveal}`} data-reveal>
-            {MYSTERY_PRODUCTS.map((p, i) => (
+            {products.map((p, i) => (
               <div key={i} className={styles.mysteryBox}>
                 <Image
                   src={p.src}
