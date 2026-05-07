@@ -13,12 +13,25 @@ export async function GET() {
 
   const client = createClient(url, key, { auth: { persistSession: false } });
 
-  const { data, error } = await client
+  // All active products with tags
+  const { data: products, error: prodErr } = await client
     .from("products")
-    .select("id, name, slug, images")
+    .select(`
+      id, name, slug,
+      tags:product_tag_map(tag:product_tags(name))
+    `)
     .eq("venture", "blazed_outfitters")
-    .eq("status", "active")
-    .limit(5);
+    .eq("status", "active");
 
-  return NextResponse.json({ url, error: error?.message ?? null, products: data });
+  // All tags for this venture (via join)
+  const { data: allTags, error: tagErr } = await client
+    .from("product_tags")
+    .select("id, name")
+    .limit(50);
+
+  return NextResponse.json({
+    error: prodErr?.message ?? tagErr?.message ?? null,
+    products,
+    allTags,
+  });
 }

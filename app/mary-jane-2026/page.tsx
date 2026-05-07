@@ -17,10 +17,17 @@ export const metadata: Metadata = {
 };
 
 export default async function MaryJane2026() {
-  const [sbProducts, wcProducts] = await Promise.all([
-    getSupabaseProducts({ tagSlug: "mary-jane" }).catch(() => []),
+  const [sbAll, wcProducts] = await Promise.all([
+    getSupabaseProducts().catch(() => []),
     getProductsByTag("mary-jane").catch(() => []),
   ]);
+
+  // Match by tag slug OR by name (covers missing tag assignments)
+  const sbProducts = sbAll.filter(
+    (p) =>
+      p.tags.some((t) => t.slug === "mary-jane") ||
+      p.name.toLowerCase().includes("mary jane")
+  );
 
   const mysteryProducts = [...sbProducts, ...wcProducts]
     .filter((p) => p.images.length > 0)
