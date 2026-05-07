@@ -1,0 +1,221 @@
+import { createClient } from "@supabase/supabase-js";
+import type { WooProduct, WooProductDetail, WooVariation } from "./woocommerce";
+
+const VENTURE = "blazed_outfitters";
+
+function getClient() {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_ANON_KEY;
+  if (!url || !key) return null;
+  return createClient(url, key, { auth: { persistSession: false } });
+}
+
+/* ── Internal Supabase shapes ─────────────────────────────────────── */
+
+interface SBProduct {
+  id: string;
+  name: string;
+  slug: string;
+  sku: string;
+  price: number;
+  compare_at_price: number | null;
+  sale_price: number | null;
+  sale_from: string | null;
+  sale_until: string | null;
+  short_description: string | null;
+  description: string | null;
+  is_featured: boolean;
+  images: { url: string; alt?: string; sort_order: number }[] | null;
+  tags?: { tag: { name: string } | null }[];
+}
+
+interface SBVariant {
+  id: string;
+  sku: string;
+  price: number;
+  compare_at_price: number | null;
+  stock_quantity: number;
+  option_values: Record<string, string>;
+  is_active: boolean;
+}
+
+interface SBVariantOption {
+  id: string;
+  name: string;
+  values: string[];
+  sort_order: number;
+}
+
+/* ── Helpers ──────────────────────────────────────────────────────── */
+
+function effectivePrice(p: Pick<SBProduct, "price" | "sale_price" | "compare_at_price" | "sale_from" | "sale_until">) {
+  const now = new Date();
+  const active =
+    p.sale_price != null &&
+    (!p.sale_from  || new Date(p.sale_from)  <= now) &&
+    (!p.sale_until || new Date(p.sale_until) >= now);
+  return {
+    current: active ? p.sale_price! : p.price,
+    regular: p.price,
+    sale:    active ? String(p.sale_price!) : "",
+    isActive: active,
+  };
+}
+
+// Stable numeric ID from UUID (for WooProduct.id compat)
+function uuidToId(uuid: string): number {
+  return parseInt(uuid.replace(/-/g, "").slice(0, 8), 16);
+}
+
+function sortedImages(images: SBProduct["images"]) {
+  return (images ?? []).sort((a, b) => a.sort_order - b.sort_order);
+}
+
+function toWooProduct(p: SBProduct): WooProduct {
+  const px = effectivePrice(p);
+  return {
+    id:            uuidToId(p.id),
+    name:          p.name,
+    slug:          p.slug,
+    price:         String(px.current),
+    regular_price: String(px.regular),
+    sale_price:    px.sale,
+    images:        sortedImages(p.images).map(img => ({ src: img.url, alt: img.alt ?? p.name })),
+    categories:    [],
+    tags:          (p.tags ?? []).filter(t => t.tag).map((t, i) => ({
+                     id:   i,
+                     name: t.tag!.name,
+                     slug: t.tag!.name.toLowerCase().replace(/\s+/g, "-"),
+                   })),
+    attributes:    [],
+    stock_status:  "instock",
+    stock_quantity: null,
+  };
+}
+
+/* ── Public API ───────────────────────────────────────────────────── */
+
+export async function getSupabaseProducts(opts?: {
+  tagSlug?: string | null;
+  search?: string;
+}): Promise<WooProduct[]> {
+  const client = getClient();
+  if (!client) return [];
+
+  const { data, error } = await client
+    .from("products")
+    .select(`
+      id, name, slug, sku, price, compare_at_price, sale_price,
+      sale_from, sale_until, short_description, images, is_featured,
+      tags:product_tag_map(tag:product_tags(name))
+    `)
+    .eq("venture", VENTURE)
+    .eq("status", "active")
+    .order("is_featured", { ascending: false })
+    .order("created_at",  { ascending: false });
+
+  if (error || !data) {
+    console.error("Supabase getSupabaseProducts:", error?.message);
+    return [];
+  }
+
+  let products = data as unknown as SBProduct[];
+
+  if (opts?.tagSlug) {
+    const slug = opts.tagSlug.toLowerCase();
+    products = products.filter(p =>
+      p.tags?.some(t =>
+        t.tag?.name.toLowerCase().replace(/\s+/g, "-") === slug
+      )
+    );
+  }
+
+  if (opts?.search) {
+    const q = opts.search.toLowerCase();
+    products = products.filter(p =>
+      p.name.toLowerCase().includes(q) ||
+      (p.short_description ?? "").toLowerCase().includes(q)
+    );
+  }
+
+  return products.map(toWooProduct);
+}
+
+export async function getSupabaseProductBySlug(slug: string): Promise<WooProductDetail | null> {
+  const client = getClient();
+  if (!client) return null;
+
+  const { data: raw, error } = await client
+    .from("products")
+    .select("*")
+    .eq("venture", VENTURE)
+    .eq("slug", slug)
+    .eq("status", "active")
+    .single();
+
+  if (error || !raw) return null;
+
+  const p = raw as unknown as SBProduct & { description: string | null };
+
+  const [{ data: variantRows }, { data: optionRows }, { data: tagRows }] = await Promise.all([
+    client.from("product_variants")
+      .select("*")
+      .eq("product_id", p.id)
+      .eq("is_active", true),
+    client.from("product_variant_options")
+      .select("*")
+      .eq("product_id", p.id)
+      .order("sort_order"),
+    client.from("product_tag_map")
+      .select("tag:product_tags(name)")
+      .eq("product_id", p.id),
+  ]);
+
+  const variants = (variantRows ?? []) as unknown as SBVariant[];
+  const options  = (optionRows  ?? []) as unknown as SBVariantOption[];
+  const tagMaps  = (tagRows     ?? []) as unknown as { tag: { name: string } | null }[];
+
+  const px     = effectivePrice(p);
+  const images = sortedImages(p.images).map(img => ({ src: img.url, alt: img.alt ?? p.name }));
+
+  const variationData: WooVariation[] = variants.map(v => ({
+    id:            uuidToId(v.id),
+    price:         String(v.price),
+    regular_price: String(v.price),
+    sale_price:    "",
+    stock_status:  v.stock_quantity > 0 ? "instock" : "outofstock",
+    image:         null,
+    attributes:    Object.entries(v.option_values).map(([name, option], i) => ({ id: i, name, option })),
+  }));
+
+  const attributes = options.map((opt, i) => ({
+    id:        i,
+    name:      opt.name,
+    options:   opt.values,
+    variation: true,
+  }));
+
+  const tags = tagMaps
+    .filter(t => t.tag)
+    .map((t, i) => ({ id: i, name: t.tag!.name, slug: t.tag!.name.toLowerCase().replace(/\s+/g, "-") }));
+
+  return {
+    id:                uuidToId(p.id),
+    name:              p.name,
+    slug:              p.slug,
+    permalink:         `https://blazedoutfitters.com/shop/${p.slug}`,
+    type:              variants.length > 0 ? "variable" : "simple",
+    price:             String(px.current),
+    regular_price:     String(px.regular),
+    sale_price:        px.sale,
+    description:       p.description ?? "",
+    short_description: (p as unknown as { short_description: string | null }).short_description ?? "",
+    images,
+    categories:        [],
+    tags,
+    attributes,
+    stock_status:      "instock",
+    variations:        variants.map(v => uuidToId(v.id)),
+    variationData,
+  };
+}

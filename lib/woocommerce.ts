@@ -115,32 +115,48 @@ function mapProducts(data: {
 
 /* ── public functions ────────────────────────────────────────────────── */
 
+import { getSupabaseProducts, getSupabaseProductBySlug } from "./supabase";
+
 export async function getProducts(): Promise<WooProduct[]> {
-  const headers = getAuthHeaders();
-  if (!headers) {
-    console.warn("WooCommerce env vars not set — returning empty product list");
-    return [];
-  }
-
-  const res = await fetch(`${getBaseUrl()}?status=publish&per_page=8`, {
-    headers,
-    cache: "no-store",
-  });
-
-  if (!res.ok) { console.error(`WooCommerce getProducts: ${res.status}`); return []; }
-  return mapProducts(await res.json());
+  const [sbProducts, wcProducts] = await Promise.all([
+    getSupabaseProducts().catch(() => [] as WooProduct[]),
+    (async () => {
+      const headers = getAuthHeaders();
+      if (!headers) {
+        console.warn("WooCommerce env vars not set — returning empty product list");
+        return [] as WooProduct[];
+      }
+      const res = await fetch(`${getBaseUrl()}?status=publish&per_page=8`, {
+        headers, cache: "no-store",
+      });
+      if (!res.ok) { console.error(`WooCommerce getProducts: ${res.status}`); return [] as WooProduct[]; }
+      return mapProducts(await res.json());
+    })(),
+  ]);
+  // Supabase (featured) products appear first
+  return [...sbProducts, ...wcProducts];
 }
 
 export async function getProductsFiltered(
   params: ProductFilterParams = {}
 ): Promise<{ products: WooProduct[]; total: number }> {
+  const page = params.page ?? 1;
+
+  // Always fetch all matching Supabase products (small set, filter in memory)
+  const sbProducts = await getSupabaseProducts({
+    tagSlug: params.tag ?? null,
+    search:  params.search,
+  }).catch(() => [] as WooProduct[]);
+
   const headers = getAuthHeaders();
-  if (!headers) return { products: [], total: 0 };
+  if (!headers) {
+    return { products: sbProducts, total: sbProducts.length };
+  }
 
   const qs = new URLSearchParams({
-    status: "publish",
+    status:   "publish",
     per_page: String(params.per_page ?? 12),
-    page: String(params.page ?? 1),
+    page:     String(page),
   });
   if (params.orderby) qs.set("orderby", params.orderby);
   if (params.order)   qs.set("order",   params.order);
@@ -148,15 +164,23 @@ export async function getProductsFiltered(
 
   if (params.tag) {
     const tagId = await resolveTagId(params.tag, headers);
-    if (!tagId) return { products: [], total: 0 };
+    // No WooCommerce tag match — still return Supabase results
+    if (!tagId) return { products: sbProducts, total: sbProducts.length };
     qs.set("tag", String(tagId));
   }
 
   const res = await fetch(`${getBaseUrl()}?${qs}`, { headers, cache: "no-store" });
-  if (!res.ok) { console.error(`WooCommerce getProductsFiltered: ${res.status}`); return { products: [], total: 0 }; }
+  if (!res.ok) {
+    console.error(`WooCommerce getProductsFiltered: ${res.status}`);
+    return { products: sbProducts, total: sbProducts.length };
+  }
 
-  const total = parseInt(res.headers.get("X-WP-Total") ?? "0", 10);
-  return { products: mapProducts(await res.json()), total };
+  const wcTotal    = parseInt(res.headers.get("X-WP-Total") ?? "0", 10);
+  const wcProducts = mapProducts(await res.json());
+
+  // Supabase products prepend on page 1 only (already seen on subsequent pages)
+  const products = page === 1 ? [...sbProducts, ...wcProducts] : wcProducts;
+  return { products, total: wcTotal + sbProducts.length };
 }
 
 export async function getProductsByTag(slug: string): Promise<WooProduct[]> {
@@ -208,57 +232,62 @@ export async function getProductVariations(productId: number): Promise<WooVariat
 
 export async function getProductBySlug(slug: string): Promise<WooProductDetail | null> {
   const headers = getAuthHeaders();
-  if (!headers) return null;
 
-  const res = await fetch(
-    `${getBaseUrl()}?status=publish&slug=${encodeURIComponent(slug)}&per_page=1`,
-    { headers, cache: "no-store" }
-  );
-  if (!res.ok) return null;
+  // Try WooCommerce first
+  if (headers) {
+    const res = await fetch(
+      `${getBaseUrl()}?status=publish&slug=${encodeURIComponent(slug)}&per_page=1`,
+      { headers, cache: "no-store" }
+    );
 
-  const data: {
-    id: number;
-    name: string;
-    slug: string;
-    permalink: string;
-    type: string;
-    price: string;
-    regular_price: string;
-    sale_price: string;
-    description: string;
-    short_description: string;
-    images: { src: string; alt: string }[];
-    categories: { id: number; name: string; slug: string }[];
-    tags: { id: number; name: string; slug: string }[];
-    attributes: { id: number; name: string; options: string[]; variation: boolean }[];
-    stock_status: string;
-    variations: number[];
-  }[] = await res.json();
+    if (res.ok) {
+      const data: {
+        id: number;
+        name: string;
+        slug: string;
+        permalink: string;
+        type: string;
+        price: string;
+        regular_price: string;
+        sale_price: string;
+        description: string;
+        short_description: string;
+        images: { src: string; alt: string }[];
+        categories: { id: number; name: string; slug: string }[];
+        tags: { id: number; name: string; slug: string }[];
+        attributes: { id: number; name: string; options: string[]; variation: boolean }[];
+        stock_status: string;
+        variations: number[];
+      }[] = await res.json();
 
-  const p = data[0];
-  if (!p) return null;
+      const p = data[0];
+      if (p) {
+        const variationData = p.type === "variable" ? await getProductVariations(p.id) : [];
+        return {
+          id: p.id,
+          name: p.name,
+          slug: p.slug,
+          permalink: p.permalink,
+          type: p.type,
+          price: p.price,
+          regular_price: p.regular_price,
+          sale_price: p.sale_price,
+          description: p.description,
+          short_description: p.short_description,
+          images: p.images,
+          categories: p.categories,
+          tags: p.tags,
+          attributes: p.attributes,
+          stock_status: p.stock_status as WooProductDetail["stock_status"],
+          variations: p.variations,
+          variationData,
+        };
+      }
+    }
+  }
 
-  const variationData = p.type === "variable" ? await getProductVariations(p.id) : [];
-
-  return {
-    id: p.id,
-    name: p.name,
-    slug: p.slug,
-    permalink: p.permalink,
-    type: p.type,
-    price: p.price,
-    regular_price: p.regular_price,
-    sale_price: p.sale_price,
-    description: p.description,
-    short_description: p.short_description,
-    images: p.images,
-    categories: p.categories,
-    tags: p.tags,
-    attributes: p.attributes,
-    stock_status: p.stock_status as WooProductDetail["stock_status"],
-    variations: p.variations,
-    variationData,
-  };
+  // Fallback: try Supabase (Founder OS)
+  return getSupabaseProductBySlug(slug);
 }
 
 export async function getProductsByCategory(categorySlug: string): Promise<WooProduct[]> {
