@@ -10,6 +10,7 @@ export interface CartItem {
   quantity: number;
   slug: string;
   variation_id?: number;
+  source?: "supabase"; // undefined = WooCommerce
 }
 
 function itemKey(id: number, size: string, color: string): string {

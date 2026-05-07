@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import MaryJanePage from "./MaryJanePage";
+import { getProductsByTag } from "@/lib/woocommerce";
+import { getSupabaseProducts } from "@/lib/supabase";
 
 export const metadata: Metadata = {
   title: { absolute: "Blazed Outfitters — Mary Jane Berlin 2026" },
@@ -14,6 +16,15 @@ export const metadata: Metadata = {
   },
 };
 
-export default function MaryJane2026() {
-  return <MaryJanePage />;
+export default async function MaryJane2026() {
+  const [sbProducts, wcProducts] = await Promise.all([
+    getSupabaseProducts({ tagSlug: "mary-jane" }).catch(() => []),
+    getProductsByTag("mary-jane").catch(() => []),
+  ]);
+
+  const mysteryProducts = [...sbProducts, ...wcProducts]
+    .filter((p) => p.images.length > 0)
+    .map((p) => ({ src: p.images[0].src, alt: p.name, slug: p.slug }));
+
+  return <MaryJanePage mysteryProducts={mysteryProducts} />;
 }

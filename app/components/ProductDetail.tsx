@@ -162,6 +162,7 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
       quantity: 1,
       slug: product.slug,
       variation_id: matchedVariation?.id,
+      source: product.source,
     });
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
