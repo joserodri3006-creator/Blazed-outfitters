@@ -18,9 +18,42 @@ interface MysteryProduct {
   regular_price: string;
 }
 
+const FAQ_ITEMS = [
+  { q: 'Wann und wo findet die Mary Jane Berlin 2026 statt?', a: 'Die Mary Jane Berlin 2026 findet vom 11. bis 14. Juni 2026 auf der Messe Berlin statt (Halle Nord, Eingang Nord, Hammarskjöldplatz, 14055 Berlin).' },
+  { q: 'Wo genau ist der Stand von Blazed Outfitters?', a: 'Ihr findet uns am Stand E36 in der Halle Nord.' },
+  { q: 'Was gibt es am Stand?', a: 'Live-Printing-Vorführungen (DTF, Lasergravur, Sublimation), exklusive Messe-Drops der Capsule Collection SS26, ein Gewinnrad mit Rabatten bis hin zu kostenlosen Hoodies, B2B-Beratung für Brands und einen offenen Community-Treffpunkt.' },
+  { q: 'Wie bekomme ich den 15 % Rabattcode?', a: 'Trag deine E-Mail-Adresse in das Formular auf dieser Seite ein. Du erhältst deinen Code sofort angezeigt und zusätzlich per E-Mail.' },
+  { q: 'Brauche ich ein Ticket für die Mary Jane?', a: 'Ja, für den Eintritt zur Mary Jane Berlin ist ein Ticket nötig (ab ca. 15 € Tagesticket, ab 18 Jahren). Tickets gibt es auf maryjane-berlin.com.' },
+  { q: 'Wie komme ich zur Messe Berlin?', a: 'Mit der U2 bis Theodor-Heuss-Platz oder mit S1, S41 oder S42 bis Messe Nord/ICC. Adresse: Hammarskjöldplatz, 14055 Berlin.' },
+];
+
 export default function MaryJanePage({ mysteryProducts }: { mysteryProducts?: MysteryProduct[] }) {
   const products = mysteryProducts ?? [];
   const [cd, setCd] = useState<Cd>({ d: '--', h: '--', m: '--', s: '--' });
+  const [email, setEmail]   = useState('');
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [code, setCode]     = useState('');
+
+  async function handleSignup(e: React.FormEvent) {
+    e.preventDefault();
+    setStatus('loading');
+    try {
+      const res  = await fetch('/api/mary-jane-signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json() as { ok?: boolean; code?: string };
+      if (res.ok && data.ok) {
+        setCode(data.code ?? '');
+        setStatus('success');
+      } else {
+        setStatus('error');
+      }
+    } catch {
+      setStatus('error');
+    }
+  }
 
   useEffect(() => {
     const target = new Date('2026-06-11T10:00:00+02:00').getTime();
@@ -106,9 +139,9 @@ export default function MaryJanePage({ mysteryProducts }: { mysteryProducts?: My
           </h1>
 
           <p className={`font-body text-sm text-paper/40 mb-12 tracking-wide ${styles.fadeUp3}`}>
-            Blazed Outfitters am Stand
+            Stand E36 · Halle Nord
             <span className="mx-2 opacity-30">·</span>
-            mit Brandary Print Studio
+            15 % Rabatt + Gratis-Geschenk
           </p>
 
           <div className={`${styles.countdown} ${styles.fadeUp4} mb-12`} aria-label="Countdown bis zur Messe">
@@ -269,7 +302,67 @@ export default function MaryJanePage({ mysteryProducts }: { mysteryProducts?: My
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════
-          05  LOCATION — dark (bg-ink)
+          05  LEADMAGNET — dark (bg-ink)
+      ════════════════════════════════════════════════════════════════ */}
+      <section className="bg-ink py-24 px-6">
+        <div className="max-w-xl mx-auto text-center">
+          <span
+            className={`font-body text-[10px] tracking-[0.35em] uppercase block mb-4 ${styles.reveal}`}
+            style={{ color: ACCENT }}
+            data-reveal
+          >
+            Nur für Besucher
+          </span>
+          <h2
+            className={`font-heading text-[clamp(2rem,4vw,3rem)] text-paper leading-tight mb-5 ${styles.reveal}`}
+            data-reveal
+          >
+            15 % Rabatt &amp;{' '}
+            <span style={{ color: ACCENT }}>Gratis-Geschenk</span>
+            <br />am Stand E36.
+          </h2>
+          <p className={`font-body text-sm text-paper/45 leading-relaxed mb-10 ${styles.reveal}`} data-reveal>
+            Trag dich jetzt ein — dein persönlicher Code erscheint sofort und kommt auch per E-Mail.
+            Dein Geschenk wartet am Stand.
+          </p>
+
+          <div className={styles.reveal} data-reveal>
+            {status === 'success' ? (
+              <div className={styles.codeBox}>
+                <p className="font-body text-[9px] tracking-[0.25em] uppercase text-paper/40 mb-3">Dein Code</p>
+                <p className={styles.codeValue}>{code}</p>
+                <p className="font-body text-xs text-paper/35 mt-4 leading-relaxed">
+                  Code gültig im Online-Shop · Gratis-Geschenk am Stand E36 abholen
+                  <br />Check deine E-Mails — wir haben dir den Code auch geschickt.
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleSignup} className={styles.leadForm}>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="deine@email.de"
+                  required
+                  disabled={status === 'loading'}
+                  className={styles.leadInput}
+                />
+                <button type="submit" disabled={status === 'loading'} className={styles.btnGreen}>
+                  {status === 'loading' ? '...' : 'Code sichern →'}
+                </button>
+                {status === 'error' && (
+                  <p className="font-body text-xs text-red-400 mt-3 w-full text-center">
+                    Etwas ist schiefgelaufen. Bitte erneut versuchen.
+                  </p>
+                )}
+              </form>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════
+          06  LOCATION — dark (bg-ink)
       ════════════════════════════════════════════════════════════════ */}
       <section id="location" className="bg-ink py-24 px-6">
         <div className="max-w-5xl mx-auto">
@@ -324,6 +417,35 @@ export default function MaryJanePage({ mysteryProducts }: { mysteryProducts?: My
             >
               → Google Maps öffnen
             </a>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════
+          08  FAQ — light (bg-paper2)
+      ════════════════════════════════════════════════════════════════ */}
+      <section className="bg-paper2 py-24 px-6">
+        <div className="max-w-3xl mx-auto">
+          <span
+            className={`font-body text-[10px] tracking-[0.35em] uppercase block mb-4 ${styles.reveal}`}
+            style={{ color: ACCENT }}
+            data-reveal
+          >
+            FAQ
+          </span>
+          <h2
+            className={`font-heading text-[clamp(2rem,4vw,3rem)] text-ink leading-tight mb-14 ${styles.reveal}`}
+            data-reveal
+          >
+            Häufige Fragen.
+          </h2>
+          <div className={`${styles.faqList} ${styles.reveal}`} data-reveal>
+            {FAQ_ITEMS.map((item) => (
+              <details key={item.q} className={styles.faqItem}>
+                <summary className={styles.faqQ}>{item.q}</summary>
+                <p className={styles.faqA}>{item.a}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>
