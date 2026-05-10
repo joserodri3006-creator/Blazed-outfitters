@@ -396,14 +396,18 @@
   position: relative;
   aspect-ratio: 3/4;
   overflow: hidden;
-  background: #f0ede8;
+  background: #fff;
+}
+
+/* Inset creates the white border around the image */
+.productImageInner {
+  position: absolute;
+  inset: 12px;
 }
 
 .productImage {
-  object-fit: cover;
-  transition: transform 0.4s ease;
+  object-fit: contain;
 }
-.productCard:hover .productImage { transform: scale(1.04); }
 
 .productInfo {
   padding: 1rem 1rem 1.1rem;

@@ -269,14 +269,16 @@ export default function MaryJanePage({ mysteryProducts }: { mysteryProducts?: My
               {products.map((p) => (
                 <Link key={p.slug || p.src} href={p.slug ? `/shop/${p.slug}` : '/shop'} className={styles.productCard}>
                   <div className={styles.productImageWrap}>
-                    <Image
-                      src={p.src}
-                      alt={p.alt}
-                      fill
-                      unoptimized
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className={styles.productImage}
-                    />
+                    <div className={styles.productImageInner}>
+                      <Image
+                        src={p.src}
+                        alt={p.alt}
+                        fill
+                        unoptimized
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className={styles.productImage}
+                      />
+                    </div>
                   </div>
                   <div className={styles.productInfo}>
                     <span className="font-heading text-sm text-ink leading-snug">{p.name}</span>
