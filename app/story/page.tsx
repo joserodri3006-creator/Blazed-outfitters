@@ -54,7 +54,7 @@ export default function Story() {
             Kein Drama. Kein Statement. Einfach ein Moment für dich.
           </p>
           <p className="font-body text-base text-ink3 leading-relaxed">
-            Und dann fiel es uns auf: Für diesen Moment – für dieses Gefühl – gab es keine Marke.
+            Und dann fiel es uns auf: Für diesen Moment, für dieses Gefühl gab es keine Marke.
             Keine Kleidung, die zu uns passt.
           </p>
         </div>
@@ -87,7 +87,7 @@ export default function Story() {
             </p>
             <p className="font-body text-base text-paper/80 leading-relaxed">
               Blazed Outfitters entsteht nicht als Label, das Cannabis verherrlicht. Es entsteht als
-              Marke, die einen Lebensstil sichtbar macht – ruhig, bewusst, ohne sich zu verstecken
+              Marke, die einen Lebensstil sichtbar macht, ruhig, bewusst, ohne sich zu verstecken
               und ohne zu schreien.
             </p>
           </div>
@@ -107,7 +107,7 @@ export default function Story() {
                 Cannabis-Kultur<br />tragbar machen.
               </h2>
               <p className="font-body text-sm text-ink3 leading-relaxed">
-                Wir machen Cannabis-Kultur tragbar – ohne Klischees, mit Haltung und in einer
+                Wir machen Cannabis-Kultur tragbar, ohne Klischees, mit Haltung und in einer
                 Qualität, die man spürt.
               </p>
             </div>
@@ -117,7 +117,7 @@ export default function Story() {
                 Europas führende<br />Cannabis-Marke.
               </h2>
               <p className="font-body text-sm text-paper/70 leading-relaxed">
-                Die führende Cannabis-Lifestyle-Marke Europas – geboren in Deutschland, gewachsen mit
+                Die führende Cannabis-Lifestyle-Marke Europas, geboren in Deutschland, gewachsen mit
                 einer Community, die Kultur über Konsum stellt.
               </p>
             </div>
