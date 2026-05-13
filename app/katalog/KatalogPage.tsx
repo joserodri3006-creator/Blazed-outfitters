@@ -69,6 +69,12 @@ export default function KatalogPage({
 
   const selectedProducts = products.filter(p => selected.has(p.slug));
 
+  // Group selected products into pairs (2 per print page)
+  const printPages: WooProduct[][] = [];
+  for (let i = 0; i < selectedProducts.length; i += 2) {
+    printPages.push(selectedProducts.slice(i, i + 2));
+  }
+
   const today = new Date().toLocaleDateString('de-DE', {
     day: '2-digit', month: '2-digit', year: 'numeric',
   });
@@ -82,7 +88,7 @@ export default function KatalogPage({
 
   return (
     <div>
-      <style>{`@media print { @page { size: A4 portrait; margin: 15mm; } }`}</style>
+      <style>{`@media print { @page { size: A4 portrait; margin: 15mm; } * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; } }`}</style>
 
       {/* ══════════════════════════════════════════════════════
           NORMAL UI
@@ -104,8 +110,6 @@ export default function KatalogPage({
         {/* Sticky filter bar */}
         <div className={styles.stickyBar}>
           <div className={styles.stickyInner}>
-
-            {/* Category tabs — horizontal scroll */}
             <nav className={styles.filterNav}>
               <button
                 onClick={() => setCategoryFilter('all')}
@@ -124,7 +128,6 @@ export default function KatalogPage({
               ))}
             </nav>
 
-            {/* Search + cover toggle */}
             <div className={styles.barRight}>
               <div className={styles.searchWrap}>
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={styles.searchIcon}><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
@@ -138,7 +141,7 @@ export default function KatalogPage({
               </div>
               <button
                 onClick={() => setShowCoverEdit(v => !v)}
-                title="Firmenname für Deckblatt eingeben"
+                title="Firmenname für Deckblatt"
                 className={`${styles.coverToggle} ${showCoverEdit ? styles.coverToggleActive : ''}`}
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
@@ -146,7 +149,6 @@ export default function KatalogPage({
             </div>
           </div>
 
-          {/* Cover editor — inline dropdown */}
           {showCoverEdit && (
             <div className={styles.coverPanel}>
               <div className={styles.coverPanelInner}>
@@ -163,7 +165,7 @@ export default function KatalogPage({
           )}
         </div>
 
-        {/* Grid */}
+        {/* Product grid */}
         <div className={styles.gridWrapper}>
           {displayed.length === 0 ? (
             <div className={styles.emptyState}>
@@ -187,14 +189,11 @@ export default function KatalogPage({
                       onClick={() => toggle(p.slug)}
                       className={`${styles.productCard} ${isSelected ? styles.productCardSelected : ''}`}
                     >
-                      {/* Selection indicator */}
                       <div className={`${styles.selBadge} ${isSelected ? styles.selBadgeOn : ''}`}>
                         <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
                           <path d="M2 6l3 3 5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                         </svg>
                       </div>
-
-                      {/* Image */}
                       <div className={styles.cardImgWrap}>
                         {p.images[0] ? (
                           <Image
@@ -210,8 +209,6 @@ export default function KatalogPage({
                         )}
                         {isSelected && <div className={styles.cardOverlay} />}
                       </div>
-
-                      {/* Name */}
                       <div className={styles.cardInfo}>
                         <p className={styles.cardName}>{p.name}</p>
                       </div>
@@ -223,7 +220,7 @@ export default function KatalogPage({
           )}
         </div>
 
-        {/* Floating action bar — appears only when items selected */}
+        {/* Floating action bar */}
         {selected.size > 0 && (
           <div className={styles.floatingBar}>
             <span className={styles.floatingCount}>
@@ -240,72 +237,97 @@ export default function KatalogPage({
       </div>
 
       {/* ══════════════════════════════════════════════════════
-          PRINT CATALOG
+          PRINT CATALOG — shown only in print
       ══════════════════════════════════════════════════════ */}
       <div className={styles.printCatalog}>
 
-        {/* Cover */}
+        {/* ── Cover page ── */}
         <div className={styles.printCover}>
-          <p className={styles.printCoverBrand}>BLAZED OUTFITTERS</p>
-          <h1 className={styles.printCoverTitle}>Produkt&shy;katalog</h1>
-          {companyName && <p className={styles.printCoverCompany}>{companyName}</p>}
-          <p className={styles.printCoverDate}>{today}</p>
-          <p className={styles.printCoverInfo}>
-            {selectedProducts.length} {selectedProducts.length === 1 ? 'Produkt' : 'Produkte'} ausgewählt
-          </p>
-          <div className={styles.printCoverAccent} />
-          <p className={styles.printCoverContact}>
-            blazedoutfitters.com · info@blazedoutfitters.com · Frankfurt am Main
-          </p>
-        </div>
+          <div className={styles.printCoverTop}>
+            <p className={styles.printCoverBrand}>BLAZED OUTFITTERS</p>
+            <p className={styles.printCoverTagline}>Frankfurt am Main</p>
+          </div>
 
-        {/* Product grid — 3 columns */}
-        <div className={styles.printGrid}>
-          {selectedProducts.map(p => (
-            <div key={p.slug} className={styles.printCard}>
-              <div className={styles.printImgWrap}>
-                {p.images[0] && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={p.images[0].src}
-                    alt={p.images[0].alt || p.name}
-                    className={styles.printImg}
-                  />
-                )}
+          <div className={styles.printCoverCenter}>
+            <h1 className={styles.printCoverTitle}>
+              Produkt<br />katalog
+            </h1>
+            <div className={styles.printCoverAccent} />
+            <p className={styles.printCoverSlogan}>Stay Blazed.</p>
+          </div>
+
+          <div className={styles.printCoverBottom}>
+            {companyName && (
+              <div className={styles.printCoverFor}>
+                <span className={styles.printCoverForLabel}>Erstellt für</span>
+                <span className={styles.printCoverCompany}>{companyName}</span>
               </div>
-              <div className={styles.printCardBody}>
-                <div className={styles.printCardText}>
-                  <p className={styles.printName}>{p.name}</p>
-                  <p className={styles.printRef}>REF: {p.slug}</p>
-                  <p className={styles.printPrice}>Preis auf Anfrage</p>
-                  {p.attributes.length > 0 && (
-                    <p className={styles.printAttrs}>
-                      {p.attributes.map(a => `${a.name}: ${a.options.slice(0, 4).join(', ')}`).join(' · ')}
-                    </p>
-                  )}
-                </div>
-                <div className={styles.printQr}>
-                  <QRCodeSVG
-                    value={`${SHOP_URL}/shop/${p.slug}`}
-                    size={38}
-                    level="M"
-                    bgColor="transparent"
-                    fgColor="#1C1914"
-                  />
-                </div>
-              </div>
+            )}
+            <div className={styles.printCoverMeta}>
+              <span>{today}</span>
+              <span className={styles.printCoverDot}>·</span>
+              <span>{selectedProducts.length} {selectedProducts.length === 1 ? 'Produkt' : 'Produkte'}</span>
+              <span className={styles.printCoverDot}>·</span>
+              <span>Preis auf Anfrage</span>
             </div>
-          ))}
+            <div className={styles.printCoverRule} />
+            <p className={styles.printCoverContact}>
+              blazedoutfitters.com &nbsp;·&nbsp; info@blazedoutfitters.com
+            </p>
+          </div>
         </div>
 
-        {/* Footer */}
-        <div className={styles.printFooter}>
-          <span>blazedoutfitters.com</span>
-          <span>info@blazedoutfitters.com</span>
-          <span>Frankfurt am Main</span>
-        </div>
+        {/* ── Product pages (2 per page) ── */}
+        {printPages.map((pair, pageIdx) => (
+          <div key={pageIdx} className={styles.printPage}>
+            <div className={styles.printPageHeader}>
+              <span className={styles.printPageBrand}>BLAZED OUTFITTERS</span>
+              <span className={styles.printPageTitle}>Produktkatalog</span>
+              <span className={styles.printPageNum}>
+                {pageIdx + 2} / {printPages.length + 1}
+              </span>
+            </div>
+
+            <div className={styles.printCards}>
+              {pair.map(p => (
+                <div key={p.slug} className={styles.printCard}>
+                  <div className={styles.printImgWrap}>
+                    {p.images[0] ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={p.images[0].src}
+                        alt={p.images[0].alt || p.name}
+                        className={styles.printImg}
+                      />
+                    ) : (
+                      <div className={styles.printNoImg}>–</div>
+                    )}
+                  </div>
+                  <div className={styles.printCardInfo}>
+                    <div className={styles.printCardText}>
+                      <p className={styles.printName}>{p.name}</p>
+                      <p className={styles.printRef}>REF · {p.slug}</p>
+                      <p className={styles.printPrice}>Preis auf Anfrage</p>
+                    </div>
+                    <div className={styles.printQr}>
+                      <QRCodeSVG
+                        value={`${SHOP_URL}/shop/${p.slug}`}
+                        size={42}
+                        level="M"
+                        bgColor="transparent"
+                        fgColor="#1C1914"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {/* Fill empty slot if odd number of products on last page */}
+              {pair.length === 1 && <div className={styles.printCardEmpty} />}
+            </div>
+          </div>
+        ))}
+
       </div>
-
     </div>
   );
 }

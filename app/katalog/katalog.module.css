@@ -30,7 +30,6 @@
   color: #EDE8DF;
   line-height: 0.93;
   margin: 0 0 1rem;
-  letter-spacing: -0.01em;
 }
 
 .heroSub {
@@ -65,11 +64,9 @@
   padding: 0 1.5rem;
   display: flex;
   align-items: stretch;
-  gap: 0;
   min-height: 52px;
 }
 
-/* Tab-style category navigation */
 .filterNav {
   display: flex;
   align-items: stretch;
@@ -78,7 +75,6 @@
   overflow-x: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  /* Fade-out right edge to hint scrollability */
   mask-image: linear-gradient(to right, black 80%, transparent 100%);
   -webkit-mask-image: linear-gradient(to right, black 80%, transparent 100%);
 }
@@ -108,7 +104,6 @@
   border-bottom-color: #c8f030 !important;
 }
 
-/* Search + cover toggle */
 .barRight {
   display: flex;
   align-items: center;
@@ -165,7 +160,6 @@
   border-color: #1C1914 !important;
 }
 
-/* Cover editor panel */
 .coverPanel {
   background: #f5f3ef;
   border-top: 1px solid rgba(28, 25, 20, 0.06);
@@ -207,7 +201,7 @@
 .gridWrapper {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 1.75rem 1.5rem 8rem; /* bottom space for floating bar */
+  padding: 1.75rem 1.5rem 8rem;
 }
 
 .gridMeta {
@@ -238,7 +232,6 @@
   color: rgba(28, 25, 20, 0.35);
 }
 
-/* Grid: 2 → 3 → 4 → 5 columns, 1px gap (appears as thin dividing lines) */
 .productGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -250,7 +243,6 @@
 @media (min-width: 900px)  { .productGrid { grid-template-columns: repeat(4, 1fr); } }
 @media (min-width: 1280px) { .productGrid { grid-template-columns: repeat(5, 1fr); } }
 
-/* Product card */
 .productCard {
   position: relative;
   background: #fff;
@@ -262,14 +254,13 @@
   transition: background 0.15s;
 }
 .productCard:hover { background: #fafaf8; }
-.productCard:hover .cardImgWrap img { transform: scale(1.03); }
+.productCard:hover .cardImg { transform: scale(1.03); }
 
 .productCardSelected {
   background: #f6ffda !important;
   box-shadow: inset 0 0 0 2px #c8f030;
 }
 
-/* Selection badge (top-right corner) */
 .selBadge {
   position: absolute;
   top: 0.5rem;
@@ -293,7 +284,6 @@
   transform: scale(1.1);
 }
 
-/* Image wrapper — square */
 .cardImgWrap {
   position: relative;
   aspect-ratio: 1 / 1;
@@ -313,8 +303,6 @@
   font-size: 1.5rem;
   color: rgba(28, 25, 20, 0.15);
 }
-
-/* Green tint overlay when selected */
 .cardOverlay {
   position: absolute;
   inset: 0;
@@ -322,7 +310,6 @@
   pointer-events: none;
 }
 
-/* Card info row */
 .cardInfo {
   padding: 0.6rem 0.75rem 0.7rem;
   border-top: 1px solid rgba(28, 25, 20, 0.05);
@@ -435,7 +422,6 @@
 }
 .btnAnfrage:hover { background: #d8ff50; }
 
-/* Mobile: stack count + actions */
 @media (max-width: 540px) {
   .floatingBar {
     flex-direction: column;
@@ -446,7 +432,6 @@
     transform: none;
     max-width: 100%;
     padding: 1rem;
-    border-radius: 0;
     animation: barSlideUpMobile 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   }
   @keyframes barSlideUpMobile {
@@ -454,163 +439,283 @@
     to   { transform: translateY(0);   opacity: 1; }
   }
   .floatingActions { width: 100%; }
-  .btnClear { flex: 1; text-align: center; }
-  .btnPrint { flex: 1; text-align: center; }
+  .btnClear, .btnPrint { flex: 1; text-align: center; }
   .btnAnfrage { flex: 2; text-align: center; }
 }
 
 /* ════════════════════════════════════════════════════════════
-   PRINT — hidden in normal view, shown when printing
+   PRINT
 ════════════════════════════════════════════════════════════ */
 
-.normalView { display: block; }
+.normalView  { display: block; }
 .printCatalog { display: none; }
 
 @media print {
   .normalView   { display: none !important; }
   .printCatalog { display: block !important; }
 
-  /* Cover page */
+  /* ── Cover page ──────────────────────────────────────────── */
   .printCover {
-    min-height: calc(297mm - 30mm);
+    height: 267mm;
+    background: #1C1914;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
-    padding-bottom: 18mm;
-    border-bottom: 3pt solid #c8f030;
-    page-break-after: always;
+    justify-content: space-between;
+    padding: 14mm 14mm 12mm;
     break-after: page;
-    position: relative;
-  }
-  .printCoverBrand {
-    font-family: var(--font-col-heading);
-    font-size: 8pt;
-    font-weight: 800;
-    letter-spacing: 0.45em;
-    text-transform: uppercase;
-    color: rgba(28, 25, 20, 0.4);
-    margin: 0 0 12mm;
-  }
-  .printCoverTitle {
-    font-family: var(--font-col-heading);
-    font-size: 48pt;
-    font-weight: 800;
-    color: #1C1914;
-    line-height: 0.95;
-    margin: 0 0 10mm;
-  }
-  .printCoverCompany {
-    font-family: var(--font-col-body);
-    font-size: 14pt;
-    color: rgba(28, 25, 20, 0.7);
-    margin: 0 0 3mm;
-  }
-  .printCoverDate {
-    font-family: var(--font-col-body);
-    font-size: 9pt;
-    color: rgba(28, 25, 20, 0.38);
-    letter-spacing: 0.2em;
-    margin: 0 0 6mm;
-  }
-  .printCoverInfo {
-    font-family: var(--font-col-body);
-    font-size: 8pt;
-    color: rgba(28, 25, 20, 0.35);
-    letter-spacing: 0.1em;
-    margin: 0;
-  }
-  .printCoverAccent {
-    width: 24mm;
-    height: 3pt;
-    background: #c8f030;
-    margin: 8mm 0;
-  }
-  .printCoverContact {
-    position: absolute;
-    bottom: 0;
-    font-family: var(--font-col-body);
-    font-size: 7pt;
-    color: rgba(28, 25, 20, 0.28);
-    letter-spacing: 0.12em;
+    page-break-after: always;
+    box-sizing: border-box;
+    overflow: hidden;
   }
 
-  /* Product grid — 3 columns, compact */
-  .printGrid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 5mm;
+  .printCoverTop {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
   }
+
+  .printCoverBrand {
+    font-family: var(--font-col-body);
+    font-size: 7.5pt;
+    font-weight: 700;
+    letter-spacing: 0.55em;
+    text-transform: uppercase;
+    color: rgba(237, 232, 223, 0.35);
+    margin: 0;
+  }
+
+  .printCoverTagline {
+    font-family: var(--font-col-body);
+    font-size: 7pt;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(237, 232, 223, 0.2);
+    margin: 0;
+  }
+
+  .printCoverCenter {
+    /* vertical middle section */
+  }
+
+  .printCoverTitle {
+    font-family: var(--font-col-heading);
+    font-size: 58pt;
+    font-weight: 800;
+    color: #EDE8DF;
+    line-height: 0.9;
+    margin: 0 0 10mm;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+
+  .printCoverAccent {
+    width: 28mm;
+    height: 2.5pt;
+    background: #c8f030;
+    margin-bottom: 7mm;
+  }
+
+  .printCoverSlogan {
+    font-family: var(--font-col-heading);
+    font-size: 20pt;
+    font-weight: 800;
+    color: #c8f030;
+    margin: 0;
+    letter-spacing: 0.04em;
+  }
+
+  .printCoverBottom {
+    border-top: 0.4pt solid rgba(237, 232, 223, 0.12);
+    padding-top: 7mm;
+  }
+
+  .printCoverFor {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5mm;
+    margin-bottom: 5mm;
+  }
+
+  .printCoverForLabel {
+    font-family: var(--font-col-body);
+    font-size: 7pt;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(237, 232, 223, 0.3);
+  }
+
+  .printCoverCompany {
+    font-family: var(--font-col-heading);
+    font-size: 16pt;
+    font-weight: 700;
+    color: #EDE8DF;
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  .printCoverMeta {
+    font-family: var(--font-col-body);
+    font-size: 8pt;
+    color: rgba(237, 232, 223, 0.28);
+    letter-spacing: 0.18em;
+    margin-bottom: 5mm;
+    display: flex;
+    gap: 3mm;
+    align-items: center;
+  }
+
+  .printCoverDot {
+    color: rgba(237, 232, 223, 0.15);
+  }
+
+  .printCoverRule {
+    height: 0.4pt;
+    background: rgba(237, 232, 223, 0.1);
+    margin-bottom: 4mm;
+  }
+
+  .printCoverContact {
+    font-family: var(--font-col-body);
+    font-size: 7pt;
+    color: rgba(237, 232, 223, 0.18);
+    letter-spacing: 0.15em;
+    margin: 0;
+  }
+
+  /* ── Product pages (2 per page) ──────────────────────────── */
+  .printPage {
+    height: 267mm;
+    display: flex;
+    flex-direction: column;
+    break-after: page;
+    page-break-after: always;
+    box-sizing: border-box;
+  }
+
+  /* Page header strip */
+  .printPageHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 4mm;
+    margin-bottom: 4mm;
+    border-bottom: 0.5pt solid rgba(28, 25, 20, 0.12);
+    flex-shrink: 0;
+  }
+
+  .printPageBrand {
+    font-family: var(--font-col-body);
+    font-size: 6.5pt;
+    font-weight: 700;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: rgba(28, 25, 20, 0.3);
+  }
+
+  .printPageTitle {
+    font-family: var(--font-col-body);
+    font-size: 6.5pt;
+    letter-spacing: 0.15em;
+    color: rgba(28, 25, 20, 0.25);
+  }
+
+  .printPageNum {
+    font-family: var(--font-col-body);
+    font-size: 6.5pt;
+    color: rgba(28, 25, 20, 0.25);
+    letter-spacing: 0.05em;
+  }
+
+  /* 2-column card grid, fills remaining page height */
+  .printCards {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6mm;
+    min-height: 0;
+  }
+
   .printCard {
+    display: flex;
+    flex-direction: column;
+    border: 0.5pt solid rgba(28, 25, 20, 0.12);
+    overflow: hidden;
     break-inside: avoid;
     page-break-inside: avoid;
-    border: 0.4pt solid rgba(28, 25, 20, 0.15);
-    overflow: hidden;
   }
+
+  /* Empty slot placeholder when only 1 product on last page */
+  .printCardEmpty {
+    border: 0.4pt dashed rgba(28, 25, 20, 0.06);
+  }
+
+  /* Image fills all available vertical space */
   .printImgWrap {
-    width: 100%;
-    aspect-ratio: 1 / 1;
+    flex: 1;
+    min-height: 0;
     overflow: hidden;
-    background: #f0ede8;
+    background: #f5f3ef;
+    position: relative;
   }
+
+  .printNoImg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: rgba(28, 25, 20, 0.1);
+  }
+
   .printImg {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
   }
-  .printCardBody {
-    padding: 2mm 2.5mm 2.5mm;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0 2mm;
-    align-items: start;
+
+  /* Card info bar at bottom */
+  .printCardInfo {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3mm;
+    padding: 3mm 3.5mm;
+    border-top: 0.5pt solid rgba(28, 25, 20, 0.1);
+    background: #fff;
   }
-  .printCardText { display: flex; flex-direction: column; gap: 0.7mm; }
+
+  .printCardText { flex: 1; }
+
   .printName {
     font-family: var(--font-col-heading);
-    font-size: 7pt;
+    font-size: 9pt;
     font-weight: 700;
     color: #1C1914;
-    margin: 0;
+    margin: 0 0 1mm;
     line-height: 1.2;
   }
+
   .printRef {
     font-family: var(--font-col-body);
-    font-size: 5.5pt;
-    color: rgba(28, 25, 20, 0.35);
-    letter-spacing: 0.05em;
-    margin: 0;
+    font-size: 6pt;
+    color: rgba(28, 25, 20, 0.3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 0 0 0.8mm;
   }
+
   .printPrice {
     font-family: var(--font-col-body);
-    font-size: 6pt;
-    color: rgba(28, 25, 20, 0.55);
+    font-size: 7pt;
+    color: rgba(28, 25, 20, 0.45);
     font-style: italic;
     margin: 0;
   }
-  .printAttrs {
-    font-family: var(--font-col-body);
-    font-size: 5pt;
-    color: rgba(28, 25, 20, 0.4);
-    margin: 0;
-  }
-  .printQr {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: start;
-    padding-top: 0.5mm;
-  }
 
-  /* Footer */
-  .printFooter {
-    margin-top: 10mm;
-    padding-top: 3mm;
-    border-top: 0.4pt solid rgba(28, 25, 20, 0.15);
-    display: flex;
-    gap: 8mm;
-    font-family: var(--font-col-body);
-    font-size: 7pt;
-    color: rgba(28, 25, 20, 0.3);
-    letter-spacing: 0.12em;
+  .printQr {
+    flex-shrink: 0;
   }
 }
