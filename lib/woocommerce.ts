@@ -139,6 +139,22 @@ export async function getProducts(): Promise<WooProduct[]> {
   return [...sbProducts, ...wcProducts];
 }
 
+export async function getAllProducts(): Promise<WooProduct[]> {
+  const [sbProducts, wcProducts] = await Promise.all([
+    getSupabaseProducts().catch(() => [] as WooProduct[]),
+    (async () => {
+      const headers = getAuthHeaders();
+      if (!headers) return [] as WooProduct[];
+      const res = await fetch(`${getBaseUrl()}?status=publish&per_page=100`, {
+        headers, cache: "no-store",
+      });
+      if (!res.ok) return [] as WooProduct[];
+      return mapProducts(await res.json());
+    })(),
+  ]);
+  return [...sbProducts, ...wcProducts];
+}
+
 export async function getProductsFiltered(
   params: ProductFilterParams = {}
 ): Promise<{ products: WooProduct[]; total: number }> {
