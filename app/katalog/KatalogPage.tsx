@@ -69,10 +69,10 @@ export default function KatalogPage({
 
   const selectedProducts = products.filter(p => selected.has(p.slug));
 
-  // Group selected products into pairs (2 per print page)
+  // Group selected products into pages of 8 (2 columns × 4 rows)
   const printPages: WooProduct[][] = [];
-  for (let i = 0; i < selectedProducts.length; i += 2) {
-    printPages.push(selectedProducts.slice(i, i + 2));
+  for (let i = 0; i < selectedProducts.length; i += 8) {
+    printPages.push(selectedProducts.slice(i, i + 8));
   }
 
   const today = new Date().toLocaleDateString('de-DE', {

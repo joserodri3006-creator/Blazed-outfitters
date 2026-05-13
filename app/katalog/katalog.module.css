@@ -626,12 +626,13 @@
     letter-spacing: 0.05em;
   }
 
-  /* 2-column card grid, fills remaining page height */
+  /* 2-column × 4-row grid, fills remaining page height evenly */
   .printCards {
     flex: 1;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 6mm;
+    grid-auto-rows: 1fr;
+    gap: 4mm;
     min-height: 0;
   }
 
