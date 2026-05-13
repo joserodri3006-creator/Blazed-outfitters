@@ -294,11 +294,6 @@
 .printCatalog { display: none; }
 
 @media print {
-  :global(@page) {
-    size: A4 portrait;
-    margin: 15mm;
-  }
-
   .normalView   { display: none !important; }
   .printCatalog { display: block !important; }
 

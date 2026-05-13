@@ -24,9 +24,14 @@ interface BillingAddress {
   country: string;
 }
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
-
 export async function POST(request: NextRequest) {
+  const stripeKey = process.env.STRIPE_SECRET_KEY;
+  if (!stripeKey) {
+    console.error("[checkout] STRIPE_SECRET_KEY not set");
+    return NextResponse.json({ error: "Stripe nicht konfiguriert" }, { status: 500 });
+  }
+  const stripe = new Stripe(stripeKey);
+
   let items: CheckoutItem[];
   let billing: BillingAddress;
   let couponCode: string | undefined;

@@ -83,6 +83,7 @@ export default function KatalogPage({
 
   return (
     <div>
+      <style>{`@media print { @page { size: A4 portrait; margin: 15mm; } }`}</style>
 
       {/* ══════════════════════════════════════════════════════
           NORMAL UI  (hidden in print)
