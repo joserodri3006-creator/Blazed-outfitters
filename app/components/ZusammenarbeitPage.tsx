@@ -125,9 +125,31 @@ function useReveal() {
 export default function ZusammenarbeitPage() {
   const formRef = useRef<HTMLDivElement>(null);
   const [interesse, setInteresse] = useState<InteresseKey | "">("");
+  const [messageValue, setMessageValue] = useState("");
+  const [companyValue, setCompanyValue] = useState("");
   const [sending, setSending] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const interesseParam = params.get("interesse") as InteresseKey | null;
+    if (interesseParam && interesseParam in INTEREST_LABELS) {
+      setInteresse(interesseParam);
+    }
+    const katalogParam = params.get("katalog");
+    if (katalogParam) {
+      const slugs = katalogParam.split(",").filter(Boolean);
+      setMessageValue(
+        `Anfrage zu folgenden Produkten:\n${slugs.map((s) => `• ${s}`).join("\n")}\n\n`
+      );
+    }
+    const companyParam = params.get("company");
+    if (companyParam) setCompanyValue(companyParam);
+    if (window.location.hash === "#anfrage") {
+      setTimeout(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
+    }
+  }, []);
 
   const showMenge = interesse === "wholesale" || interesse === "custom";
 
@@ -308,6 +330,8 @@ export default function ZusammenarbeitPage() {
                 <div>
                   <label className="block font-body text-[10px] tracking-[0.25em] uppercase text-paper/50 mb-2">Firma / Projekt</label>
                   <input name="company" type="text" placeholder="Optional"
+                    value={companyValue}
+                    onChange={(e) => setCompanyValue(e.target.value)}
                     className="w-full h-12 px-4 bg-paper/5 border border-paper/20 focus:border-paper/60 focus:outline-none font-body text-sm text-paper placeholder:text-paper/30" />
                 </div>
               </div>
@@ -343,6 +367,8 @@ export default function ZusammenarbeitPage() {
                 <label className="block font-body text-[10px] tracking-[0.25em] uppercase text-paper/50 mb-2">Erzähl uns mehr</label>
                 <textarea name="message" rows={4}
                   placeholder="Was hast du vor? Was brauchst du? Je mehr du schreibst, desto besser können wir helfen."
+                  value={messageValue}
+                  onChange={(e) => setMessageValue(e.target.value)}
                   className="w-full px-4 py-3 bg-paper/5 border border-paper/20 focus:border-paper/60 focus:outline-none font-body text-sm text-paper placeholder:text-paper/30 resize-none" />
               </div>
 
