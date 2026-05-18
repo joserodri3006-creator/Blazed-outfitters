@@ -30,6 +30,17 @@ export interface WpPost {
 
 export const ARTICLES: Article[] = [
   {
+    slug: "mary-jane-messe",
+    wpSlug: "mary-jane-messe",
+    category: "Lifestyle",
+    title: "Mary Jane 2026 – Was du über Deutschlands größte Cannabis-Messe wissen musst",
+    teaser: "Einmal im Jahr kommen Tausende zusammen, um Cannabis als Kultur, Business und Lifestyle zu feiern. Alles, was du über die Mary Jane wissen musst.",
+    seoDescription: "Mary Jane 2026: Deutschlands größte Cannabis-Messe in Berlin. Was dich erwartet, Tipps für den Besuch und das richtige Outfit für den Messetag.",
+    date: "2026-05-18",
+    readingTime: 5,
+    featured: true,
+  },
+  {
     slug: "streetwear-der-zukunft",
     wpSlug: "magazin-streetwear-der-zukunft",
     category: "Mode",

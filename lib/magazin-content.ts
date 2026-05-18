@@ -4,6 +4,59 @@
  */
 export const ARTICLE_CONTENT: Record<string, string> = {
 
+  "mary-jane-messe": `
+<p>Einmal im Jahr passiert in Deutschland etwas Besonderes: Tausende Menschen kommen zusammen, um Cannabis zu feiern – als Kultur, als Business und als Lifestyle. Die Rede ist von der <strong>Mary Jane</strong>, Deutschlands größter Cannabis-Messe. Wer irgendwie mit der Cannabis-Szene verbunden ist oder einfach neugierig ist, kommt an diesem Event nicht vorbei. In diesem Artikel erklären wir dir, was die Messe so besonders macht, was dich erwartet und wie du sie am besten erlebst.</p>
+
+<h2>Was ist die Mary Jane überhaupt?</h2>
+<p>Die Mary Jane ist eine Fachmesse für Cannabis, Hanf und alles, was damit zu tun hat. Sie findet jährlich in Berlin statt und zieht jedes Jahr mehr Besucher und Aussteller an. Was als kleines Event begann, ist heute eine der bekanntesten Cannabis-Messen in ganz Europa.</p>
+<p>Das Konzept ist einfach: Alles rund um Cannabis kommt hier zusammen – Pflanzen, Zubehör, CBD-Produkte, Kleidung, Ernährung, Medizin, Lifestyle. Es gibt Stände von kleinen Startups und bekannten Marken, Talks von Experten und Workshops für alle, die mehr lernen wollen. Die Mary Jane ist mehr als eine Messe – sie ist ein Treffpunkt für eine ganze Community.</p>
+
+<h2>Was erwartet dich auf der Messe?</h2>
+<p>Wenn du das erste Mal auf die Mary Jane gehst, wirst du überrascht sein, wie vielfältig sie ist. Stell dir riesige Messehallen vor, vollgepackt mit Ausstellern aus allen Bereichen der Cannabis-Welt.</p>
+<ul>
+  <li><strong>Ausstellerbereiche:</strong> Unternehmen präsentieren ihre Produkte – von Anbauequipment und Hanfsamen über CBD-Kosmetik bis hin zu Kleidung und Accessoires.</li>
+  <li><strong>Talks und Bühnen:</strong> Experten, Aktivisten und Unternehmer sprechen über Gesetze, Trends und die Zukunft von Cannabis in Deutschland.</li>
+  <li><strong>Live-Entertainment:</strong> Musik, Kunst und Performances machen die Mary Jane zu mehr als einer Fachmesse – sie ist gleichzeitig ein Festival.</li>
+  <li><strong>Networking:</strong> Hier trifft man Gleichgesinnte, knüpft Kontakte und tauscht sich aus – egal ob als Privatperson oder als Unternehmer.</li>
+  <li><strong>Business-Bereich:</strong> Für Shop-Betreiber und B2B-Interessierte gibt es spezielle Bereiche, um direkt mit Marken und Herstellern in Kontakt zu treten.</li>
+</ul>
+
+<h2>Für wen ist die Mary Jane?</h2>
+<p>Die Messe richtet sich an alle – nicht nur an Experten. Das bedeutet konkret:</p>
+<ul>
+  <li>Privatpersonen, die einfach mal reinschnuppern wollen</li>
+  <li>Konsumenten, die neue Produkte entdecken möchten</li>
+  <li>Grower, die ihr Wissen auffrischen oder Ausrüstung kaufen wollen</li>
+  <li>Unternehmer und Shop-Betreiber, die Kontakte knüpfen möchten</li>
+  <li>Aktivisten und Unterstützer der Cannabis-Legalisierung</li>
+</ul>
+<p>Du musst kein Experte sein. Die Mary Jane ist offen und einladend – jeder ist willkommen.</p>
+
+<h2>Die Community macht den Unterschied</h2>
+<p>Was die Mary Jane wirklich besonders macht, ist die Atmosphäre. Auf einer normalen Messe fühlt man sich oft wie ein Kunde unter vielen. Hier ist das anders.</p>
+<p>Auf der Mary Jane trifft sich eine Community, die dieselbe Leidenschaft teilt. Man spricht miteinander, teilt Wissen und Erfahrungen und feiert gemeinsam, wie weit die Cannabis-Bewegung in Deutschland schon gekommen ist. Seit der Teillegalisierung 2024 ist die Stimmung besonders positiv – es fühlt sich an, als würde man Zeuge eines echten gesellschaftlichen Wandels sein. Die Mary Jane 2026 trägt diesen Geist weiter.</p>
+
+<h2>Unsere Tipps für deinen Messebesuch</h2>
+<p>Damit du das Beste aus deinem Tag mitnimmst, haben wir ein paar einfache Tipps:</p>
+<ol>
+  <li><strong>Früh da sein.</strong> In den ersten Stunden ist es ruhiger, du kannst in Ruhe schauen und mit Ausstellern sprechen.</li>
+  <li><strong>Bequeme Schuhe anziehen.</strong> Die Hallen sind groß – du wirst viel laufen.</li>
+  <li><strong>Bargeld mitnehmen.</strong> Viele kleinere Aussteller akzeptieren nur Barzahlung.</li>
+  <li><strong>Programm vorher anschauen.</strong> Notiere dir Talks oder Stände, die du auf keinen Fall verpassen willst.</li>
+  <li><strong>Tickets vorab kaufen.</strong> Meistens günstiger und du sparst dir die Warteschlange am Eingang.</li>
+  <li><strong>Offen bleiben.</strong> Die besten Gespräche und Entdeckungen passieren oft spontan. Lass dich treiben.</li>
+</ol>
+
+<h2>Das richtige Outfit für die Mary Jane</h2>
+<p>Auf der Mary Jane zählt auch Style. Wer hier aufläuft, möchte gut aussehen – das Treffen der Cannabis-Community ist gleichzeitig immer ein kleiner Fashion-Moment. Streetwear, Statement-Pieces, kulturtypische Designs: Das Outfit sagt genauso viel über dich wie die Produkte, die du dir anschaust.</p>
+<p>Blazed Outfitters ist auf der Mary Jane 2026 mit eigenem Stand vertreten und zeigt, wie Cannabis-Streetwear aussehen kann, wenn man es wirklich ernst nimmt – nachhaltig produziert, aus hochwertiger Bio-Baumwolle und designed für die Community. Wenn du noch auf der Suche nach dem richtigen Look für die Messe bist, schau mal <a href="/shop">in unserem Shop</a> vorbei. Dort findest du Hoodies, T-Shirts, Caps und Accessoires, die perfekt zum Vibe der Mary Jane passen – und die auch danach noch gut aussehen.</p>
+
+<h2>Fazit: Ein Event, das man nicht verpassen sollte</h2>
+<p>Die Mary Jane ist mehr als eine Messe. Sie ist ein Statement: Cannabis ist in der Mitte der Gesellschaft angekommen, und die Community wächst. Ob du hingehst, um Neues zu entdecken, Kontakte zu knüpfen oder einfach dabei zu sein – es lohnt sich.</p>
+<p>Die Messe bringt Menschen zusammen, die denselben Lifestyle leben und dieselbe Überzeugung teilen. Und genau das macht sie unvergesslich. Wir sehen uns auf der Mary Jane 2026.</p>
+<p><em>Stay Blazed.</em></p>
+`,
+
   "der-420-lifestyle": `
 <p>Der Begriff 420 (ausgesprochen: „four-twenty") ist längst nicht mehr nur ein Zahlencode – er steht für eine ganze Bewegung, einen Lifestyle und eine Einstellung zum Leben. Aber was steckt eigentlich hinter diesem mystischen Begriff, der in der Cannabis-Community so häufig verwendet wird? Lass uns gemeinsam in die Welt des 420-Lifestyles eintauchen und verstehen, warum er so viele Menschen inspiriert.</p>
 
