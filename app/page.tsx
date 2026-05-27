@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import NewsletterForm from "./components/NewsletterForm";
 import LookbookGrid from "./components/LookbookGrid";
+import HotSlider from "./components/HotSlider";
 import { COLLECTIONS } from "@/lib/collections";
 import { getProductsFiltered } from "@/lib/woocommerce";
 import shopConfig from "@/shop.config";
@@ -24,7 +25,7 @@ const BADGE_STYLES: Record<string, string> = {
 
 export default async function Home() {
   const { products: hotProducts } = await getProductsFiltered({
-    per_page: 4,
+    per_page: 8,
     orderby: "popularity",
     order: "desc",
   }).catch(() => ({ products: [], total: 0 }));
@@ -372,18 +373,18 @@ export default async function Home() {
 
       {/* ── 04 HOT RIGHT NOW ─────────────────────────────────────────────── */}
       {hotProducts.length > 0 && (
-        <section className="bg-paper2 py-16 px-6">
+        <section className="bg-ink py-16 px-6">
           <div className="max-w-7xl mx-auto">
             <div className="flex items-end justify-between mb-10">
               <div>
                 <p
-                  className="text-[10px] tracking-[0.5em] uppercase text-ink/30 mb-3"
+                  className="text-[10px] tracking-[0.5em] uppercase text-paper/30 mb-3"
                   style={{ fontFamily: "var(--font-col-body)" }}
                 >
                   Gerade im Vibe
                 </p>
                 <h2
-                  className="text-[clamp(2rem,5vw,4rem)] font-extrabold text-ink leading-none"
+                  className="text-[clamp(2rem,5vw,4rem)] font-extrabold text-paper leading-none"
                   style={{ fontFamily: "var(--font-col-heading)" }}
                 >
                   Hot right now
@@ -391,52 +392,18 @@ export default async function Home() {
               </div>
               <Link
                 href="/shop"
-                className="hidden sm:inline-flex font-body text-[10px] tracking-widest uppercase text-ink/40 hover:text-ink border-b border-ink/20 pb-0.5 transition-colors"
+                className="hidden sm:inline-flex font-body text-[10px] tracking-widest uppercase text-paper/40 hover:text-paper border-b border-paper/20 pb-0.5 transition-colors"
               >
                 Alles shoppen →
               </Link>
             </div>
 
-            {/* Mobile: horizontal scroll / Desktop: 4-col grid */}
-            <div className="flex gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-4 md:gap-4 md:overflow-visible" style={{ scrollbarWidth: "none" }}>
-              {hotProducts.map((p) => (
-                <Link
-                  key={p.slug}
-                  href={`/shop/${p.slug}`}
-                  className="group shrink-0 w-[220px] md:w-auto"
-                >
-                  <div className="relative overflow-hidden bg-ink/5 mb-3" style={{ aspectRatio: "3/4" }}>
-                    {p.images[0] && (
-                      <Image
-                        src={p.images[0].src}
-                        alt={p.images[0].alt || p.name}
-                        fill
-                        unoptimized
-                        sizes="(min-width: 768px) 25vw, 220px"
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    )}
-                    {p.stock_status === "outofstock" && (
-                      <div className="absolute inset-0 bg-ink/60 flex items-center justify-center">
-                        <span className="font-body text-[10px] tracking-widest uppercase text-paper/60">Ausverkauft</span>
-                      </div>
-                    )}
-                  </div>
-                  <p className="font-body text-[9px] tracking-widest uppercase text-ink/40 mb-1">
-                    {p.categories[0]?.name ?? "Blazed Outfitters"}
-                  </p>
-                  <p className="font-body text-sm text-ink leading-snug mb-1">{p.name}</p>
-                  <p className="font-body text-sm text-sage font-medium">
-                    {p.price ? `€${p.price}` : "—"}
-                  </p>
-                </Link>
-              ))}
-            </div>
+            <HotSlider products={hotProducts} />
 
             <div className="mt-10 text-center sm:hidden">
               <Link
                 href="/shop"
-                className="inline-flex items-center justify-center h-11 px-8 border border-ink/30 text-ink font-body text-xs tracking-[0.25em] uppercase hover:bg-ink hover:text-paper transition-colors"
+                className="inline-flex items-center justify-center h-11 px-8 border border-paper/30 text-paper font-body text-xs tracking-[0.25em] uppercase hover:bg-paper hover:text-ink transition-colors"
               >
                 Alles shoppen →
               </Link>

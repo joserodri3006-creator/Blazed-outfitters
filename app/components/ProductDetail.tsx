@@ -42,7 +42,7 @@ const ACCORDIONS = [
   {
     id: "shipping",
     title: "Versand & Rückgabe",
-    body: "Kostenloser Versand ab €75 · Lieferzeit 2–5 Werktage (DE) · 30 Tage Rückgaberecht · Kostenlose Retoure über DHL",
+    body: "Kostenloser Versand in DE · Lieferzeit 2–5 Werktage · 30 Tage Rückgaberecht · Kostenlose Retoure über DHL",
   },
 ];
 
@@ -56,7 +56,7 @@ const SIZE_GUIDE = [
 ];
 
 const TRUST_BADGES = [
-  { icon: "🚚", label: "Kostenloser Versand" },
+  { icon: "🚚", label: "Kostenloser Versand in DE" },
   { icon: "↩",  label: "30 Tage Return" },
   { icon: "✓",  label: "Nachhaltig" },
 ];
