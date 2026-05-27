@@ -304,16 +304,36 @@ export default async function JasisDramaPage() {
               </a>
             </div>
 
-            {/* Logo on cream card */}
-            <div className="bg-[#f5f2ec] p-8 md:p-10 flex items-center justify-center">
-              <Image
-                src="/photos/jasis-drama-logo.png"
-                alt="Jasis.drama Logo"
-                width={480}
-                height={220}
-                className="w-full max-w-sm object-contain"
-                unoptimized
-              />
+            {/* Decorative brand display — no image file needed */}
+            <div
+              className="flex items-center justify-center p-10 md:p-14"
+              style={{ background: `${ACCENT}08`, border: `1px solid ${ACCENT}20` }}
+            >
+              <div className="text-center">
+                <p
+                  className="text-[9px] tracking-[0.5em] uppercase mb-4"
+                  style={{ fontFamily: "var(--font-col-body)", color: `${ACCENT}60` }}
+                >
+                  ✦ &nbsp; Creator Collab &nbsp; ✦
+                </p>
+                <p
+                  className="font-extrabold leading-none"
+                  style={{
+                    fontFamily: "var(--font-col-heading)",
+                    fontSize: "clamp(3rem,6vw,5rem)",
+                    color: ACCENT,
+                    textShadow: `0 0 60px ${ACCENT}30`,
+                  }}
+                >
+                  Jasis
+                  <br />
+                  .drama
+                </p>
+                <div
+                  className="mx-auto mt-6 w-12 h-px"
+                  style={{ backgroundColor: `${ACCENT}40` }}
+                />
+              </div>
             </div>
           </div>
         </div>
