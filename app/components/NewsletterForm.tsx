@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { trackNewsletterSignup } from "@/lib/analytics";
 
 export default function NewsletterForm() {
   const [email, setEmail] = useState("");
@@ -21,6 +22,7 @@ export default function NewsletterForm() {
       if (res.ok) {
         setStatus("success");
         setEmail("");
+        trackNewsletterSignup();
       } else {
         setStatus("error");
       }

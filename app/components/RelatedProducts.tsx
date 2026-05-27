@@ -2,14 +2,30 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { getProductsFiltered } from '@/lib/woocommerce';
 
-export default async function RelatedProducts({ currentSlug }: { currentSlug: string }) {
+export default async function RelatedProducts({
+  currentSlug,
+  currentCategory,
+}: {
+  currentSlug: string;
+  currentCategory?: string;
+}) {
   const { products } = await getProductsFiltered({
-    per_page: 8,
+    per_page: 10,
     orderby: 'popularity',
     order: 'desc',
   }).catch(() => ({ products: [], total: 0 }));
 
-  const related = products.filter((p) => p.slug !== currentSlug).slice(0, 3);
+  const filtered = products.filter((p) => p.slug !== currentSlug);
+  const related = currentCategory
+    ? [
+        ...filtered.filter((p) =>
+          p.categories.some((c) => c.name === currentCategory)
+        ),
+        ...filtered.filter(
+          (p) => !p.categories.some((c) => c.name === currentCategory)
+        ),
+      ].slice(0, 3)
+    : filtered.slice(0, 3);
 
   if (related.length === 0) return null;
 
@@ -19,23 +35,18 @@ export default async function RelatedProducts({ currentSlug }: { currentSlug: st
         className="text-[10px] tracking-[0.5em] uppercase text-ink/30 mb-3"
         style={{ fontFamily: 'var(--font-col-body)' }}
       >
-        Das könnte dir auch gefallen
+        Complete the Fit
       </p>
       <h2
         className="text-[clamp(1.5rem,3vw,2.5rem)] font-extrabold text-ink leading-none mb-10"
         style={{ fontFamily: 'var(--font-col-heading)' }}
       >
-        Ähnliche Produkte
+        Passt dazu
       </h2>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
         {related.map((p) => (
-          <Link
-            key={p.slug}
-            href={`/shop/${p.slug}`}
-            className="group block"
-          >
-            {/* Image */}
+          <Link key={p.slug} href={`/shop/${p.slug}`} className="group block">
             <div className="mb-4 transition-[filter] duration-300 group-hover:drop-shadow-[4px_4px_0_rgba(200,240,48,0.3)]">
               <div
                 className="relative bg-paper3 overflow-hidden"
@@ -56,7 +67,6 @@ export default async function RelatedProducts({ currentSlug }: { currentSlug: st
                 ) : (
                   <div className="absolute inset-0 flex items-center justify-center text-ink/10 text-4xl">–</div>
                 )}
-
                 {p.stock_status === 'outofstock' && (
                   <div className="absolute inset-0 bg-ink/60 flex items-center justify-center">
                     <span className="font-body text-[10px] tracking-widest uppercase text-paper/60">
@@ -64,16 +74,12 @@ export default async function RelatedProducts({ currentSlug }: { currentSlug: st
                     </span>
                   </div>
                 )}
-
-                {/* Top-right corner accent */}
                 <div
                   className="absolute top-0 right-0 w-3.5 h-3.5 bg-[#c8f030] pointer-events-none"
                   style={{ clipPath: 'polygon(100% 0, 0 0, 100% 100%)' }}
                 />
               </div>
             </div>
-
-            {/* Text */}
             <p className="font-body text-[9px] tracking-[0.4em] uppercase text-ink/35 mb-1.5">
               {p.categories[0]?.name ?? 'Blazed Outfitters'}
             </p>

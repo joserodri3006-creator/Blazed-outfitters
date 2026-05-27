@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import NewsletterForm from "./components/NewsletterForm";
 import LookbookGrid from "./components/LookbookGrid";
+import TrustStrip from "./components/TrustStrip";
 import { COLLECTIONS } from "@/lib/collections";
 import { getProductsFiltered } from "@/lib/woocommerce";
 import shopConfig from "@/shop.config";
@@ -118,6 +119,8 @@ export default async function Home() {
           <div className="w-px h-10 bg-paper/20" aria-hidden="true" />
         </div>
       </section>
+
+      <TrustStrip dark />
 
       {/* ── 01.5 WARUM BLAZED OUTFITTERS? ───────────────────────────────────── */}
       <section className="bg-paper py-16 px-6">
@@ -614,28 +617,29 @@ export default async function Home() {
       </section>
 
       {/* ── 07 NEWSLETTER ────────────────────────────────────────────────── */}
-      <section className="bg-paper3 border-t border-ink/5 py-24 px-6">
+      <section className="bg-ink py-24 px-6">
         <div className="max-w-xl mx-auto text-center">
           <p
-            className="text-[9px] tracking-[0.5em] uppercase text-ink/30 mb-6"
+            className="text-[9px] tracking-[0.5em] uppercase text-paper/30 mb-6"
             style={{ fontFamily: "var(--font-col-body)" }}
           >
             Inner Circle
           </p>
           <h2
-            className="text-[clamp(2rem,5vw,3.5rem)] font-extrabold text-ink mb-4 leading-tight"
+            className="text-[clamp(2rem,5vw,3.5rem)] font-extrabold text-paper mb-4 leading-tight"
             style={{ fontFamily: "var(--font-col-heading)" }}
           >
             Sei dabei.
           </h2>
-          <p className="font-body text-sm text-ink/50 mb-10">
+          <p className="font-body text-sm text-paper/50 mb-4">
             Drops. Deals. Kein Spam.
-            <br />
-            15% Rabatt auf deine erste Bestellung.
           </p>
+          <span className="inline-block bg-[#c8f030] text-ink font-body text-[9px] tracking-widest uppercase px-3 py-1 mb-8">
+            15 % auf deine erste Bestellung
+          </span>
           <NewsletterForm />
-          <p className="font-body text-[10px] text-ink/25 mt-5 tracking-wide">
-            Jederzeit abmeldbar.
+          <p className="font-body text-[10px] text-paper/25 mt-5 tracking-wide">
+            Jederzeit abmeldbar · DSGVO-konform
           </p>
         </div>
       </section>

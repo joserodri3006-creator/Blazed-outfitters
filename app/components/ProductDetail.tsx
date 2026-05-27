@@ -6,6 +6,7 @@ import { useState, useEffect, useRef } from "react";
 import type { WooProductDetail, WooVariation } from "@/lib/woocommerce";
 import { useCart } from "@/context/CartContext";
 import { colorToHex, isLightColor } from "@/lib/colors";
+import { trackViewItem, trackAddToCart } from "@/lib/analytics";
 
 /* ── helpers ──────────────────────────────────────────────────────────── */
 
@@ -161,6 +162,17 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
   const displayPrice    = isOnSale ? effectiveSale : effectivePrice;
   const displayPriceFmt = displayPrice ? `€${displayPrice}` : "";
 
+  /* track view on mount */
+  useEffect(() => {
+    trackViewItem({
+      id: product.id,
+      name: product.name,
+      price: product.price || product.regular_price,
+      category: product.categories[0]?.name,
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   /* sticky CTA via IntersectionObserver */
   useEffect(() => {
     const el = ctaRef.current;
@@ -193,6 +205,13 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
       slug: product.slug,
       variation_id: matchedVariation?.id,
       source: product.source,
+    });
+    trackAddToCart({
+      id: product.id,
+      name: product.name,
+      price: price || "0",
+      quantity: 1,
+      category: product.categories[0]?.name,
     });
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);

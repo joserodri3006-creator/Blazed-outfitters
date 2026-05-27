@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Fragment, useState, useEffect, useRef } from "react";
 import type { WooProduct } from "@/lib/woocommerce";
 import { colorToHex, isLightColor, getProductColors } from "@/lib/colors";
+import TrustStrip from "@/app/components/TrustStrip";
 
 /* ── constants ───────────────────────────────────────────────────────── */
 
@@ -345,6 +346,8 @@ export default function ShopPage({
           </div>
         </div>
       </section>
+
+      <TrustStrip />
 
       {/* ── STICKY FILTER BAR ──────────────────────────────────────── */}
       <div className="sticky top-16 z-40 bg-paper/95 backdrop-blur-sm border-b border-paper3">

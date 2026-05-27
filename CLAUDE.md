@@ -47,6 +47,42 @@ Jede Produktseite (`ProductDetail.tsx`) enthält:
 - `pullover`/`sweatshirt` → "Fit: Klassischer Streetwear-Fit..."
 - `t-shirt`/`shirt` → "Fit: Regular Fit..."
 
+## Wachstum & Conversion — Komponenten
+
+### Trust Strip (`app/components/TrustStrip.tsx`)
+Wiederverwendbare horizontale Vertrauensleiste. Props: `dark?: boolean` (Standard: false).
+- Dark: `bg-[#0f0e0c]` — eingesetzt direkt nach dem Hero auf der Startseite
+- Light: `bg-paper2` — eingesetzt oben auf der Shop-Seite
+- Eingebunden in: `app/page.tsx` (nach Hero), `app/components/ShopPage.tsx` (nach Hero-Strip)
+
+### Newsletter Popup (`app/components/NewsletterPopup.tsx`)
+- Zeigt nach 10 s (Desktop) / 15 s (Mobile < 640 px) ODER nach 40 % Scrolltiefe
+- Nur 1× pro Session (sessionStorage-Key `nl_popup_shown`)
+- Dark modal, CTA: "15 % sichern", POST an /api/newsletter
+- Eingebunden in `app/layout.tsx` (global)
+
+### Cart Cross-Sell (`app/components/CartCrossSell.tsx`)
+- Zeigt 2-3 populäre Produkte, die noch nicht im Warenkorb sind
+- Fetcht /api/products?orderby=popularity&per_page=8, filtert Cart-Slugs raus
+- Eingebunden in `app/cart/page.tsx` im Order-Summary Panel
+
+### Bundle Builder (`app/bundle/page.tsx` + `app/bundle/BundleBuilder.tsx`)
+- URL: /bundle
+- Kund:innen wählen 2–3 Produkte frei aus (max. 3)
+- 2 Pieces → 10 % Rabatt · 3 Pieces → 15 % Rabatt
+- Rabatt wird auf den Preis angewendet beim Hinzufügen zum Warenkorb
+- Sticky Bottom-Bar zeigt Auswahl + Rabatt + "Bundle in den Warenkorb"
+- Im Footer (Service-Spalte) verlinkt
+
+### Analytics (`lib/analytics.ts`)
+GA4 Event-Helpers — sicher aufrufbar auch ohne gtag (kein Fehler wenn nicht geladen).
+Exportierte Funktionen:
+- `trackViewItem(product)` — gefeuert in ProductDetail beim Mount
+- `trackAddToCart(item)` — gefeuert in ProductDetail nach addToCart
+- `trackBeginCheckout(total)` — gefeuert in cart/page.tsx beim Klick auf "Zur Kasse"
+- `trackNewsletterSignup()` — gefeuert in NewsletterForm + NewsletterPopup nach Erfolg
+- `trackSearch(term)` — bereit für Suchintegration
+
 ## Shop-Seite — Produktkarten
 
 ShopCard (ShopPage.tsx) verwendet:

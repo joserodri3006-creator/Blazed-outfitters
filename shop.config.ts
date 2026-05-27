@@ -301,9 +301,9 @@ const blazedConfig: ShopConfig = {
     {
       heading: "Service",
       links: [
+        { label: "Bundle Builder",      href: "/bundle" },
         { label: "Kundenservice",       href: "/kundenservice" },
         { label: "Versand & Rückgabe",  href: "/kundenservice#versand" },
-        { label: "FAQ",                 href: "/kundenservice#faq" },
         { label: "Kontakt",             href: "mailto:info@blazedoutfitters.com" },
       ],
     },
