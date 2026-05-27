@@ -48,7 +48,7 @@ const ACCORDIONS = [
   {
     id: "shipping",
     title: "Versand & Rückgabe",
-    body: "Kostenloser Versand in Deutschland · Lieferzeit: 4–7 Werktage · 30 Tage Rückgaberecht · Kostenlose Retoure über DHL",
+    body: "Kostenloser Versand in Deutschland · Lieferzeit: 4–7 Werktage · 30 Tage Rückgaberecht · Rücksendekosten trägt der Käufer",
   },
 ];
 
@@ -62,7 +62,7 @@ const SIZE_GUIDE = [
 ];
 
 const TRUST_BADGES = [
-  { icon: "🚚", label: "Kostenloser Versand in DE" },
+  { icon: "🚚", label: "Kostenloser Versand in Deutschland" },
   { icon: "📦", label: "Lieferzeit: 4–7 Werktage" },
   { icon: "↩",  label: "30 Tage Rückgabe" },
   { icon: "🔒", label: "Sichere Zahlung" },

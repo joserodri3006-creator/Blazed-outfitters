@@ -512,7 +512,7 @@ export default async function Home() {
                   className="text-[10px] tracking-[0.5em] uppercase text-paper/30 mb-3"
                   style={{ fontFamily: "var(--font-col-body)" }}
                 >
-                  Neu bei Blazed?
+                  Bestseller
                 </p>
                 <h2
                   className="text-[clamp(2rem,5vw,4rem)] font-extrabold text-paper leading-none"
@@ -530,7 +530,7 @@ export default async function Home() {
             </div>
 
             <p className="font-body text-sm text-paper/40 mb-10">
-              Unsere stärksten Pieces — kuratiert für den Einstieg.
+              Du bist neu bei Blazed? Starte mit unseren beliebtesten Pieces und limitierten Drops.
             </p>
 
             {/* 4-product grid — edit FEATURED_SLUGS above to manually curate */}
