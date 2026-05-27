@@ -119,7 +119,7 @@ export const COLLECTIONS: Collection[] = [
     ],
     badge: "Collab",
     wcTag: "jasis-drama",
-    photo: "/photos/editorial.jpg",
+    photo: "/photos/jasis-drama-2.jpg",
     accentColor: "#C4956A",
   },
 ];

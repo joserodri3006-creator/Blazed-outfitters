@@ -17,11 +17,12 @@ export const metadata: Metadata = {
     title: "Jasis.drama × Blazed Outfitters — Feature Kollektion",
     description:
       "Creator-Kollaboration mit der Frankfurter Künstlerin Jasis.drama. Limitierte Pieces mit Haltung.",
+    images: [{ url: "https://blazedoutfitters.com/photos/jasis-drama-2.jpg", alt: "Jasis.drama × Blazed Outfitters" }],
   },
 };
 
 export default async function JasisDramaPage() {
-  // Fetch products: try "jasis-drama" tag, then "jasis", then manual fallback slug
+  // Fetch products: "jasis-drama" tag → "jasis" tag → manual fallback slug
   let products: WooProduct[] = await getProductsByTag("jasis-drama").catch(() => []);
 
   if (products.length === 0) {
@@ -57,27 +58,22 @@ export default async function JasisDramaPage() {
   return (
     <main className="flex-1 bg-[#0c0b09] text-paper">
 
-      {/* ── Hero ──────────────────────────────────────────────────────────── */}
-      <section className="relative min-h-[85vh] flex flex-col justify-end px-6 pt-32 pb-16 md:pb-24 overflow-hidden">
-        {/* Grain texture overlay */}
-        <div
-          className="absolute inset-0 opacity-[0.03] pointer-events-none"
-          style={{
-            backgroundImage:
-              "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
-          }}
+      {/* ── Hero — hoodie background shot ─────────────────────────────────── */}
+      <section className="relative min-h-screen flex items-end overflow-hidden">
+        <Image
+          src="/photos/jasis-drama-2.jpg"
+          alt="Jasis.drama × Blazed Outfitters — Hoodie Editorial"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center"
+          unoptimized
         />
+        {/* Gradient: dark from left, less dark top */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0c0b09]/95 via-[#0c0b09]/60 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0c0b09]/50 via-transparent to-[#0c0b09]/30" />
 
-        {/* Warm gradient glow from top-right */}
-        <div
-          className="absolute top-0 right-0 w-[60vw] h-[60vw] pointer-events-none"
-          style={{
-            background: `radial-gradient(ellipse at top right, ${ACCENT}18 0%, transparent 65%)`,
-          }}
-        />
-
-
-        <div className="relative z-10 max-w-5xl mx-auto w-full">
+        <div className="relative z-10 w-full max-w-5xl mx-auto px-6 pb-20 md:pb-28">
           {/* Badge */}
           <span
             className="inline-block px-3 py-1 text-[9px] tracking-[0.35em] uppercase font-bold mb-8 border"
@@ -93,11 +89,10 @@ export default async function JasisDramaPage() {
 
           {/* Heading */}
           <h1
-            className="text-[clamp(4rem,14vw,10rem)] leading-[0.85] font-extrabold text-paper mb-6"
+            className="text-[clamp(4.5rem,14vw,10rem)] leading-[0.85] font-extrabold text-paper mb-6"
             style={{ fontFamily: "var(--font-col-heading)" }}
           >
-            JASIS
-            <span style={{ color: ACCENT }}>.</span>
+            JASIS<span style={{ color: ACCENT }}>.</span>
             <br />
             DRAMA
           </h1>
@@ -105,35 +100,43 @@ export default async function JasisDramaPage() {
           {/* Sub-labels */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-8 mt-6">
             <p
-              className="text-sm text-paper/50 italic"
+              className="text-sm text-paper/55 italic"
               style={{ fontFamily: "var(--font-col-body)" }}
             >
               Designs by Jasis.drama
             </p>
             <span className="hidden sm:block w-px h-4 bg-paper/15" aria-hidden />
             <p
-              className="text-sm text-paper/40 uppercase tracking-[0.25em]"
+              className="uppercase tracking-[0.25em] text-paper/35"
               style={{ fontFamily: "var(--font-col-body)", fontSize: "0.65rem" }}
             >
               A Blazed Outfitters Collab
             </p>
           </div>
         </div>
+
+        {/* Scroll indicator */}
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2">
+          <span className="font-body text-[9px] tracking-[0.3em] uppercase text-paper/20">Scroll</span>
+          <div className="w-px h-10 bg-paper/15" aria-hidden />
+        </div>
       </section>
 
-      {/* ── Story ─────────────────────────────────────────────────────────── */}
-      <section className="border-t py-20 px-6" style={{ borderColor: `${ACCENT}20` }}>
-        <div className="max-w-3xl mx-auto">
-          <p
-            className="text-[9px] tracking-[0.45em] uppercase mb-10"
-            style={{ fontFamily: "var(--font-col-body)", color: `${ACCENT}80` }}
-          >
-            Die Geschichte
-          </p>
+      {/* ── Story + model photo ────────────────────────────────────────────── */}
+      <section className="border-t" style={{ borderColor: `${ACCENT}20` }}>
+        <div className="max-w-7xl mx-auto grid md:grid-cols-2">
 
-          <div className="space-y-8">
+          {/* Text */}
+          <div className="flex flex-col justify-center px-8 py-20 md:py-28 lg:px-16">
             <p
-              className="text-paper/90 leading-relaxed"
+              className="text-[9px] tracking-[0.45em] uppercase mb-10"
+              style={{ fontFamily: "var(--font-col-body)", color: `${ACCENT}80` }}
+            >
+              Die Geschichte
+            </p>
+
+            <p
+              className="text-paper/90 leading-relaxed mb-8"
               style={{
                 fontFamily: "var(--font-col-heading)",
                 fontSize: "clamp(1.25rem,2.5vw,1.75rem)",
@@ -143,8 +146,9 @@ export default async function JasisDramaPage() {
               Selbstverständnis, das aus Jahren des Experimentierens mit Farbe, Form und
               Haltung entstanden ist.
             </p>
+
             <p
-              className="text-base text-paper/60 leading-relaxed"
+              className="text-base text-paper/55 leading-relaxed mb-10"
               style={{ fontFamily: "var(--font-col-body)" }}
             >
               Als Frankfurterin versteht sie, was es bedeutet, in einer Stadt zu leben, die
@@ -154,26 +158,37 @@ export default async function JasisDramaPage() {
 
             {/* Pull quote */}
             <blockquote
-              className="border-l-4 pl-6 py-2 my-10"
+              className="border-l-4 pl-6 py-2 mb-10"
               style={{ borderColor: ACCENT }}
             >
               <p
-                className="text-xl md:text-2xl leading-snug font-semibold"
+                className="text-xl leading-snug font-semibold"
                 style={{ fontFamily: "var(--font-col-heading)", color: ACCENT }}
               >
-                "Kleidung braucht keine Erklärung,<br className="hidden md:block" /> wenn sie eine eigene Sprache spricht."
+                "Kleidung braucht keine Erklärung, wenn sie eine eigene Sprache spricht."
               </p>
             </blockquote>
 
             <p
-              className="text-base text-paper/60 leading-relaxed"
+              className="text-base text-paper/55 leading-relaxed"
               style={{ fontFamily: "var(--font-col-body)" }}
             >
               Die Kollaboration mit Blazed Outfitters war keine Geschäftsentscheidung. Es war
               eine Überzeugung: dass Mode und Identität keine Kompromisse kennen — und dass
-              echte Kollaborationen aus gegenseitigem Vertrauen entstehen, nicht aus
-              Verträgen.
+              echte Kollaborationen aus gegenseitigem Vertrauen entstehen, nicht aus Verträgen.
             </p>
+          </div>
+
+          {/* Model photo — t-shirt shot */}
+          <div className="relative min-h-[70vh] md:min-h-auto">
+            <Image
+              src="/photos/jasis-drama-1.jpg"
+              alt="Jasis.drama Hood Queen T-Shirt — Blazed Outfitters Collab"
+              fill
+              sizes="(min-width: 768px) 50vw, 100vw"
+              className="object-cover object-top"
+              unoptimized
+            />
           </div>
         </div>
       </section>
@@ -197,10 +212,7 @@ export default async function JasisDramaPage() {
               </h2>
             </div>
             {products.length > 0 && (
-              <p
-                className="font-body text-xs"
-                style={{ color: `${ACCENT}60` }}
-              >
+              <p className="font-body text-xs" style={{ color: `${ACCENT}60` }}>
                 {products.length} {products.length === 1 ? "Piece" : "Pieces"}
               </p>
             )}
@@ -209,16 +221,11 @@ export default async function JasisDramaPage() {
           {products.length > 0 ? (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5">
               {products.map((product) => (
-                <Link
-                  key={product.slug}
-                  href={`/shop/${product.slug}`}
-                  className="group block"
-                >
+                <Link key={product.slug} href={`/shop/${product.slug}`} className="group block">
                   <div
-                    className="relative aspect-square overflow-hidden mb-3 bg-paper/5 transition-[box-shadow] duration-300"
+                    className="relative aspect-square overflow-hidden mb-3 bg-paper/5"
                     style={{
-                      clipPath:
-                        "polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%)",
+                      clipPath: "polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%)",
                     }}
                   >
                     {product.images[0]?.src ? (
@@ -231,9 +238,7 @@ export default async function JasisDramaPage() {
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     ) : (
-                      <div className="absolute inset-0 flex items-center justify-center text-paper/10 text-4xl">
-                        –
-                      </div>
+                      <div className="absolute inset-0 flex items-center justify-center text-paper/10 text-4xl">–</div>
                     )}
                     {product.stock_status === "outofstock" && (
                       <div className="absolute inset-0 bg-ink/60 flex items-center justify-center">
@@ -242,20 +247,16 @@ export default async function JasisDramaPage() {
                         </span>
                       </div>
                     )}
-                    {/* Warm accent corner */}
                     <div
                       className="absolute top-0 right-0 w-3.5 h-3.5 pointer-events-none"
-                      style={{
-                        backgroundColor: ACCENT,
-                        clipPath: "polygon(100% 0, 0 0, 100% 100%)",
-                      }}
+                      style={{ backgroundColor: ACCENT, clipPath: "polygon(100% 0, 0 0, 100% 100%)" }}
                     />
                   </div>
                   <p className="font-body text-[9px] tracking-[0.4em] uppercase text-paper/35 mb-1">
                     {product.categories[0]?.name ?? "Jasis.drama Collab"}
                   </p>
                   <p
-                    className="text-sm text-paper leading-snug mb-1 group-hover:transition-colors duration-200"
+                    className="text-sm text-paper leading-snug mb-1"
                     style={{ fontFamily: "var(--font-col-heading)" }}
                   >
                     {product.name}
@@ -267,10 +268,7 @@ export default async function JasisDramaPage() {
               ))}
             </div>
           ) : (
-            <div
-              className="border py-24 text-center"
-              style={{ borderColor: `${ACCENT}20` }}
-            >
+            <div className="border py-24 text-center" style={{ borderColor: `${ACCENT}20` }}>
               <p
                 className="text-[9px] tracking-[0.4em] uppercase mb-4"
                 style={{ fontFamily: "var(--font-col-body)", color: `${ACCENT}40` }}
@@ -290,40 +288,53 @@ export default async function JasisDramaPage() {
 
       {/* ── Creator info ──────────────────────────────────────────────────── */}
       <section className="border-t py-20 px-6" style={{ borderColor: `${ACCENT}15` }}>
-        <div className="max-w-3xl mx-auto">
+        <div className="max-w-7xl mx-auto">
           <p
-            className="text-[9px] tracking-[0.45em] uppercase mb-10"
+            className="text-[9px] tracking-[0.45em] uppercase mb-12"
             style={{ fontFamily: "var(--font-col-body)", color: `${ACCENT}80` }}
           >
             Über die Creatorin
           </p>
-          <div
-            className="border-l-4 pl-8 py-2"
-            style={{ borderColor: ACCENT }}
-          >
-            <p
-              className="text-[clamp(1.75rem,3vw,2.5rem)] font-extrabold text-paper mb-4 leading-none"
-              style={{ fontFamily: "var(--font-col-heading)" }}
-            >
-              Jasis.drama
-            </p>
-            <p
-              className="text-sm text-paper/50 mb-6 leading-relaxed max-w-md"
-              style={{ fontFamily: "var(--font-col-body)" }}
-            >
-              Jasmin ist Illustratorin, Designerin und Creatorin aus Frankfurt. Unter dem
-              Namen Jasis.drama schafft sie Welten, in denen Selbstausdruck und Subkultur
-              aufeinanderprallen — emotional, ehrlich und immer mit Haltung.
-            </p>
-            <a
-              href="https://instagram.com/jasis.drama"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 font-body text-[10px] tracking-widest uppercase border-b pb-0.5 transition-opacity hover:opacity-70"
-              style={{ color: ACCENT, borderColor: `${ACCENT}40` }}
-            >
-              @jasis.drama →
-            </a>
+
+          <div className="grid md:grid-cols-2 gap-12 md:gap-20 items-center">
+            {/* Text */}
+            <div className="border-l-4 pl-8" style={{ borderColor: ACCENT }}>
+              <p
+                className="text-[clamp(2rem,4vw,3rem)] font-extrabold text-paper mb-5 leading-none"
+                style={{ fontFamily: "var(--font-col-heading)" }}
+              >
+                Jasis.drama
+              </p>
+              <p
+                className="text-sm text-paper/50 mb-6 leading-relaxed"
+                style={{ fontFamily: "var(--font-col-body)" }}
+              >
+                Jasmin ist Illustratorin, Designerin und Creatorin aus Frankfurt. Unter dem
+                Namen Jasis.drama schafft sie Welten, in denen Selbstausdruck und Subkultur
+                aufeinanderprallen — emotional, ehrlich und immer mit Haltung.
+              </p>
+              <a
+                href="https://instagram.com/jasis.drama"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 font-body text-[10px] tracking-widest uppercase border-b pb-0.5 transition-opacity hover:opacity-70"
+                style={{ color: ACCENT, borderColor: `${ACCENT}40` }}
+              >
+                @jasis.drama →
+              </a>
+            </div>
+
+            {/* Logo card */}
+            <div className="bg-[#f5f2ec] p-8 md:p-10 flex items-center justify-center">
+              <Image
+                src="/photos/jasis-drama-logo.png"
+                alt="Jasis.drama Logo"
+                width={480}
+                height={220}
+                className="w-full max-w-sm object-contain"
+                unoptimized
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -356,7 +367,7 @@ export default async function JasisDramaPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               href="/zusammenarbeit"
-              className="inline-flex items-center justify-center h-12 px-10 font-body text-xs tracking-[0.25em] uppercase transition-colors text-ink hover:brightness-90"
+              className="inline-flex items-center justify-center h-12 px-10 font-body text-xs tracking-[0.25em] uppercase transition-opacity hover:opacity-85 text-ink"
               style={{ backgroundColor: ACCENT }}
             >
               Zusammenarbeit anfragen →
