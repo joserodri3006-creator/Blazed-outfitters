@@ -35,7 +35,7 @@ export default async function Home() {
   }).catch(() => ({ products: [], total: 0 }));
 
   const [hero, ...rest] = COLLECTIONS;
-  const [col2, col3, col4, col5] = rest;
+  const [col2, col3, col4, col5, col6] = rest;
 
   return (
     <main className="flex-1 bg-ink">
@@ -335,6 +335,80 @@ export default async function Home() {
               </Link>
             ))}
           </div>
+
+          {/* Row 4: Jasis Drama — Creator Collab Spotlight */}
+          {col6 && (
+            <Link
+              href={`/kollektionen/${col6.slug}`}
+              className="group relative mt-3 flex flex-col sm:flex-row overflow-hidden bg-[#0f0d0a] border border-[#C4956A]/15 hover:border-[#C4956A]/40 transition-colors duration-300"
+            >
+              {/* Left: text */}
+              <div className="flex flex-col justify-center p-8 md:p-10 sm:w-1/2">
+                <div className="flex items-center gap-3 mb-6">
+                  <span
+                    className="px-2 py-0.5 text-[8px] tracking-[0.3em] uppercase font-bold border"
+                    style={{
+                      fontFamily: "var(--font-col-body)",
+                      color: "#C4956A",
+                      borderColor: "#C4956A50",
+                      backgroundColor: "#C4956A10",
+                    }}
+                  >
+                    {col6.badge}
+                  </span>
+                  <span
+                    className="text-[9px] tracking-[0.25em] uppercase text-paper/30"
+                    style={{ fontFamily: "var(--font-col-body)" }}
+                  >
+                    Feature Kollektion
+                  </span>
+                </div>
+                <h2
+                  className="text-[clamp(2.5rem,5vw,4rem)] font-extrabold leading-none mb-3"
+                  style={{ fontFamily: "var(--font-col-heading)", color: "#f5f0e8" }}
+                >
+                  JASIS
+                  <span style={{ color: "#C4956A" }}>.</span>
+                  <br className="sm:hidden" />
+                  DRAMA
+                </h2>
+                <p
+                  className="text-sm italic mb-6"
+                  style={{ fontFamily: "var(--font-col-body)", color: "#C4956A90" }}
+                >
+                  {col6.tagline}
+                </p>
+                <p
+                  className="text-sm text-paper/45 leading-relaxed mb-8 max-w-xs"
+                  style={{ fontFamily: "var(--font-col-body)" }}
+                >
+                  {col6.teaser}
+                </p>
+                <span
+                  className="text-[9px] tracking-[0.3em] uppercase border-b pb-0.5 w-fit transition-colors duration-200"
+                  style={{
+                    fontFamily: "var(--font-col-body)",
+                    color: "#C4956A",
+                    borderColor: "#C4956A40",
+                  }}
+                >
+                  Entdecken →
+                </span>
+              </div>
+
+              {/* Right: image */}
+              <div className="relative sm:w-1/2" style={{ aspectRatio: "4/3" }}>
+                <Image
+                  src={col6.photo}
+                  alt={col6.name}
+                  fill
+                  sizes="(min-width: 640px) 50vw, 100vw"
+                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-l from-transparent via-transparent to-[#0f0d0a]/60 sm:to-transparent" />
+              </div>
+            </Link>
+          )}
 
         </div>
       </section>

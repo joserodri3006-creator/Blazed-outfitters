@@ -6,7 +6,7 @@ import { COLLECTIONS } from "@/lib/collections";
 export const metadata: Metadata = {
   title: { absolute: "Kollektionen – Blazed Outfitters | Cannabis Culture Streetwear" },
   description:
-    "5 Kollektionen. Eine Haltung. Entdecke REDEFINED., Timeless, The Blazed Ritual, Crank Work Tattoo & Community Collection von Blazed Outfitters.",
+    "6 Kollektionen. Eine Haltung. Entdecke REDEFINED., Timeless, The Blazed Ritual, Crank Work Tattoo, Jasis.drama Collab & Community Collection von Blazed Outfitters.",
   alternates: { canonical: "https://blazedoutfitters.com/kollektionen" },
 };
 

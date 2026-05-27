@@ -90,6 +90,22 @@ export const COLLECTIONS: Collection[] = [
     ],
   },
   {
+    slug: "jasis-drama",
+    name: "JASIS.DRAMA",
+    tagline: "Designs by Jasis.drama",
+    teaser:
+      "Eine Creator-Kollaboration mit der Frankfurter Künstlerin Jasis.drama. Mode als Identitätsstatement.",
+    story: [
+      "Jasmin ist nicht einfach ein Name. Jasis.drama ist eine Entscheidung — ein Selbstverständnis, das aus Jahren des Experimentierens mit Farbe, Form und Haltung entstanden ist.",
+      "Als Frankfurterin versteht sie, was es bedeutet, in einer Stadt zu leben, die alles auf einmal ist: rau und elegant, underground und obendrauf. Diese Energie fließt in jedes ihrer Designs.",
+      "Die Kollaboration mit Blazed Outfitters war keine Geschäftsentscheidung. Es war eine Überzeugung: dass Kleidung keine Erklärung braucht, wenn sie eine eigene Sprache spricht.",
+    ],
+    badge: "Collab",
+    wcTag: "jasis-drama",
+    photo: "/photos/editorial.jpg",
+    accentColor: "#C4956A",
+  },
+  {
     slug: "community",
     name: "Community Collection",
     tagline: "Von euch. Für euch.",
