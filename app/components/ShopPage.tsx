@@ -223,7 +223,7 @@ function ShippingBanner() {
       <div className="flex items-center justify-center gap-3 py-4 bg-paper2 border-y border-paper3">
         <span className="text-base" aria-hidden="true">🚚</span>
         <p className="font-body text-[10px] tracking-[0.2em] uppercase text-ink3">
-          Kostenloser Versand in DE · Lieferzeit 2–5 Werktage
+          Kostenloser Versand in Deutschland · Lieferzeit: 4–7 Werktage
         </p>
       </div>
     </li>

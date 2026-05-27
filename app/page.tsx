@@ -3,10 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import NewsletterForm from "./components/NewsletterForm";
 import LookbookGrid from "./components/LookbookGrid";
-import HotSlider from "./components/HotSlider";
 import { COLLECTIONS } from "@/lib/collections";
 import { getProductsFiltered } from "@/lib/woocommerce";
 import shopConfig from "@/shop.config";
+
+// To manually curate the "Start Here" section, add product slugs here.
+// Leave empty to automatically show the 4 most popular products.
+const FEATURED_SLUGS: string[] = [];
 
 const { seo } = shopConfig;
 
@@ -113,6 +116,57 @@ export default async function Home() {
         <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2">
           <span className="font-body text-[9px] tracking-[0.3em] uppercase text-paper/25">Scroll</span>
           <div className="w-px h-10 bg-paper/20" aria-hidden="true" />
+        </div>
+      </section>
+
+      {/* ── 01.5 WARUM BLAZED OUTFITTERS? ───────────────────────────────────── */}
+      <section className="bg-paper py-16 px-6">
+        <div className="max-w-7xl mx-auto">
+          <p
+            className="text-center text-[10px] tracking-[0.5em] uppercase text-ink/30 mb-12"
+            style={{ fontFamily: "var(--font-col-body)" }}
+          >
+            Warum Blazed Outfitters?
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-0.5">
+            {[
+              {
+                icon: <span className="text-lg text-sage">◈</span>,
+                title: "Streetwear mit Haltung",
+                body: "Cannabis Culture, modern interpretiert – ohne Klischees und ohne laute Provokation.",
+              },
+              {
+                icon: <span className="text-lg text-sage">◎</span>,
+                title: "Nachhaltige Materialien",
+                body: "Ausgewählte Produkte aus Bio-Baumwolle und recycelten Materialien.",
+              },
+              {
+                icon: <span className="text-lg text-sage">▲</span>,
+                title: "Aus Frankfurt",
+                body: "Eine unabhängige Brand mit echter Verbindung zu Szene, Community und Eventkultur.",
+              },
+              {
+                icon: <span className="text-lg text-sage">✦</span>,
+                title: "Limitierte Drops & Collabs",
+                body: "Keine Massenware. Designs mit Story, Identität und Sammlerwert.",
+              },
+              {
+                icon: <span className="text-lg text-sage">✓</span>,
+                title: "Sicherer Einkauf",
+                body: "30 Tage Rückgabe, sichere Zahlung und Versand in ganz Deutschland.",
+              },
+            ].map((usp) => (
+              <div key={usp.title} className="bg-paper2 px-6 py-8 flex flex-col gap-3">
+                {usp.icon}
+                <p className="font-body text-[10px] tracking-[0.2em] uppercase text-ink">
+                  {usp.title}
+                </p>
+                <p className="font-body text-sm text-ink/50 leading-relaxed">
+                  {usp.body}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -371,41 +425,99 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ── 04 HOT RIGHT NOW ─────────────────────────────────────────────── */}
+      {/* ── 04 START HERE ────────────────────────────────────────────────── */}
       {hotProducts.length > 0 && (
         <section className="bg-ink py-16 px-6">
           <div className="max-w-7xl mx-auto">
-            <div className="flex items-end justify-between mb-10">
+            <div className="flex items-end justify-between mb-4">
               <div>
                 <p
                   className="text-[10px] tracking-[0.5em] uppercase text-paper/30 mb-3"
                   style={{ fontFamily: "var(--font-col-body)" }}
                 >
-                  Gerade im Vibe
+                  Neu bei Blazed?
                 </p>
                 <h2
                   className="text-[clamp(2rem,5vw,4rem)] font-extrabold text-paper leading-none"
                   style={{ fontFamily: "var(--font-col-heading)" }}
                 >
-                  Hot right now
+                  Start Here
                 </h2>
               </div>
               <Link
                 href="/shop"
                 className="hidden sm:inline-flex font-body text-[10px] tracking-widest uppercase text-paper/40 hover:text-paper border-b border-paper/20 pb-0.5 transition-colors"
               >
-                Alles shoppen →
+                Alle Produkte →
               </Link>
             </div>
 
-            <HotSlider products={hotProducts} />
+            <p className="font-body text-sm text-paper/40 mb-10">
+              Unsere stärksten Pieces — kuratiert für den Einstieg.
+            </p>
 
-            <div className="mt-10 text-center sm:hidden">
+            {/* 4-product grid — edit FEATURED_SLUGS above to manually curate */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              {hotProducts.slice(0, 4).map((p) => (
+                <Link
+                  key={p.slug}
+                  href={`/shop/${p.slug}`}
+                  className="group block"
+                >
+                  {/* Image */}
+                  <div className="mb-3 transition-[filter] duration-300 group-hover:drop-shadow-[4px_4px_0_rgba(200,240,48,0.3)]">
+                    <div
+                      className="relative bg-[#f0ede8] overflow-hidden"
+                      style={{
+                        aspectRatio: "3/4",
+                        clipPath: "polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%)",
+                      }}
+                    >
+                      {p.images[0]?.src ? (
+                        <Image
+                          src={p.images[0].src}
+                          alt={p.images[0].alt || p.name}
+                          fill
+                          unoptimized
+                          sizes="(min-width: 1024px) 25vw, 50vw"
+                          className="object-contain transition-transform duration-500 group-hover:scale-[1.04]"
+                        />
+                      ) : (
+                        <div className="absolute inset-0 flex items-center justify-center text-paper/20 text-4xl">–</div>
+                      )}
+                      {p.stock_status === "outofstock" && (
+                        <div className="absolute inset-0 bg-ink/65 flex items-center justify-center">
+                          <span className="font-body text-[10px] tracking-widest uppercase text-paper/55">Ausverkauft</span>
+                        </div>
+                      )}
+                      <div
+                        className="absolute top-0 right-0 w-3.5 h-3.5 bg-[#c8f030] pointer-events-none"
+                        style={{ clipPath: "polygon(100% 0, 0 0, 100% 100%)" }}
+                      />
+                    </div>
+                  </div>
+                  <p className="font-body text-[9px] tracking-[0.4em] uppercase text-paper/35 mb-1">
+                    {p.categories[0]?.name ?? "Blazed Outfitters"}
+                  </p>
+                  <p
+                    className="text-base text-paper leading-snug mb-1 group-hover:text-[#c8f030] transition-colors duration-200"
+                    style={{ fontFamily: "var(--font-col-heading)" }}
+                  >
+                    {p.name}
+                  </p>
+                  <p className="font-body text-sm font-semibold text-[#c8f030]">
+                    {p.price ? `€${p.price}` : "—"}
+                  </p>
+                </Link>
+              ))}
+            </div>
+
+            <div className="mt-12 text-center">
               <Link
                 href="/shop"
-                className="inline-flex items-center justify-center h-11 px-8 border border-paper/30 text-paper font-body text-xs tracking-[0.25em] uppercase hover:bg-paper hover:text-ink transition-colors"
+                className="inline-flex items-center justify-center h-12 px-12 border border-paper/25 text-paper font-body text-xs tracking-[0.3em] uppercase hover:bg-paper hover:text-ink transition-colors"
               >
-                Alles shoppen →
+                Jetzt entdecken →
               </Link>
             </div>
           </div>

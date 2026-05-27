@@ -70,7 +70,7 @@ export default function AGB() {
         </p>
         <ul className="list-disc list-inside space-y-1 mt-2">
           <li>Versandkostenfrei innerhalb Deutschlands</li>
-          <li>Lieferzeit: 2–3 Werktage nach Zahlungseingang</li>
+          <li>Lieferzeit: 4–7 Werktage nach Zahlungseingang</li>
           <li>Versandpartner: DHL / Hermes</li>
         </ul>
         <p className="mt-3">

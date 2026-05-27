@@ -7,8 +7,9 @@ import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 
 const TRUST = [
-  { icon: "🚚", label: "Kostenloser Versand" },
-  { icon: "↩",  label: "30 Tage Rückgabe" },
+  { icon: "🚚", label: "Kostenloser Versand in Deutschland" },
+  { icon: "📦", label: "Lieferzeit: 4–7 Werktage" },
+  { icon: "↩",  label: "30 Tage Rückgaberecht" },
   { icon: "🔒", label: "Sichere Zahlung" },
 ];
 

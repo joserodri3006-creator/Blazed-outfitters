@@ -363,7 +363,7 @@ const blazedConfig: ShopConfig = {
   shipping: {
     freeThresholdDomestic: 0,      // always free in DE
     freeThresholdEU:       200,    // free EU shipping above €200
-    deliveryTime:          "2–3 Werktage",
+    deliveryTime:          "4–7 Werktage",
     partners:              ["DHL", "Hermes"],
     returnDays:            30,
     returnCostsBorne:      "customer",
@@ -426,9 +426,9 @@ Du sprichst nicht über: Preise (verweise auf die Website), Lagerbestand, intern
 
   /* ── Trust Badges ──────────────────────────────────────────────────────── */
   trustBadges: [
-    { icon: "🚚", label: "Kostenloser Versand in DE" },
-    { icon: "↩",  label: "30 Tage Rückgabe" },
-    { icon: "✓",  label: "Nachhaltig produziert" },
+    { icon: "🚚", label: "Kostenloser Versand in Deutschland" },
+    { icon: "📦", label: "Lieferzeit: 4–7 Werktage" },
+    { icon: "↩",  label: "30 Tage Rückgaberecht" },
     { icon: "🔒", label: "Sichere Zahlung" },
   ],
 };
