@@ -113,7 +113,7 @@ export default function BundleBuilder() {
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="animate-pulse">
-                <div className="aspect-[3/4] bg-paper3 mb-3" />
+                <div className="aspect-square bg-paper3 mb-3" />
                 <div className="h-3 bg-paper3 rounded w-2/3 mb-2" />
                 <div className="h-3 bg-paper3 rounded w-1/4" />
               </div>
@@ -137,11 +137,10 @@ export default function BundleBuilder() {
                     {/* Image */}
                     <div
                       className={[
-                        'relative overflow-hidden mb-3 bg-paper3 transition-[box-shadow] duration-200',
+                        'relative aspect-square overflow-hidden mb-3 bg-paper3 transition-[box-shadow] duration-200',
                         isSelected ? 'ring-2 ring-[#c8f030]' : '',
                       ].join(' ')}
                       style={{
-                        aspectRatio: '3/4',
                         clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%)',
                       }}
                     >
@@ -152,7 +151,7 @@ export default function BundleBuilder() {
                           fill
                           unoptimized
                           sizes="(min-width: 1024px) 33vw, 50vw"
-                          className="object-contain transition-transform duration-500 group-hover:scale-[1.04]"
+                          className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                         />
                       )}
 

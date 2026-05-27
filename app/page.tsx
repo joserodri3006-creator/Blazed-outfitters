@@ -470,9 +470,8 @@ export default async function Home() {
                   {/* Image */}
                   <div className="mb-3 transition-[filter] duration-300 group-hover:drop-shadow-[4px_4px_0_rgba(200,240,48,0.3)]">
                     <div
-                      className="relative bg-[#f0ede8] overflow-hidden"
+                      className="relative aspect-square bg-paper3 overflow-hidden"
                       style={{
-                        aspectRatio: "3/4",
                         clipPath: "polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%)",
                       }}
                     >
@@ -483,7 +482,7 @@ export default async function Home() {
                           fill
                           unoptimized
                           sizes="(min-width: 1024px) 25vw, 50vw"
-                          className="object-contain transition-transform duration-500 group-hover:scale-[1.04]"
+                          className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                         />
                       ) : (
                         <div className="absolute inset-0 flex items-center justify-center text-paper/20 text-4xl">–</div>
