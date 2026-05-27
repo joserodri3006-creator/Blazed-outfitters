@@ -111,7 +111,7 @@ export const COLLECTIONS: Collection[] = [
     name: "JASIS.DRAMA",
     tagline: "Designs by Jasis.drama",
     teaser:
-      "Eine Creator-Kollaboration mit der Frankfurter Künstlerin Jasis.drama. Mode als Identitätsstatement.",
+      "Eine Kollaboration mit der Künstlerin Jasis.drama. Mode als Identitätsstatement.",
     story: [
       "Jasmin ist nicht einfach ein Name. Jasis.drama ist eine Entscheidung — ein Selbstverständnis, das aus Jahren des Experimentierens mit Farbe, Form und Haltung entstanden ist.",
       "Als Frankfurterin versteht sie, was es bedeutet, in einer Stadt zu leben, die alles auf einmal ist: rau und elegant, underground und obendrauf. Diese Energie fließt in jedes ihrer Designs.",
