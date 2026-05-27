@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getProductBySlug } from "@/lib/woocommerce";
 import ProductDetail from "@/app/components/ProductDetail";
+import RelatedProducts from "@/app/components/RelatedProducts";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -77,6 +78,7 @@ export default async function ProductPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <ProductDetail product={product} />
+      <RelatedProducts currentSlug={slug} currentCategory={product.categories[0]?.name} />
     </>
   );
 }

@@ -1,5 +1,95 @@
 @AGENTS.md
 
+# Shop Standards (always apply)
+
+## Versand & Rückgabe — Einheitliche Formulierung
+
+Alle Versand- und Rückgabeangaben im Shop müssen konsistent sein. Die Quelle ist `shop.config.ts → shipping`.
+
+| Feld               | Wert                              | Geändert am |
+|--------------------|-----------------------------------|-------------|
+| Versand (DE)       | Kostenlos (immer, keine Freigrenze) | –         |
+| Lieferzeit         | 4–7 Werktage                      | 2026-05-27  |
+| Rückgaberecht      | 30 Tage                           | –           |
+| Zahlungssicherheit | SSL-gesichert                     | –           |
+
+**Pflege-Stellen:** ShopPage.tsx Shipping-Banner · ProductDetail.tsx Akkordeon + Trust-Badges · cart/page.tsx TRUST-Array · checkout/page.tsx Trust-Items · layout.tsx Footer (via `trustBadges` aus Config) · kundenservice/page.tsx (via Config) · agb/page.tsx (manuell).
+
+Wenn du Lieferzeit oder Rückgaberecht änderst: Erst `shop.config.ts` anpassen, dann alle manuellen Stellen (ProductDetail, cart, checkout, ShopPage, agb) synchronisieren.
+
+## Homepage — Sektionsstruktur
+
+1. **Mary Jane 2026 Banner** — Event-Link (temporär)
+2. **Hero** — Vollbild, bg-ink
+3. **Warum Blazed Outfitters?** — 5 USP-Cards, bg-paper, `lg:grid-cols-5`
+4. **Shop by Kollektion** — Kollektions-Grid, bg-ink
+5. **Pick Your Style** — Kategorie-Links (Hoodies, T-Shirts), bg-paper
+6. **Start Here** — 4 kuratierte Produkte, bg-ink. Manuell kuratierbar über `FEATURED_SLUGS` in `app/page.tsx` (Zeile ~10). Leer = Top 4 nach Popularität.
+7. **Brand Story** — bg-ink / bg-paper
+8. **Lookbook** — bg-ink
+9. **Newsletter** — bg-paper3
+
+## Produktseiten — Struktur
+
+Jede Produktseite (`ProductDetail.tsx`) enthält:
+- Produktbilder mit Thumbnail-Strip
+- Preis, Lagerstatus, Sterne-Rating
+- Farb- und Größenwähler mit Fit-Hinweis
+- „In den Warenkorb"-Button
+- **„Warum dieses Piece?"**-Box (4 Bullets, über Trust-Badges)
+- 4 Trust-Badges: Kostenloser Versand · Lieferzeit: 4–7 Werktage · 30 Tage Rückgabe · Sichere Zahlung
+- Akkordeons: Details & Design · Material & Passform · Pflegehinweise · Versand & Rückgabe
+- Ähnliche Produkte (`RelatedProducts.tsx` — 3 Cards, Server Component)
+
+### Fit-Hinweise (automatisch aus Tags/Kategorien)
+- `oversized` → "Fit: Oversized. Das Produkt fällt bewusst weiter aus."
+- `hoodie` → "Fit: Bequemer Streetwear-Fit. Ideal für Layering..."
+- `pullover`/`sweatshirt` → "Fit: Klassischer Streetwear-Fit..."
+- `t-shirt`/`shirt` → "Fit: Regular Fit..."
+
+## Wachstum & Conversion — Komponenten
+
+### Trust Strip (`app/components/TrustStrip.tsx`)
+Wiederverwendbare horizontale Vertrauensleiste. Props: `dark?: boolean` (Standard: false).
+- Dark: `bg-[#0f0e0c]` — eingesetzt direkt nach dem Hero auf der Startseite
+- Light: `bg-paper2` — eingesetzt oben auf der Shop-Seite
+- Eingebunden in: `app/page.tsx` (nach Hero), `app/components/ShopPage.tsx` (nach Hero-Strip)
+
+### Newsletter Popup (`app/components/NewsletterPopup.tsx`)
+- Zeigt nach 10 s (Desktop) / 15 s (Mobile < 640 px) ODER nach 40 % Scrolltiefe
+- Nur 1× pro Session (sessionStorage-Key `nl_popup_shown`)
+- Dark modal, CTA: "15 % sichern", POST an /api/newsletter
+- Eingebunden in `app/layout.tsx` (global)
+
+### Cart Cross-Sell (`app/components/CartCrossSell.tsx`)
+- Zeigt 2-3 populäre Produkte, die noch nicht im Warenkorb sind
+- Fetcht /api/products?orderby=popularity&per_page=8, filtert Cart-Slugs raus
+- Eingebunden in `app/cart/page.tsx` im Order-Summary Panel
+
+### Bundle Builder (`app/bundle/page.tsx` + `app/bundle/BundleBuilder.tsx`)
+- URL: /bundle
+- Kund:innen wählen 2–3 Produkte frei aus (max. 3)
+- 2 Pieces → 10 % Rabatt · 3 Pieces → 15 % Rabatt
+- Rabatt wird auf den Preis angewendet beim Hinzufügen zum Warenkorb
+- Sticky Bottom-Bar zeigt Auswahl + Rabatt + "Bundle in den Warenkorb"
+- Im Footer (Service-Spalte) verlinkt
+
+### Analytics (`lib/analytics.ts`)
+GA4 Event-Helpers — sicher aufrufbar auch ohne gtag (kein Fehler wenn nicht geladen).
+Exportierte Funktionen:
+- `trackViewItem(product)` — gefeuert in ProductDetail beim Mount
+- `trackAddToCart(item)` — gefeuert in ProductDetail nach addToCart
+- `trackBeginCheckout(total)` — gefeuert in cart/page.tsx beim Klick auf "Zur Kasse"
+- `trackNewsletterSignup()` — gefeuert in NewsletterForm + NewsletterPopup nach Erfolg
+- `trackSearch(term)` — bereit für Suchintegration
+
+## Shop-Seite — Produktkarten
+
+ShopCard (ShopPage.tsx) verwendet:
+- `aspect-square` Image mit `clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, ...)` (abgeschnittene Ecke)
+- Grüner `drop-shadow` bei Hover: `group-hover:drop-shadow-[4px_4px_0_rgba(200,240,48,0.3)]`
+- Shipping-Banner nach dem 8. Produkt: "Kostenloser Versand in Deutschland · Lieferzeit: 4–7 Werktage"
+
 # SEO Rules (always apply)
 
 Every page change must consider SEO impact. Specifically:

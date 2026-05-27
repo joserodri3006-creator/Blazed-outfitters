@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Fragment, useState, useEffect, useRef } from "react";
 import type { WooProduct } from "@/lib/woocommerce";
 import { colorToHex, isLightColor, getProductColors } from "@/lib/colors";
+import TrustStrip from "@/app/components/TrustStrip";
 
 /* ── constants ───────────────────────────────────────────────────────── */
 
@@ -102,36 +103,41 @@ function ShopCard({
     <li style={{ animation: `fadeInUp 0.4s ease ${(index % PER_PAGE) * 55}ms both` }}>
       <Link href={`/shop/${product.slug}`} className="group block">
         {/* Image */}
-        <div className="relative aspect-square bg-paper3 overflow-hidden mb-3">
-          {product.images[0]?.src ? (
-            <Image
-              src={product.images[0].src}
-              alt={product.images[0].alt || product.name}
-              fill
-              unoptimized
-              sizes="(min-width: 1024px) 25vw, 50vw"
-              className="object-cover transition-transform duration-500 group-hover:scale-110"
-            />
-          ) : (
-            <div className="w-full h-full bg-paper3" />
-          )}
+        <div className="mb-3 transition-[filter] duration-300 group-hover:drop-shadow-[4px_4px_0_rgba(200,240,48,0.3)]">
+          <div
+            className="relative aspect-square bg-paper3 overflow-hidden"
+            style={{ clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%)' }}
+          >
+            {product.images[0]?.src ? (
+              <Image
+                src={product.images[0].src}
+                alt={product.images[0].alt || product.name}
+                fill
+                unoptimized
+                sizes="(min-width: 1024px) 25vw, 50vw"
+                className="object-cover transition-transform duration-500 group-hover:scale-110"
+              />
+            ) : (
+              <div className="w-full h-full bg-paper3" />
+            )}
 
-          {/* Hover overlay */}
-          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-300" />
+            {/* Hover overlay */}
+            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-300" />
 
-          {/* Quick Add */}
-          <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 p-3">
-            <div className="bg-paper text-ink text-center py-2.5 font-body text-[10px] tracking-[0.2em] uppercase shadow-sm">
-              Quick Add
+            {/* Quick Add */}
+            <div className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 p-3">
+              <div className="bg-paper text-ink text-center py-2.5 font-body text-[10px] tracking-[0.2em] uppercase shadow-sm">
+                Quick Add
+              </div>
             </div>
-          </div>
 
-          {/* Badge */}
-          {badge && (
-            <span className={`absolute top-2 left-2 font-body text-[9px] tracking-widest uppercase px-2 py-0.5 ${badge.cls}`}>
-              {badge.label}
-            </span>
-          )}
+            {/* Badge */}
+            {badge && (
+              <span className={`absolute top-2 left-2 font-body text-[9px] tracking-widest uppercase px-2 py-0.5 ${badge.cls}`}>
+                {badge.label}
+              </span>
+            )}
+          </div>
         </div>
 
         {/* Info */}
@@ -218,7 +224,7 @@ function ShippingBanner() {
       <div className="flex items-center justify-center gap-3 py-4 bg-paper2 border-y border-paper3">
         <span className="text-base" aria-hidden="true">🚚</span>
         <p className="font-body text-[10px] tracking-[0.2em] uppercase text-ink3">
-          Kostenloser Versand ab €50 · Lieferzeit 2–5 Werktage
+          Kostenloser Versand in Deutschland · Lieferzeit: 4–7 Werktage
         </p>
       </div>
     </li>
@@ -340,6 +346,8 @@ export default function ShopPage({
           </div>
         </div>
       </section>
+
+      <TrustStrip />
 
       {/* ── STICKY FILTER BAR ──────────────────────────────────────── */}
       <div className="sticky top-16 z-40 bg-paper/95 backdrop-blur-sm border-b border-paper3">

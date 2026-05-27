@@ -6,6 +6,7 @@ import { useState, useEffect, useRef } from "react";
 import type { WooProductDetail, WooVariation } from "@/lib/woocommerce";
 import { useCart } from "@/context/CartContext";
 import { colorToHex, isLightColor } from "@/lib/colors";
+import { trackViewItem, trackAddToCart } from "@/lib/analytics";
 
 /* ── helpers ──────────────────────────────────────────────────────────── */
 
@@ -31,18 +32,23 @@ function findVariation(
 const ACCORDIONS = [
   {
     id: "details",
-    title: "Produktdetails",
+    title: "Details & Design",
     body: "Hochwertige Streetwear aus nachhaltigen Materialien. Jedes Stück trägt die Blazed Signature auf der Innenseite. Veredelt in Deutschland.",
   },
   {
     id: "material",
-    title: "Materialien",
+    title: "Material & Passform",
     body: "100% Bio-Baumwolle · GOTS-zertifiziert · Wasserbasierte Tinte · Vorgewaschen für weichen Griff · Oeko-Tex® Standard 100",
+  },
+  {
+    id: "care",
+    title: "Pflegehinweise",
+    body: "Bei 30 °C auf links waschen · Nicht im Trockner trocknen · Druck nicht direkt bügeln · Schonend schleudern · Nicht chemisch reinigen",
   },
   {
     id: "shipping",
     title: "Versand & Rückgabe",
-    body: "Kostenloser Versand ab €75 · Lieferzeit 2–5 Werktage (DE) · 30 Tage Rückgaberecht · Kostenlose Retoure über DHL",
+    body: "Kostenloser Versand in Deutschland · Lieferzeit: 4–7 Werktage · 30 Tage Rückgaberecht · Kostenlose Retoure über DHL",
   },
 ];
 
@@ -56,10 +62,35 @@ const SIZE_GUIDE = [
 ];
 
 const TRUST_BADGES = [
-  { icon: "🚚", label: "Kostenloser Versand" },
-  { icon: "↩",  label: "30 Tage Return" },
-  { icon: "✓",  label: "Nachhaltig" },
+  { icon: "🚚", label: "Kostenloser Versand in DE" },
+  { icon: "📦", label: "Lieferzeit: 4–7 Werktage" },
+  { icon: "↩",  label: "30 Tage Rückgabe" },
+  { icon: "🔒", label: "Sichere Zahlung" },
 ];
+
+const WHY_BULLETS = [
+  "Design mit eigener Story",
+  "Alltagstauglicher Streetwear-Fit",
+  "Hochwertiges Material mit angenehmem Tragegefühl",
+  "Moderne Cannabis Culture – ohne Klischees",
+];
+
+function getFitHint(product: WooProductDetail): string | null {
+  const all = [
+    ...product.tags.map((t) => t.slug.toLowerCase()),
+    ...product.categories.map((c) => c.name.toLowerCase()),
+    product.name.toLowerCase(),
+  ].join(" ");
+  if (all.includes("oversized"))
+    return "Fit: Oversized. Das Produkt fällt bewusst weiter aus.";
+  if (all.includes("hoodie"))
+    return "Fit: Bequemer Streetwear-Fit. Ideal für Layering und entspannte Alltagslooks.";
+  if (all.includes("pullover") || all.includes("sweatshirt"))
+    return "Fit: Klassischer Streetwear-Fit. Für einen lockereren Look eine Größe größer wählen.";
+  if (all.includes("t-shirt") || all.includes("shirt"))
+    return "Fit: Regular Fit. Für einen lockeren Streetwear-Look eine Größe größer wählen.";
+  return null;
+}
 
 /* ── component ───────────────────────────────────────────────────────── */
 
@@ -131,6 +162,17 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
   const displayPrice    = isOnSale ? effectiveSale : effectivePrice;
   const displayPriceFmt = displayPrice ? `€${displayPrice}` : "";
 
+  /* track view on mount */
+  useEffect(() => {
+    trackViewItem({
+      id: product.id,
+      name: product.name,
+      price: product.price || product.regular_price,
+      category: product.categories[0]?.name,
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   /* sticky CTA via IntersectionObserver */
   useEffect(() => {
     const el = ctaRef.current;
@@ -163,6 +205,13 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
       slug: product.slug,
       variation_id: matchedVariation?.id,
       source: product.source,
+    });
+    trackAddToCart({
+      id: product.id,
+      name: product.name,
+      price: price || "0",
+      quantity: 1,
+      category: product.categories[0]?.name,
     });
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
@@ -461,6 +510,13 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
                 </div>
               )}
 
+              {/* Fit hint */}
+              {getFitHint(product) && (
+                <p className="font-body text-[11px] text-ink3 italic mt-2 mb-4">
+                  {getFitHint(product)}
+                </p>
+              )}
+
               {/* Size error */}
               {sizeError && (
                 <p className="font-body text-[10px] tracking-widest uppercase text-red-500 mb-2">
@@ -502,9 +558,27 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
 
               </div>
 
+              {/* "Warum dieses Piece?" */}
+              <div
+                className="mt-8 p-5 bg-paper2 border border-paper3"
+                style={{ animation: "fadeInRight 0.5s ease 0.42s both" }}
+              >
+                <p className="font-body text-[9px] tracking-[0.3em] uppercase text-tan mb-3">
+                  Warum dieses Piece?
+                </p>
+                <ul className="space-y-2">
+                  {WHY_BULLETS.map((item) => (
+                    <li key={item} className="flex items-start gap-2.5 font-body text-sm text-ink3 leading-relaxed">
+                      <span className="mt-1.5 w-1 h-1 rounded-full bg-sage shrink-0" aria-hidden="true" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
               {/* Trust badges */}
               <div
-                className="flex justify-between mt-7 pt-7 border-t border-paper3"
+                className="flex justify-between mt-7 pt-7 border-t border-paper3 flex-wrap gap-3"
                 style={{ animation: "fadeInRight 0.5s ease 0.45s both" }}
               >
                 {TRUST_BADGES.map((badge) => (

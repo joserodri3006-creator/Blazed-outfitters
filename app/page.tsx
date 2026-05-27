@@ -3,9 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import NewsletterForm from "./components/NewsletterForm";
 import LookbookGrid from "./components/LookbookGrid";
+import TrustStrip from "./components/TrustStrip";
 import { COLLECTIONS } from "@/lib/collections";
 import { getProductsFiltered } from "@/lib/woocommerce";
 import shopConfig from "@/shop.config";
+
+// To manually curate the "Start Here" section, add product slugs here.
+// Leave empty to automatically show the 4 most popular products.
+const FEATURED_SLUGS: string[] = [];
 
 const { seo } = shopConfig;
 
@@ -24,13 +29,13 @@ const BADGE_STYLES: Record<string, string> = {
 
 export default async function Home() {
   const { products: hotProducts } = await getProductsFiltered({
-    per_page: 4,
+    per_page: 8,
     orderby: "popularity",
     order: "desc",
   }).catch(() => ({ products: [], total: 0 }));
 
   const [hero, ...rest] = COLLECTIONS;
-  const [col2, col3, col4, col5] = rest;
+  const [col2, col3, col4, col5, col6] = rest;
 
   return (
     <main className="flex-1 bg-ink">
@@ -112,6 +117,59 @@ export default async function Home() {
         <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2">
           <span className="font-body text-[9px] tracking-[0.3em] uppercase text-paper/25">Scroll</span>
           <div className="w-px h-10 bg-paper/20" aria-hidden="true" />
+        </div>
+      </section>
+
+      <TrustStrip dark />
+
+      {/* ── 01.5 WARUM BLAZED OUTFITTERS? ───────────────────────────────────── */}
+      <section className="bg-paper py-16 px-6">
+        <div className="max-w-7xl mx-auto">
+          <p
+            className="text-center text-[10px] tracking-[0.5em] uppercase text-ink/30 mb-12"
+            style={{ fontFamily: "var(--font-col-body)" }}
+          >
+            Warum Blazed Outfitters?
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-0.5">
+            {[
+              {
+                icon: <span className="text-lg text-sage">◈</span>,
+                title: "Streetwear mit Haltung",
+                body: "Cannabis Culture, modern interpretiert – ohne Klischees und ohne laute Provokation.",
+              },
+              {
+                icon: <span className="text-lg text-sage">◎</span>,
+                title: "Nachhaltige Materialien",
+                body: "Ausgewählte Produkte aus Bio-Baumwolle und recycelten Materialien.",
+              },
+              {
+                icon: <span className="text-lg text-sage">▲</span>,
+                title: "Aus Frankfurt",
+                body: "Eine unabhängige Brand mit echter Verbindung zu Szene, Community und Eventkultur.",
+              },
+              {
+                icon: <span className="text-lg text-sage">✦</span>,
+                title: "Limitierte Drops & Collabs",
+                body: "Keine Massenware. Designs mit Story, Identität und Sammlerwert.",
+              },
+              {
+                icon: <span className="text-lg text-sage">✓</span>,
+                title: "Sicherer Einkauf",
+                body: "30 Tage Rückgabe, sichere Zahlung und Versand in ganz Deutschland.",
+              },
+            ].map((usp) => (
+              <div key={usp.title} className="bg-paper2 px-6 py-8 flex flex-col gap-3">
+                {usp.icon}
+                <p className="font-body text-[10px] tracking-[0.2em] uppercase text-ink">
+                  {usp.title}
+                </p>
+                <p className="font-body text-sm text-ink/50 leading-relaxed">
+                  {usp.body}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -278,6 +336,80 @@ export default async function Home() {
             ))}
           </div>
 
+          {/* Row 4: Jasis Drama — Creator Collab Spotlight */}
+          {col6 && (
+            <Link
+              href={`/kollektionen/${col6.slug}`}
+              className="group relative mt-3 flex flex-col sm:flex-row overflow-hidden bg-[#0f0d0a] border border-[#C4956A]/15 hover:border-[#C4956A]/40 transition-colors duration-300"
+            >
+              {/* Left: text */}
+              <div className="flex flex-col justify-center p-8 md:p-10 sm:w-1/2">
+                <div className="flex items-center gap-3 mb-6">
+                  <span
+                    className="px-2 py-0.5 text-[8px] tracking-[0.3em] uppercase font-bold border"
+                    style={{
+                      fontFamily: "var(--font-col-body)",
+                      color: "#C4956A",
+                      borderColor: "#C4956A50",
+                      backgroundColor: "#C4956A10",
+                    }}
+                  >
+                    {col6.badge}
+                  </span>
+                  <span
+                    className="text-[9px] tracking-[0.25em] uppercase text-paper/30"
+                    style={{ fontFamily: "var(--font-col-body)" }}
+                  >
+                    Feature Kollektion
+                  </span>
+                </div>
+                <h2
+                  className="text-[clamp(2.5rem,5vw,4rem)] font-extrabold leading-none mb-3"
+                  style={{ fontFamily: "var(--font-col-heading)", color: "#f5f0e8" }}
+                >
+                  JASIS
+                  <span style={{ color: "#C4956A" }}>.</span>
+                  <br className="sm:hidden" />
+                  DRAMA
+                </h2>
+                <p
+                  className="text-sm italic mb-6"
+                  style={{ fontFamily: "var(--font-col-body)", color: "#C4956A90" }}
+                >
+                  {col6.tagline}
+                </p>
+                <p
+                  className="text-sm text-paper/45 leading-relaxed mb-8 max-w-xs"
+                  style={{ fontFamily: "var(--font-col-body)" }}
+                >
+                  {col6.teaser}
+                </p>
+                <span
+                  className="text-[9px] tracking-[0.3em] uppercase border-b pb-0.5 w-fit transition-colors duration-200"
+                  style={{
+                    fontFamily: "var(--font-col-body)",
+                    color: "#C4956A",
+                    borderColor: "#C4956A40",
+                  }}
+                >
+                  Entdecken →
+                </span>
+              </div>
+
+              {/* Right: image */}
+              <div className="relative sm:w-1/2" style={{ aspectRatio: "4/3" }}>
+                <Image
+                  src={col6.photo}
+                  alt={col6.name}
+                  fill
+                  sizes="(min-width: 640px) 50vw, 100vw"
+                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-l from-transparent via-transparent to-[#0f0d0a]/60 sm:to-transparent" />
+              </div>
+            </Link>
+          )}
+
         </div>
       </section>
 
@@ -370,75 +502,98 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ── 04 HOT RIGHT NOW ─────────────────────────────────────────────── */}
+      {/* ── 04 START HERE ────────────────────────────────────────────────── */}
       {hotProducts.length > 0 && (
-        <section className="bg-paper2 py-16 px-6">
+        <section className="bg-ink py-16 px-6">
           <div className="max-w-7xl mx-auto">
-            <div className="flex items-end justify-between mb-10">
+            <div className="flex items-end justify-between mb-4">
               <div>
                 <p
-                  className="text-[10px] tracking-[0.5em] uppercase text-ink/30 mb-3"
+                  className="text-[10px] tracking-[0.5em] uppercase text-paper/30 mb-3"
                   style={{ fontFamily: "var(--font-col-body)" }}
                 >
-                  Gerade im Vibe
+                  Neu bei Blazed?
                 </p>
                 <h2
-                  className="text-[clamp(2rem,5vw,4rem)] font-extrabold text-ink leading-none"
+                  className="text-[clamp(2rem,5vw,4rem)] font-extrabold text-paper leading-none"
                   style={{ fontFamily: "var(--font-col-heading)" }}
                 >
-                  Hot right now
+                  Start Here
                 </h2>
               </div>
               <Link
                 href="/shop"
-                className="hidden sm:inline-flex font-body text-[10px] tracking-widest uppercase text-ink/40 hover:text-ink border-b border-ink/20 pb-0.5 transition-colors"
+                className="hidden sm:inline-flex font-body text-[10px] tracking-widest uppercase text-paper/40 hover:text-paper border-b border-paper/20 pb-0.5 transition-colors"
               >
-                Alles shoppen →
+                Alle Produkte →
               </Link>
             </div>
 
-            {/* Mobile: horizontal scroll / Desktop: 4-col grid */}
-            <div className="flex gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-4 md:gap-4 md:overflow-visible" style={{ scrollbarWidth: "none" }}>
-              {hotProducts.map((p) => (
+            <p className="font-body text-sm text-paper/40 mb-10">
+              Unsere stärksten Pieces — kuratiert für den Einstieg.
+            </p>
+
+            {/* 4-product grid — edit FEATURED_SLUGS above to manually curate */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              {hotProducts.slice(0, 4).map((p) => (
                 <Link
                   key={p.slug}
                   href={`/shop/${p.slug}`}
-                  className="group shrink-0 w-[220px] md:w-auto"
+                  className="group block"
                 >
-                  <div className="relative overflow-hidden bg-ink/5 mb-3" style={{ aspectRatio: "3/4" }}>
-                    {p.images[0] && (
-                      <Image
-                        src={p.images[0].src}
-                        alt={p.images[0].alt || p.name}
-                        fill
-                        unoptimized
-                        sizes="(min-width: 768px) 25vw, 220px"
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  {/* Image */}
+                  <div className="mb-3 transition-[filter] duration-300 group-hover:drop-shadow-[4px_4px_0_rgba(200,240,48,0.3)]">
+                    <div
+                      className="relative aspect-square bg-paper3 overflow-hidden"
+                      style={{
+                        clipPath: "polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%)",
+                      }}
+                    >
+                      {p.images[0]?.src ? (
+                        <Image
+                          src={p.images[0].src}
+                          alt={p.images[0].alt || p.name}
+                          fill
+                          unoptimized
+                          sizes="(min-width: 1024px) 25vw, 50vw"
+                          className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                        />
+                      ) : (
+                        <div className="absolute inset-0 flex items-center justify-center text-paper/20 text-4xl">–</div>
+                      )}
+                      {p.stock_status === "outofstock" && (
+                        <div className="absolute inset-0 bg-ink/65 flex items-center justify-center">
+                          <span className="font-body text-[10px] tracking-widest uppercase text-paper/55">Ausverkauft</span>
+                        </div>
+                      )}
+                      <div
+                        className="absolute top-0 right-0 w-3.5 h-3.5 bg-[#c8f030] pointer-events-none"
+                        style={{ clipPath: "polygon(100% 0, 0 0, 100% 100%)" }}
                       />
-                    )}
-                    {p.stock_status === "outofstock" && (
-                      <div className="absolute inset-0 bg-ink/60 flex items-center justify-center">
-                        <span className="font-body text-[10px] tracking-widest uppercase text-paper/60">Ausverkauft</span>
-                      </div>
-                    )}
+                    </div>
                   </div>
-                  <p className="font-body text-[9px] tracking-widest uppercase text-ink/40 mb-1">
+                  <p className="font-body text-[9px] tracking-[0.4em] uppercase text-paper/35 mb-1">
                     {p.categories[0]?.name ?? "Blazed Outfitters"}
                   </p>
-                  <p className="font-body text-sm text-ink leading-snug mb-1">{p.name}</p>
-                  <p className="font-body text-sm text-sage font-medium">
+                  <p
+                    className="text-base text-paper leading-snug mb-1 group-hover:text-[#c8f030] transition-colors duration-200"
+                    style={{ fontFamily: "var(--font-col-heading)" }}
+                  >
+                    {p.name}
+                  </p>
+                  <p className="font-body text-sm font-semibold text-[#c8f030]">
                     {p.price ? `€${p.price}` : "—"}
                   </p>
                 </Link>
               ))}
             </div>
 
-            <div className="mt-10 text-center sm:hidden">
+            <div className="mt-12 text-center">
               <Link
                 href="/shop"
-                className="inline-flex items-center justify-center h-11 px-8 border border-ink/30 text-ink font-body text-xs tracking-[0.25em] uppercase hover:bg-ink hover:text-paper transition-colors"
+                className="inline-flex items-center justify-center h-12 px-12 border border-paper/25 text-paper font-body text-xs tracking-[0.3em] uppercase hover:bg-paper hover:text-ink transition-colors"
               >
-                Alles shoppen →
+                Jetzt entdecken →
               </Link>
             </div>
           </div>
@@ -535,28 +690,29 @@ export default async function Home() {
       </section>
 
       {/* ── 07 NEWSLETTER ────────────────────────────────────────────────── */}
-      <section className="bg-paper3 border-t border-ink/5 py-24 px-6">
+      <section className="bg-ink py-24 px-6">
         <div className="max-w-xl mx-auto text-center">
           <p
-            className="text-[9px] tracking-[0.5em] uppercase text-ink/30 mb-6"
+            className="text-[9px] tracking-[0.5em] uppercase text-paper/30 mb-6"
             style={{ fontFamily: "var(--font-col-body)" }}
           >
             Inner Circle
           </p>
           <h2
-            className="text-[clamp(2rem,5vw,3.5rem)] font-extrabold text-ink mb-4 leading-tight"
+            className="text-[clamp(2rem,5vw,3.5rem)] font-extrabold text-paper mb-4 leading-tight"
             style={{ fontFamily: "var(--font-col-heading)" }}
           >
             Sei dabei.
           </h2>
-          <p className="font-body text-sm text-ink/50 mb-10">
+          <p className="font-body text-sm text-paper/50 mb-4">
             Drops. Deals. Kein Spam.
-            <br />
-            15% Rabatt auf deine erste Bestellung.
           </p>
+          <span className="inline-block bg-[#c8f030] text-ink font-body text-[9px] tracking-widest uppercase px-3 py-1 mb-8">
+            15 % auf deine erste Bestellung
+          </span>
           <NewsletterForm />
-          <p className="font-body text-[10px] text-ink/25 mt-5 tracking-wide">
-            Jederzeit abmeldbar.
+          <p className="font-body text-[10px] text-paper/25 mt-5 tracking-wide">
+            Jederzeit abmeldbar · DSGVO-konform
           </p>
         </div>
       </section>

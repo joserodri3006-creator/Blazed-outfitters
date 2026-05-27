@@ -5,10 +5,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
+import CartCrossSell from "@/app/components/CartCrossSell";
+import { trackBeginCheckout } from "@/lib/analytics";
 
 const TRUST = [
-  { icon: "🚚", label: "Kostenloser Versand" },
-  { icon: "↩",  label: "30 Tage Rückgabe" },
+  { icon: "🚚", label: "Kostenloser Versand in Deutschland" },
+  { icon: "📦", label: "Lieferzeit: 4–7 Werktage" },
+  { icon: "↩",  label: "30 Tage Rückgaberecht" },
   { icon: "🔒", label: "Sichere Zahlung" },
 ];
 
@@ -19,6 +22,7 @@ export default function CartPage() {
 
   function handleCheckout() {
     setCheckingOut(true);
+    trackBeginCheckout(total);
     router.push("/checkout");
   }
 
@@ -224,8 +228,11 @@ export default function CartPage() {
                 Weiter einkaufen
               </Link>
 
+              {/* Cross-sell */}
+              <CartCrossSell cartSlugs={items.map((i) => i.slug)} />
+
               {/* Trust badges */}
-              <div className="flex justify-between mt-7 pt-6 border-t border-paper3">
+              <div className="flex flex-wrap justify-between mt-7 pt-6 border-t border-paper3 gap-3">
                 {TRUST.map(({ icon, label }) => (
                   <div key={label} className="flex flex-col items-center gap-1 text-center">
                     <span className="text-base leading-none">{icon}</span>
