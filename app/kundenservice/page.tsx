@@ -66,7 +66,7 @@ const cards = [
     items: [
       `E-Mail: ${contact.email}`,
       ...(contact.phone ? [`Telefon: ${contact.phone}`] : []),
-      `Antwortzeit: ${contact.responseTime}`,
+      "Wir antworten in der Regel werktags innerhalb von 24 Stunden.",
     ],
   },
 ];
@@ -110,7 +110,7 @@ export default function Kundenservice() {
         <p className="font-body text-[10px] tracking-[0.3em] uppercase text-tan mb-3">Direkter Kontakt</p>
         <h2 className="font-heading italic text-3xl mb-3">Du hast noch Fragen?</h2>
         <p className="font-body text-sm text-tan mb-6 max-w-sm mx-auto leading-relaxed">
-          Unser Team antwortet dir {contact.responseTime.toLowerCase()}.
+          Wir antworten in der Regel werktags innerhalb von 24 Stunden.
         </p>
         <a
           href={`mailto:${contact.email}`}

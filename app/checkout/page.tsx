@@ -451,8 +451,8 @@ export default function CheckoutPage() {
           {/* Trust */}
           <div className="bg-paper p-5 rounded-sm flex flex-col gap-2">
             {[
-              { icon: "🔒", label: "SSL-gesicherte Zahlung" },
-              { icon: "🚚", label: "Kostenloser Versand in DE" },
+              { icon: "🔒", label: "Sichere Zahlung" },
+              { icon: "🚚", label: "Kostenloser Versand in Deutschland" },
               { icon: "📦", label: "Lieferzeit: 4–7 Werktage" },
               { icon: "↩",  label: "30 Tage Rückgaberecht" },
             ].map(({ icon, label }) => (
