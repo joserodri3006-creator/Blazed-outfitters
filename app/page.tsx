@@ -5,7 +5,8 @@ import NewsletterForm from "./components/NewsletterForm";
 import LookbookGrid from "./components/LookbookGrid";
 import TrustStrip from "./components/TrustStrip";
 import { COLLECTIONS } from "@/lib/collections";
-import { getProductsFiltered } from "@/lib/woocommerce";
+import { getProductsFiltered, getProductBySlug } from "@/lib/woocommerce";
+import type { WooProduct, WooProductDetail } from "@/lib/woocommerce";
 import shopConfig from "@/shop.config";
 
 // To manually curate the "Start Here" section, add product slugs here.
@@ -28,11 +29,21 @@ const BADGE_STYLES: Record<string, string> = {
 };
 
 export default async function Home() {
-  const { products: hotProducts } = await getProductsFiltered({
-    per_page: 8,
-    orderby: "popularity",
-    order: "desc",
-  }).catch(() => ({ products: [], total: 0 }));
+  let featuredProducts: (WooProduct | WooProductDetail)[];
+
+  if (FEATURED_SLUGS.length > 0) {
+    const results = await Promise.all(
+      FEATURED_SLUGS.map((slug) => getProductBySlug(slug).catch(() => null))
+    );
+    featuredProducts = results.filter((p): p is WooProductDetail => p !== null);
+  } else {
+    const { products: hotProducts } = await getProductsFiltered({
+      per_page: 8,
+      orderby: "popularity",
+      order: "desc",
+    }).catch(() => ({ products: [], total: 0 }));
+    featuredProducts = hotProducts.slice(0, 4);
+  }
 
   const [hero, ...rest] = COLLECTIONS;
   const [col2, col3, col4, col5, col6] = rest;
@@ -503,7 +514,7 @@ export default async function Home() {
       </section>
 
       {/* ── 04 START HERE ────────────────────────────────────────────────── */}
-      {hotProducts.length > 0 && (
+      {featuredProducts.length > 0 && (
         <section className="bg-ink py-16 px-6">
           <div className="max-w-7xl mx-auto">
             <div className="flex items-end justify-between mb-4">
@@ -518,7 +529,7 @@ export default async function Home() {
                   className="text-[clamp(2rem,5vw,4rem)] font-extrabold text-paper leading-none"
                   style={{ fontFamily: "var(--font-col-heading)" }}
                 >
-                  Start Here
+                  Start Here: Unsere stärksten Pieces
                 </h2>
               </div>
               <Link
@@ -535,7 +546,7 @@ export default async function Home() {
 
             {/* 4-product grid — edit FEATURED_SLUGS above to manually curate */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              {hotProducts.slice(0, 4).map((p) => (
+              {featuredProducts.map((p) => (
                 <Link
                   key={p.slug}
                   href={`/shop/${p.slug}`}

@@ -122,6 +122,10 @@ export async function POST(request: NextRequest) {
     wcTotal   = parseFloat(wcOrder.total);
     wcOrderId = wcOrder.id;
 
+    if (couponCode) {
+      console.log("[analytics] coupon_used", { coupon: couponCode, orderId: wcOrder.id });
+    }
+
     // Free WC-only order (100% coupon)
     if (wcTotal === 0 && sbTotal === 0) {
       await fetch(`${wooUrl}/wp-json/wc/v3/orders/${wcOrder.id}`, {

@@ -7,6 +7,7 @@ import type { WooProductDetail, WooVariation } from "@/lib/woocommerce";
 import { useCart } from "@/context/CartContext";
 import { colorToHex, isLightColor } from "@/lib/colors";
 import { trackViewItem, trackAddToCart } from "@/lib/analytics";
+import { productContent } from "@/lib/productContent";
 
 /* ── helpers ──────────────────────────────────────────────────────────── */
 
@@ -29,28 +30,12 @@ function findVariation(
   );
 }
 
-const ACCORDIONS = [
-  {
-    id: "details",
-    title: "Details & Design",
-    body: "Hochwertige Streetwear aus nachhaltigen Materialien. Jedes Stück trägt die Blazed Signature auf der Innenseite. Veredelt in Deutschland.",
-  },
-  {
-    id: "material",
-    title: "Material & Passform",
-    body: "100% Bio-Baumwolle · GOTS-zertifiziert · Wasserbasierte Tinte · Vorgewaschen für weichen Griff · Oeko-Tex® Standard 100",
-  },
-  {
-    id: "care",
-    title: "Pflegehinweise",
-    body: "Bei 30 °C auf links waschen · Nicht im Trockner trocknen · Druck nicht direkt bügeln · Schonend schleudern · Nicht chemisch reinigen",
-  },
-  {
-    id: "shipping",
-    title: "Versand & Rückgabe",
-    body: "Kostenloser Versand in Deutschland · Lieferzeit: 4–7 Werktage · 30 Tage Rückgaberecht · Rücksendekosten trägt der Käufer",
-  },
-];
+const DEFAULT_ACCORDION_BODIES = {
+  details:  "Hochwertige Streetwear aus nachhaltigen Materialien. Jedes Stück trägt die Blazed Signature auf der Innenseite. Veredelt in Deutschland.",
+  material: "100% Bio-Baumwolle · GOTS-zertifiziert · Wasserbasierte Tinte · Vorgewaschen für weichen Griff · Oeko-Tex® Standard 100",
+  care:     "Bei 30 °C auf links waschen · Nicht im Trockner trocknen · Druck nicht direkt bügeln · Schonend schleudern · Nicht chemisch reinigen",
+  shipping: "Kostenloser Versand in Deutschland · Lieferzeit: 4–7 Werktage · 30 Tage Rückgaberecht · Rücksendekosten trägt der Käufer",
+};
 
 const SIZE_GUIDE = [
   { size: "XS",  brust: "84–88",   taille: "68–72",  laenge: "65" },
@@ -68,11 +53,11 @@ const TRUST_BADGES = [
   { icon: "🔒", label: "Sichere Zahlung" },
 ];
 
-const WHY_BULLETS = [
+const DEFAULT_WHY_BULLETS = [
   "Design mit eigener Story",
   "Alltagstauglicher Streetwear-Fit",
   "Hochwertiges Material mit angenehmem Tragegefühl",
-  "Moderne Cannabis Culture – ohne Klischees",
+  "Moderne Cannabis Culture ohne Klischees",
 ];
 
 function getFitHint(product: WooProductDetail): string | null {
@@ -97,6 +82,15 @@ function getFitHint(product: WooProductDetail): string | null {
 export default function ProductDetail({ product }: { product: WooProductDetail }) {
   const router = useRouter();
   const { addToCart } = useCart();
+
+  const content = productContent[product.slug];
+  const whyBullets = content?.whyThisPiece ?? DEFAULT_WHY_BULLETS;
+  const accordions = [
+    { id: "details",  title: "Details & Design",   body: content?.designStory      || DEFAULT_ACCORDION_BODIES.details },
+    { id: "material", title: "Material & Passform", body: content?.materialFit      || DEFAULT_ACCORDION_BODIES.material },
+    { id: "care",     title: "Pflegehinweise",      body: content?.careInstructions || DEFAULT_ACCORDION_BODIES.care },
+    { id: "shipping", title: "Versand & Rückgabe",  body: DEFAULT_ACCORDION_BODIES.shipping },
+  ];
   const [activeImg, setActiveImg]         = useState(0);
   const [imgFading, setImgFading]         = useState(false);
   const [selectedSize, setSelectedSize]   = useState<string | null>(null);
@@ -567,7 +561,7 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
                   Warum dieses Piece?
                 </p>
                 <ul className="space-y-2">
-                  {WHY_BULLETS.map((item) => (
+                  {whyBullets.map((item) => (
                     <li key={item} className="flex items-start gap-2.5 font-body text-sm text-ink3 leading-relaxed">
                       <span className="mt-1.5 w-1 h-1 rounded-full bg-sage shrink-0" aria-hidden="true" />
                       {item}
@@ -596,7 +590,7 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
                 className="mt-7 border-t border-paper3"
                 style={{ animation: "fadeInRight 0.5s ease 0.5s both" }}
               >
-                {ACCORDIONS.map((acc) => (
+                {accordions.map((acc) => (
                   <div key={acc.id} className="border-b border-paper3">
                     <button
                       onClick={() => setOpenAccordion(openAccordion === acc.id ? null : acc.id)}
