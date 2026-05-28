@@ -282,6 +282,120 @@ export async function getAffiliateDashboard(affiliateId: string) {
   };
 }
 
+const PERFORMANCE_PERIODS = {
+  day: {
+    label: "Tage",
+    trunc: "day",
+    interval: "1 day",
+    lookback: "13 days",
+    format: "DD.MM.",
+  },
+  week: {
+    label: "Wochen",
+    trunc: "week",
+    interval: "1 week",
+    lookback: "11 weeks",
+    format: "IYYY \"KW\" IW",
+  },
+  month: {
+    label: "Monate",
+    trunc: "month",
+    interval: "1 month",
+    lookback: "11 months",
+    format: "Mon YYYY",
+  },
+  quarter: {
+    label: "Quartale",
+    trunc: "quarter",
+    interval: "3 months",
+    lookback: "21 months",
+    format: "\"Q\"Q YYYY",
+  },
+  year: {
+    label: "Jahre",
+    trunc: "year",
+    interval: "1 year",
+    lookback: "4 years",
+    format: "YYYY",
+  },
+} as const;
+
+export type AffiliatePerformancePeriod = keyof typeof PERFORMANCE_PERIODS;
+
+export async function getAffiliatePerformanceBreakdown(affiliateId: string) {
+  const entries = await Promise.all(
+    Object.entries(PERFORMANCE_PERIODS).map(async ([key, config]) => {
+      const res = await query<{
+        bucket: string;
+        label: string;
+        clicks: string;
+        sales: string;
+        revenue: string;
+      }>(
+        `with buckets as (
+           select generate_series(
+             date_trunc('${config.trunc}', now()) - interval '${config.lookback}',
+             date_trunc('${config.trunc}', now()),
+             interval '${config.interval}'
+           ) bucket
+         ),
+         visit_stats as (
+           select date_trunc('${config.trunc}', created_at) bucket, count(*) clicks
+           from affiliate_visits
+           where affiliate_id = $1
+             and created_at >= date_trunc('${config.trunc}', now()) - interval '${config.lookback}'
+           group by 1
+         ),
+         order_stats as (
+           select date_trunc('${config.trunc}', created_at) bucket,
+                  count(*) sales,
+                  coalesce(sum(commissionable_amount), 0) revenue
+           from affiliate_orders
+           where affiliate_id = $1
+             and created_at >= date_trunc('${config.trunc}', now()) - interval '${config.lookback}'
+           group by 1
+         )
+         select b.bucket::text,
+                to_char(b.bucket, '${config.format}') label,
+                coalesce(v.clicks, 0)::text clicks,
+                coalesce(o.sales, 0)::text sales,
+                coalesce(o.revenue, 0)::text revenue
+         from buckets b
+         left join visit_stats v on v.bucket = b.bucket
+         left join order_stats o on o.bucket = b.bucket
+         order by b.bucket desc`,
+        [affiliateId],
+      );
+      return [
+        key,
+        {
+          label: config.label,
+          rows: res.rows.map((row) => ({
+            bucket: row.bucket,
+            label: row.label,
+            clicks: Number(row.clicks),
+            sales: Number(row.sales),
+            revenue: money(Number(row.revenue)),
+            conversionRate: Number(row.clicks) ? money((Number(row.sales) / Number(row.clicks)) * 100) : 0,
+          })),
+        },
+      ] as const;
+    }),
+  );
+
+  return Object.fromEntries(entries) as Record<AffiliatePerformancePeriod, {
+    label: string;
+    rows: {
+      bucket: string;
+      label: string;
+      clicks: number;
+      sales: number;
+      revenue: number;
+      conversionRate: number;
+    }[];
+  }>;
+}
+
 export async function generateReferralLink(affiliate: AffiliateProfile, targetUrl: string, campaign?: string) {
   const base = publicBaseUrl();
   const url = new URL(targetUrl.startsWith("http") ? targetUrl : `${base}${targetUrl.startsWith("/") ? "" : "/"}${targetUrl}`);

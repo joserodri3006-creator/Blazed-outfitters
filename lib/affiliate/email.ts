@@ -160,3 +160,45 @@ export function adminApplicationEmail(affiliate: AffiliateProfile & {
     secondaryCta: { label: "Bewerbung ablehnen", href: decisionLinks.reject },
   });
 }
+
+export function affiliateContactReceiptEmail(affiliate: AffiliateProfile, subject: string) {
+  return brandedEmailLayout({
+    eyebrow: "Nachricht erhalten",
+    title: "Wir haben deine Nachricht bekommen.",
+    intro: `Hey ${affiliate.first_name}, danke fuer deine Nachricht an das Blazed Affiliate Team.`,
+    body: `
+      <p style="font-size:14px;line-height:1.75;color:#6B6358;margin:0 0 14px;">Thema: <strong style="color:#1C1914;">${escapeHtml(subject)}</strong></p>
+      <p style="font-size:14px;line-height:1.75;color:#6B6358;margin:0;">Wir melden uns so schnell wie moeglich bei dir. Falls es um eine konkrete Bestellung oder Provision geht, pruefen wir die Daten direkt im Portal.</p>
+    `,
+    cta: { label: "Affiliate Portal öffnen", href: `${publicBaseUrl()}/affiliate/dashboard?tab=support` },
+  });
+}
+
+export function adminAffiliateContactEmail(affiliate: AffiliateProfile, input: {
+  category: string;
+  subject: string;
+  message: string;
+}) {
+  const rows = [
+    ["Affiliate", affiliate.display_name],
+    ["E-Mail", affiliate.email],
+    ["Kategorie", input.category],
+    ["Betreff", input.subject],
+    ["Nachricht", input.message],
+  ];
+  const table = rows
+    .map(([label, value]) => `
+      <tr>
+        <td style="padding:10px 0;color:#6B6358;font-size:12px;text-transform:uppercase;letter-spacing:1.5px;width:150px;vertical-align:top;">${escapeHtml(label)}</td>
+        <td style="padding:10px 0;color:#1C1914;font-size:14px;line-height:1.5;white-space:pre-wrap;">${escapeHtml(value)}</td>
+      </tr>
+    `).join("");
+
+  return brandedEmailLayout({
+    eyebrow: "Affiliate Kontakt",
+    title: `${affiliate.display_name} hat geschrieben.`,
+    intro: "Eine Nachricht aus dem Affiliate-Portal ist eingegangen.",
+    body: `<table style="border-collapse:collapse;width:100%;border-top:1px solid #D5CCC0;border-bottom:1px solid #D5CCC0;margin-top:20px;">${table}</table>`,
+    cta: { label: "Affiliate Admin öffnen", href: `${publicBaseUrl()}/admin/affiliates` },
+  });
+}

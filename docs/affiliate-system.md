@@ -21,6 +21,7 @@ WooCommerce ist fuer Blazed Outfitters nur noch Uebergangsinfrastruktur. Das Aff
 - Level-2-Datenmodell vorbereitet, Feature Flag default `false`
 - Level-2-Provision aktivierbar: 2,5 Prozent fuer den werbenden Affiliate
 - Brevo-Mail-Abstraktion fuer Bewerbungs- und Admin-Mails
+- Affiliate-Portal mit Tabs, Logout, Zeitraum-Reporting und Kontaktformular
 
 ## Datenbank
 
@@ -130,6 +131,19 @@ Affiliates koennen neue Partner ueber diesen Link werben:
 ```
 
 Nach Freigabe des geworbenen Affiliates wird bei dessen Sales automatisch eine Level-2-Provision erzeugt.
+
+## Affiliate-Portal
+
+Das Portal liegt unter `/affiliate/dashboard` und ist in Tabs strukturiert:
+
+- `overview`: KPIs, Start Guide und Level-2-Hinweis
+- `performance`: Klicks, Sales, Umsatz und Conversion Rate auf Tages-, Wochen-, Monats-, Quartals- und Jahresbasis
+- `links`: Hauptlink, Rabattcode, Produktlink-Generator und Affiliate-Einladungslink
+- `commissions`: Provisionen und Auszahlungsläufe
+- `assets`: Werbemittel und Caption-Ideen
+- `support`: Kontaktformular an das Affiliate Team
+
+Das Kontaktformular sendet eine Mail an `AFFILIATE_ADMIN_EMAIL` und eine Eingangsbestätigung an den Affiliate. Voraussetzung ist die vorhandene Brevo-Konfiguration.
 
 ## Aktuelle WooCommerce-Uebergangsbruecke
 
