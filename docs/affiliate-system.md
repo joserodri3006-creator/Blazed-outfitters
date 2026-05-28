@@ -27,6 +27,7 @@ Migration ausfuehren:
 
 ```bash
 psql "$DATABASE_URL" -f database/migrations/20260528_affiliate_system.sql
+psql "$DATABASE_URL" -f database/migrations/20260528_affiliate_status_events.sql
 ```
 
 Erwartete Env-Variablen:
@@ -39,6 +40,7 @@ SUPABASE_DATABASE_URL=postgres://...
 NEXT_PUBLIC_SITE_URL=https://blazedoutfitters.com
 AFFILIATE_HASH_SECRET=long-random-secret
 AFFILIATE_EVENT_SECRET=long-random-webhook-secret
+CRON_SECRET=long-random-vercel-cron-secret
 
 BREVO_API_KEY=...
 BREVO_SENDER_EMAIL=...
@@ -85,6 +87,26 @@ Storno/Refund/Retoure:
 
 ```json
 { "event": "order_refunded", "order_id": "BO-1001" }
+```
+
+## Direkte Statusaenderungen in Supabase
+
+Wenn ein Affiliate direkt in Supabase von `pending` auf `active` oder `rejected` gesetzt wird,
+legt ein Datenbank-Trigger in `affiliate_email_events` ein E-Mail-Event an. Vercel ruft alle
+5 Minuten `/api/affiliate/status-events/process` auf und versendet daraus die Freigabe- oder
+Ablehnungs-Mail.
+
+Dafuer erforderlich:
+
+- `database/migrations/20260528_affiliate_status_events.sql` ausfuehren
+- `CRON_SECRET` in Vercel setzen
+- Vercel Cron Deploy aktiv haben
+
+Manuell kann die Verarbeitung auch so angestossen werden:
+
+```bash
+curl -H "Authorization: Bearer $CRON_SECRET" \
+  https://blazedoutfitters.com/api/affiliate/status-events/process
 ```
 
 ## Aktuelle WooCommerce-Uebergangsbruecke

@@ -130,7 +130,10 @@ export async function updateAffiliateDecision(input: {
   notify?: boolean;
 }) {
   const res = await query<AffiliateProfile>(
-    `update affiliates
+    `with _skip as (
+       select set_config('app.skip_affiliate_status_event', 'true', true)
+     )
+     update affiliates
      set status = $2,
          notes = case
            when $3::text is null or $3::text = '' then notes
@@ -140,6 +143,7 @@ export async function updateAffiliateDecision(input: {
          approved_at = case when $2 = 'active' and approved_at is null then now() else approved_at end,
          suspended_at = case when $2 = 'suspended' then now() else suspended_at end,
          updated_at = now()
+     from _skip
      where id = $1
      returning *`,
     [input.id, input.status, input.note || null],
@@ -160,6 +164,58 @@ export async function updateAffiliateDecision(input: {
   }
 
   return affiliate;
+}
+
+export async function processAffiliateStatusEmailEvents(limit = 20) {
+  const events = await query<{
+    id: string;
+    affiliate_id: string;
+    event_type: "affiliate_approved" | "affiliate_rejected";
+    note: string | null;
+  }>(
+    `update affiliate_email_events
+     set status = 'processing', attempts = attempts + 1
+     where id in (
+       select id from affiliate_email_events
+       where status in ('pending', 'failed') and attempts < 5
+       order by created_at asc
+       limit $1
+       for update skip locked
+     )
+     returning id, affiliate_id, event_type, note`,
+    [limit],
+  );
+
+  const results = [];
+  for (const event of events.rows) {
+    try {
+      const affiliate = await affiliateById(event.affiliate_id);
+      if (!affiliate) throw new Error("Affiliate not found");
+      await sendBrevoEmail({
+        to: [{ email: affiliate.email, name: affiliate.display_name }],
+        subject: event.event_type === "affiliate_approved"
+          ? "Deine Blazed Affiliate-Bewerbung wurde freigegeben"
+          : "Update zu deiner Blazed Affiliate-Bewerbung",
+        htmlContent: event.event_type === "affiliate_approved"
+          ? affiliateApprovedEmail(affiliate, event.note ?? undefined)
+          : affiliateRejectedEmail(affiliate, event.note ?? undefined),
+      });
+      await query(
+        `update affiliate_email_events set status = 'sent', processed_at = now(), last_error = null where id = $1`,
+        [event.id],
+      );
+      results.push({ id: event.id, ok: true });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      await query(
+        `update affiliate_email_events set status = 'failed', last_error = $2 where id = $1`,
+        [event.id, message.slice(0, 1000)],
+      );
+      results.push({ id: event.id, ok: false, error: message });
+    }
+  }
+
+  return results;
 }
 
 export async function affiliateByUserId(userId: string) {

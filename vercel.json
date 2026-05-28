@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/affiliate/status-events/process",
+      "schedule": "*/5 * * * *"
+    }
+  ]
+}

@@ -12,6 +12,31 @@ function euro(value: number | string) {
   return `€${Number(value || 0).toFixed(2)}`;
 }
 
+const START_STEPS = [
+  {
+    title: "Link kopieren",
+    body: "Nutze deinen Hauptlink fuer Bio, Stories und DMs. Fuer Produktposts erzeugst du darunter einen direkten Produktlink.",
+  },
+  {
+    title: "Code nennen",
+    body: "Dein Rabattcode gibt deiner Community 5 Prozent Rabatt und wird auch ohne Cookie dir zugeordnet.",
+  },
+  {
+    title: "Kontext geben",
+    body: "Erklaere kurz, warum Blazed zu dir passt. Glaubwuerdige Empfehlung schlaegt Rabattgeschrei.",
+  },
+  {
+    title: "Performance pruefen",
+    body: "Klicks, Sales und Provisionen landen hier im Dashboard. Auszahlungen erfolgen nach Freigabe.",
+  },
+];
+
+const CAPTION_IDEAS = [
+  "Cannabis Culture Streetwear aus Frankfurt. Modern, clean, ohne Klischees.",
+  "Style over Stereotypes. Mein Code spart euch 5 Prozent bei Blazed Outfitters.",
+  "Limitierte Drops, starke Haltung, kein Massenlook. Link in Bio.",
+];
+
 export default async function AffiliateDashboardPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/affiliate/login");
@@ -25,7 +50,7 @@ export default async function AffiliateDashboardPage() {
     [affiliate.id],
   );
   const assets = await query(
-    `select title, category, file_url from affiliate_assets where status = 'active' order by created_at desc limit 6`,
+    `select title, description, category, file_url, thumbnail_url from affiliate_assets where status = 'active' order by created_at desc limit 8`,
   );
   const referralUrl = `${publicBaseUrl()}?ref=${affiliate.slug}`;
 
@@ -79,6 +104,35 @@ export default async function AffiliateDashboardPage() {
           <LinkGenerator />
         </div>
 
+        <div className="bg-paper2 border border-paper3 p-6">
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
+            <div>
+              <p className="font-body text-[10px] tracking-[0.25em] uppercase text-tan mb-2">Start Guide</p>
+              <h2 className="font-heading text-3xl text-ink">So startest du sauber</h2>
+            </div>
+            <p className="font-body text-sm text-ink3 max-w-md leading-relaxed">
+              Dein Ziel ist nicht, moeglichst laut zu verkaufen. Dein Ziel ist, den richtigen Menschen Blazed glaubwuerdig zu zeigen.
+            </p>
+          </div>
+          <div className="grid md:grid-cols-4 gap-px bg-paper3">
+            {START_STEPS.map((step, index) => (
+              <article key={step.title} className="bg-paper p-5 min-h-44">
+                <p className="font-body text-[10px] tracking-[0.2em] uppercase text-sage mb-4">0{index + 1}</p>
+                <h3 className="font-heading text-2xl text-ink mb-2">{step.title}</h3>
+                <p className="font-body text-xs leading-relaxed text-ink3">{step.body}</p>
+              </article>
+            ))}
+          </div>
+          <div className="mt-6 grid md:grid-cols-3 gap-3">
+            {CAPTION_IDEAS.map((caption) => (
+              <div key={caption} className="bg-paper border border-paper3 p-4">
+                <p className="font-body text-[10px] tracking-[0.2em] uppercase text-tan mb-2">Caption Idee</p>
+                <p className="font-body text-sm leading-relaxed text-ink3">{caption}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
         <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-6">
           <div>
             <h2 className="font-heading text-3xl text-ink mb-4">Provisionen</h2>
@@ -108,6 +162,9 @@ export default async function AffiliateDashboardPage() {
                 <a key={String(asset.file_url)} href={String(asset.file_url)} className="block border border-paper3 bg-paper2 p-4 hover:border-ink">
                   <p className="font-body text-[10px] tracking-[0.2em] uppercase text-tan">{String(asset.category)}</p>
                   <p className="font-heading text-xl text-ink">{String(asset.title)}</p>
+                  {String(asset.description ?? "") && (
+                    <p className="font-body text-xs text-ink3 leading-relaxed mt-1">{String(asset.description)}</p>
+                  )}
                 </a>
               ))}
             </div>
