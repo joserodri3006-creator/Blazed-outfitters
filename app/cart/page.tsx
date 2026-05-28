@@ -5,8 +5,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/context/CartContext";
 
-const WOO_URL = "https://blazedoutfitters.com";
-
 const TRUST = [
   { icon: "🚚", label: "Kostenloser Versand" },
   { icon: "↩",  label: "30 Tage Rückgabe" },
@@ -16,8 +14,17 @@ const TRUST = [
 export default function CartPage() {
   const { items, removeFromCart, updateQuantity, clearCart, total } = useCart();
   const [checkingOut, setCheckingOut] = useState(false);
+  const [couponCode, setCouponCode] = useState("");
+  const [coupon, setCoupon] = useState<null | {
+    code: string;
+    discountAmount: number;
+    totalAfterDiscount: number;
+    affiliate: { slug: string; displayName: string };
+  }>(null);
+  const [couponError, setCouponError] = useState("");
 
   function handleCheckout() {
+    setCheckingOut(true);
     const item = items[0];
     const url = new URL("https://blazedoutfitters.com/warenkorb/");
     url.searchParams.set("add-to-cart", String(item.id));
@@ -25,7 +32,27 @@ export default function CartPage() {
     if (item.variation_id) {
       url.searchParams.set("variation_id", String(item.variation_id));
     }
+    if (coupon) {
+      url.searchParams.set("blazed_coupon", coupon.code);
+      url.searchParams.set("ref", coupon.affiliate.slug);
+    }
     window.location.href = url.toString();
+  }
+
+  async function applyCoupon() {
+    setCouponError("");
+    setCoupon(null);
+    const res = await fetch("/api/checkout/apply-coupon", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ code: couponCode, subtotal: total }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setCouponError(data.error ?? "Rabattcode nicht gefunden.");
+      return;
+    }
+    setCoupon(data);
   }
 
   if (items.length === 0) {
@@ -188,15 +215,50 @@ export default function CartPage() {
                   <span className="font-body text-xs tracking-widest uppercase text-ink3">Zwischensumme</span>
                   <span className="font-body text-xs text-ink">€{total.toFixed(2)}</span>
                 </div>
+                {coupon && (
+                  <div className="flex justify-between">
+                    <span className="font-body text-xs tracking-widest uppercase text-sage">Rabatt {coupon.code}</span>
+                    <span className="font-body text-xs text-sage">-€{coupon.discountAmount.toFixed(2)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <span className="font-body text-xs tracking-widest uppercase text-ink3">Versand</span>
                   <span className="font-body text-xs text-sage">Kostenlos</span>
                 </div>
               </div>
 
+              <div className="border-t border-paper3 mt-5 pt-5">
+                <label className="font-body text-[10px] tracking-[0.2em] uppercase text-ink3">
+                  Rabattcode
+                </label>
+                <div className="mt-2 flex gap-2">
+                  <input
+                    value={couponCode}
+                    onChange={(e) => setCouponCode(e.target.value)}
+                    className="min-w-0 flex-1 h-10 bg-paper border border-paper3 px-3 font-body text-sm text-ink focus:outline-none focus:border-ink"
+                  />
+                  <button
+                    onClick={applyCoupon}
+                    className="h-10 px-4 bg-ink text-paper font-body text-[10px] tracking-[0.2em] uppercase hover:bg-sage"
+                  >
+                    OK
+                  </button>
+                </div>
+                {coupon && (
+                  <p className="font-body text-[10px] text-sage mt-2">
+                    {coupon.affiliate.displayName} Code angewendet.
+                  </p>
+                )}
+                {couponError && (
+                  <p className="font-body text-[10px] text-ink3 mt-2">
+                    {couponError}
+                  </p>
+                )}
+              </div>
+
               <div className="border-t border-paper3 mt-5 pt-5 flex justify-between items-baseline">
                 <span className="font-body text-xs tracking-widest uppercase text-ink3">Gesamt</span>
-                <span className="font-heading text-3xl text-ink">€{total.toFixed(2)}</span>
+                <span className="font-heading text-3xl text-ink">€{(coupon?.totalAfterDiscount ?? total).toFixed(2)}</span>
               </div>
 
               <p className="font-body text-[10px] text-ink3 mt-1 text-right">inkl. MwSt.</p>

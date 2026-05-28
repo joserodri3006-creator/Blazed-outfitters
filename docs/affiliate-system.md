@@ -1,0 +1,106 @@
+# Blazed Affiliate System
+
+## Architekturentscheidung
+
+WooCommerce ist fuer Blazed Outfitters nur noch Uebergangsinfrastruktur. Das Affiliate-System ist deshalb als eigenes Supabase/Postgres-Modul gebaut und nicht als WooCommerce-Addon. Coupons, Attribution, Visits, Provisionen, Payouts und Admin-Kontrolle liegen in der Blazed-Datenbank.
+
+## Enthaltenes MVP
+
+- Affiliate-Bewerbung unter `/affiliate/register`
+- Affiliate-Login unter `/affiliate/login`
+- Affiliate-Dashboard unter `/affiliate/dashboard`
+- Admin-Steuerung unter `/admin/affiliates`
+- Referral-Tracking via `?ref=slug` auf allen Seiten
+- Kurzlink-Redirect via `/ref/[slug]`
+- eigene Affiliate-Coupons via `/api/checkout/apply-coupon`
+- Visit-Logging mit gehashter IP und gehashtem User-Agent
+- Last-Click-Cookie mit konfigurierbarer Laufzeit
+- Rabattcode schlaegt Cookie bei Attribution
+- Provisionsanlage ueber `/api/affiliate/order-events`
+- Admin-Freigabe, Storno und Payout-CSV
+- Level-2-Datenmodell vorbereitet, Feature Flag default `false`
+- Brevo-Mail-Abstraktion fuer Bewerbungs- und Admin-Mails
+
+## Datenbank
+
+Migration ausfuehren:
+
+```bash
+psql "$DATABASE_URL" -f database/migrations/20260528_affiliate_system.sql
+```
+
+Erwartete Env-Variablen:
+
+```bash
+DATABASE_URL=postgres://...
+# oder
+SUPABASE_DATABASE_URL=postgres://...
+
+NEXT_PUBLIC_SITE_URL=https://blazedoutfitters.com
+AFFILIATE_HASH_SECRET=long-random-secret
+AFFILIATE_EVENT_SECRET=long-random-webhook-secret
+
+BREVO_API_KEY=...
+BREVO_SENDER_EMAIL=...
+BREVO_SENDER_NAME="Blazed Outfitters"
+AFFILIATE_ADMIN_EMAIL=...
+```
+
+Admin-Bootstrap nach der Migration:
+
+```sql
+update customer_accounts
+set role = 'admin'
+where email = 'DEINE_ADMIN_EMAIL';
+```
+
+Alternativ kann ein Admin-Account direkt in `customer_accounts` angelegt werden, wenn ein gueltiger PBKDF2-Passworthash erzeugt wird.
+
+## Order Events
+
+Der kuenftige eigene Checkout sollte nach erfolgreicher Zahlung posten:
+
+```http
+POST /api/affiliate/order-events
+x-affiliate-event-secret: ...
+content-type: application/json
+```
+
+```json
+{
+  "event": "checkout_completed",
+  "order_id": "BO-1001",
+  "customer_email": "kunde@example.com",
+  "order_total": 119,
+  "product_total": 100,
+  "discount_total": 5,
+  "shipping_total": 0,
+  "tax_total": 15.97,
+  "currency": "EUR",
+  "coupon_codes": ["MAX5"]
+}
+```
+
+Storno/Refund/Retoure:
+
+```json
+{ "event": "order_refunded", "order_id": "BO-1001" }
+```
+
+## Aktuelle WooCommerce-Uebergangsbruecke
+
+Der Warenkorb prueft eigene Blazed-Coupons bereits ueber `/api/checkout/apply-coupon`. Beim Weiterleiten zum alten WooCommerce-Warenkorb werden `blazed_coupon` und `ref` als Query-Parameter angehaengt. Das ersetzt noch keine finale WooCommerce-Order-Attribution; fuer saubere Provisionen braucht der eigene Checkout spaeter den Order-Event oben.
+
+## Datenschutz
+
+- Affiliate-Cookie ist First-Party.
+- IP und User-Agent werden nicht im Klartext gespeichert.
+- `AFFILIATE_HASH_SECRET` sollte produktionsspezifisch und stabil sein, damit Auffaelligkeiten wiedererkennbar bleiben.
+- Cookie-/Datenschutztexte muessen vor Launch rechtlich ergaenzt werden.
+
+## Bekannte Folgeschritte
+
+- Supabase Auth kann spaeter die interne PBKDF2-Session-Schicht ersetzen.
+- Retourenmanagement ist im Datenmodell/Event-Handling vorbereitet, aber fachlich noch nicht vorhanden.
+- Teilrefunds sollten vor Launch des eigenen Checkouts entweder anteilig berechnet oder in den Status `pending manual review` ueberfuehrt werden.
+- E-Mail-Templates sind aktuell Code-Templates; editierbare Templates koennen spaeter ueber DB/Dateien kommen.

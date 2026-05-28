@@ -1,0 +1,273 @@
+import { query } from "@/lib/db";
+import { createCustomerAccount } from "@/lib/affiliate/auth";
+import { couponFromName, hashWithSecret, money, publicBaseUrl, slugify } from "@/lib/affiliate/utils";
+import type { AffiliateProfile } from "@/lib/affiliate/types";
+
+export async function settingNumber(key: string, fallback: number) {
+  const res = await query<{ value: unknown }>(`select value from affiliate_settings where key = $1`, [key]);
+  const raw = res.rows[0]?.value;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+async function uniqueValue(table: "affiliates" | "affiliate_coupons", column: "slug" | "affiliate_code" | "code", base: string) {
+  let value = base;
+  for (let i = 2; i < 100; i++) {
+    const res = await query(`select 1 from ${table} where ${column} = $1 limit 1`, [value]);
+    if (!res.rows[0]) return value;
+    value = `${base}${i}`;
+  }
+  return `${base}${Date.now()}`;
+}
+
+export async function registerAffiliate(input: {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  displayName: string;
+  mainChannel: string;
+  socialUrl?: string;
+  websiteUrl?: string;
+  targetAudience?: string;
+  country: string;
+  phone?: string;
+  vatId?: string;
+  payoutEmail?: string;
+  iban?: string;
+  notes?: string;
+  referrerSlug?: string;
+}) {
+  const user = await createCustomerAccount({
+    email: input.email,
+    password: input.password,
+    firstName: input.firstName,
+    lastName: input.lastName,
+    role: "affiliate",
+  });
+  const baseSlug = slugify(input.displayName || `${input.firstName}-${input.lastName}`) || `affiliate-${Date.now()}`;
+  const slug = await uniqueValue("affiliates", "slug", baseSlug);
+  const code = await uniqueValue("affiliates", "affiliate_code", slug.toUpperCase().replace(/-/g, ""));
+  const coupon = await uniqueValue("affiliate_coupons", "code", couponFromName(input.displayName));
+  const discount = await settingNumber("default_coupon_discount", 5);
+
+  const referrer = input.referrerSlug
+    ? await query<{ id: string }>(`select id from affiliates where slug = $1 and status = 'active'`, [input.referrerSlug])
+    : { rows: [] };
+
+  const affiliate = await query<AffiliateProfile>(
+    `insert into affiliates (
+       user_id, affiliate_code, slug, first_name, last_name, display_name, email, status,
+       main_channel, social_url, website_url, target_audience, country, phone, vat_id,
+       payout_method, payout_email, iban, notes, referred_by_affiliate_id
+     ) values ($1,$2,$3,$4,$5,$6,$7,'pending',$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)
+     returning *`,
+    [
+      user.id,
+      code,
+      slug,
+      input.firstName,
+      input.lastName,
+      input.displayName,
+      input.email.toLowerCase(),
+      input.mainChannel,
+      input.socialUrl || null,
+      input.websiteUrl || null,
+      input.targetAudience || null,
+      input.country,
+      input.phone || null,
+      input.vatId || null,
+      input.payoutEmail ? "paypal" : input.iban ? "iban" : null,
+      input.payoutEmail || null,
+      input.iban || null,
+      input.notes || null,
+      referrer.rows[0]?.id ?? null,
+    ],
+  );
+
+  await query(
+    `insert into affiliate_coupons (affiliate_id, code, discount_value) values ($1, $2, $3)`,
+    [affiliate.rows[0].id, coupon, discount],
+  );
+
+  return affiliate.rows[0];
+}
+
+export async function affiliateByUserId(userId: string) {
+  const res = await query<AffiliateProfile>(`select * from affiliates where user_id = $1`, [userId]);
+  return res.rows[0] ?? null;
+}
+
+export async function affiliateBySlug(slug: string) {
+  const res = await query<AffiliateProfile>(`select * from affiliates where slug = $1 and status = 'active'`, [slug]);
+  return res.rows[0] ?? null;
+}
+
+export async function affiliateCoupon(code: string) {
+  const res = await query<{
+    code: string;
+    discount_value: string;
+    affiliate_id: string;
+    slug: string;
+    display_name: string;
+    status: string;
+  }>(
+    `select c.code, c.discount_value, c.affiliate_id, a.slug, a.display_name, a.status
+     from affiliate_coupons c
+     join affiliates a on a.id = c.affiliate_id
+     where upper(c.code) = upper($1) and c.status = 'active'`,
+    [code],
+  );
+  return res.rows[0] ?? null;
+}
+
+export async function getAffiliateDashboard(affiliateId: string) {
+  const [visits, orders, commissions, coupon] = await Promise.all([
+    query<{ count: string }>(`select count(*) from affiliate_visits where affiliate_id = $1`, [affiliateId]),
+    query<{ count: string; revenue: string }>(
+      `select count(*), coalesce(sum(commissionable_amount), 0) revenue from affiliate_orders where affiliate_id = $1`,
+      [affiliateId],
+    ),
+    query<{ status: string; amount: string }>(
+      `select status, coalesce(sum(commission_amount), 0) amount
+       from affiliate_commissions where affiliate_id = $1 group by status`,
+      [affiliateId],
+    ),
+    query<{ code: string; discount_value: string }>(
+      `select code, discount_value from affiliate_coupons where affiliate_id = $1 order by created_at desc limit 1`,
+      [affiliateId],
+    ),
+  ]);
+
+  const visitCount = Number(visits.rows[0]?.count ?? 0);
+  const saleCount = Number(orders.rows[0]?.count ?? 0);
+  const revenue = Number(orders.rows[0]?.revenue ?? 0);
+  const byStatus = Object.fromEntries(commissions.rows.map((r) => [r.status, Number(r.amount)]));
+
+  return {
+    visits: visitCount,
+    sales: saleCount,
+    conversionRate: visitCount ? money((saleCount / visitCount) * 100) : 0,
+    revenue: money(revenue),
+    pending: money(byStatus.pending ?? 0),
+    approved: money(byStatus.approved ?? 0),
+    paid: money(byStatus.paid ?? 0),
+    rejected: money(byStatus.rejected ?? 0),
+    coupon: coupon.rows[0] ?? null,
+  };
+}
+
+export async function generateReferralLink(affiliate: AffiliateProfile, targetUrl: string, campaign?: string) {
+  const base = publicBaseUrl();
+  const url = new URL(targetUrl.startsWith("http") ? targetUrl : `${base}${targetUrl.startsWith("/") ? "" : "/"}${targetUrl}`);
+  url.searchParams.set("ref", affiliate.slug);
+  if (campaign) url.searchParams.set("campaign", campaign);
+  const generated = url.toString();
+  await query(
+    `insert into affiliate_links (affiliate_id, target_url, generated_url, campaign_name)
+     values ($1, $2, $3, $4)`,
+    [affiliate.id, url.pathname, generated, campaign || null],
+  );
+  return generated;
+}
+
+export async function recordCheckoutEvent(input: {
+  orderId: string;
+  customerEmailHash?: string;
+  couponCode?: string;
+  affiliateCookie?: { affiliateId?: string; visitId?: string } | null;
+  orderTotal: number;
+  productTotal: number;
+  discountTotal: number;
+  shippingTotal: number;
+  taxTotal: number;
+  currency?: string;
+}) {
+  const coupon = input.couponCode ? await affiliateCoupon(input.couponCode) : null;
+  const affiliateId = coupon?.affiliate_id ?? input.affiliateCookie?.affiliateId;
+  if (!affiliateId) return { attributed: false };
+
+  const affiliateRes = await query<{ id: string; email: string; referred_by_affiliate_id: string | null; status: string }>(
+    `select id, email, referred_by_affiliate_id, status from affiliates where id = $1`,
+    [affiliateId],
+  );
+  const affiliate = affiliateRes.rows[0];
+  if (!affiliate || affiliate.status !== "active") return { attributed: false, reason: "inactive_affiliate" };
+  if (input.customerEmailHash && input.customerEmailHash === hashWithSecret(affiliate.email.toLowerCase())) {
+    return { attributed: false, reason: "self_purchase" };
+  }
+
+  const commissionRate = await settingNumber("default_commission_rate", 10);
+  const commissionable = money(Math.max(0, input.productTotal - input.discountTotal - input.taxTotal));
+  const commissionAmount = money(commissionable * (commissionRate / 100));
+  const attribution = coupon ? "coupon" : "link";
+
+  await query(
+    `insert into affiliate_orders (
+       order_id, affiliate_id, attribution_type, coupon_code, visit_id, order_total, product_total,
+       discount_total, shipping_total, tax_total, commissionable_amount, currency, status
+     ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'paid')
+     on conflict (order_id) do nothing`,
+    [
+      input.orderId,
+      affiliate.id,
+      attribution,
+      coupon?.code ?? null,
+      input.affiliateCookie?.visitId ?? null,
+      money(input.orderTotal),
+      money(input.productTotal),
+      money(input.discountTotal),
+      money(input.shippingTotal),
+      money(input.taxTotal),
+      commissionable,
+      input.currency ?? "EUR",
+    ],
+  );
+
+  await query(
+    `insert into affiliate_commissions
+       (affiliate_id, order_id, level, rate_value, commissionable_amount, commission_amount, status)
+     select $1, $2, 1, $3, $4, $5, 'pending'
+     where not exists (
+       select 1 from affiliate_commissions where order_id = $2 and level = 1
+     )`,
+    [affiliate.id, input.orderId, commissionRate, commissionable, commissionAmount],
+  );
+
+  if (input.affiliateCookie?.visitId) {
+    await query(
+      `update affiliate_visits set converted_at = now(), order_id = $1 where id = $2`,
+      [input.orderId, input.affiliateCookie.visitId],
+    );
+  }
+
+  const level2Enabled = await query<{ value: boolean }>(`select (value #>> '{}')::boolean value from affiliate_settings where key = 'level_2_enabled'`);
+  if (level2Enabled.rows[0]?.value && affiliate.referred_by_affiliate_id) {
+    const level2Rate = await settingNumber("level_2_rate", 2.5);
+    await query(
+      `insert into affiliate_commissions
+         (affiliate_id, order_id, level, rate_value, commissionable_amount, commission_amount, status)
+       select $1, $2, 2, $3, $4, $5, 'pending'
+       where not exists (
+         select 1 from affiliate_commissions where order_id = $2 and level = 2
+       )`,
+      [affiliate.referred_by_affiliate_id, input.orderId, level2Rate, commissionable, money(commissionable * (level2Rate / 100))],
+    );
+  }
+
+  if (coupon) {
+    await query(`update affiliate_coupons set usage_count = usage_count + 1 where code = $1`, [coupon.code]);
+  }
+
+  return { attributed: true, affiliateId: affiliate.id, commissionAmount };
+}
+
+export async function cancelOrderCommissions(orderId: string, reason: string) {
+  await query(
+    `update affiliate_commissions
+     set status = 'cancelled', cancelled_at = now(), reason = $2
+     where order_id = $1 and status in ('pending', 'approved')`,
+    [orderId, reason],
+  );
+  await query(`update affiliate_orders set status = 'cancelled' where order_id = $1`, [orderId]);
+}

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Cormorant, Jost } from "next/font/google";
 import Link from "next/link";
 import Nav from "@/app/components/Nav";
 import CookieBanner from "@/app/components/CookieBanner";
 import ShoppingAssistant from "@/app/components/ShoppingAssistant";
+import ReferralTracker from "@/app/components/affiliate/ReferralTracker";
 import { CartProvider } from "@/context/CartContext";
 import "./globals.css";
 
@@ -219,6 +221,9 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-paper text-ink antialiased">
         <CartProvider>
           <Nav />
+          <Suspense fallback={null}>
+            <ReferralTracker />
+          </Suspense>
           {children}
           <Footer />
           <CookieBanner />
