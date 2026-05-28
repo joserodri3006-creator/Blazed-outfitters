@@ -51,8 +51,6 @@ export function brandedEmailLayout({
   cta?: { label: string; href: string };
   secondaryCta?: { label: string; href: string };
 }) {
-  const base = publicBaseUrl();
-  const logoUrl = `${base}/bo-logo.png.webp`;
   const ctaHtml = cta
     ? `<a href="${escapeHtml(cta.href)}" style="display:inline-block;background:#1C1914;color:#EDE8DF;text-decoration:none;padding:14px 22px;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-top:20px;">${escapeHtml(cta.label)}</a>`
     : "";
@@ -65,7 +63,9 @@ export function brandedEmailLayout({
     <div style="max-width:680px;margin:0 auto;padding:32px 18px;">
       <div style="background:#E4DDD2;border:1px solid #D5CCC0;">
         <div style="padding:34px 34px 18px;text-align:center;border-bottom:1px solid #D5CCC0;">
-          <img src="${logoUrl}" alt="Blazed Outfitters" width="132" style="display:block;margin:0 auto 18px;max-width:132px;height:auto;" />
+          <div style="font-family:Georgia,serif;font-size:24px;letter-spacing:7px;text-transform:uppercase;color:#173832;margin:0 0 18px;">
+            Blazed Outfitters
+          </div>
           <div style="font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#4A6B52;">${escapeHtml(eyebrow)}</div>
         </div>
         <div style="padding:34px;">
