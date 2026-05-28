@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import CopyTextButton from "@/app/components/affiliate/CopyTextButton";
 import LinkGenerator from "@/app/components/affiliate/LinkGenerator";
 import { getCurrentUser } from "@/lib/affiliate/auth";
 import { affiliateByUserId, getAffiliateDashboard } from "@/lib/affiliate/service";
@@ -53,6 +54,7 @@ export default async function AffiliateDashboardPage() {
     `select title, description, category, file_url, thumbnail_url from affiliate_assets where status = 'active' order by created_at desc limit 8`,
   );
   const referralUrl = `${publicBaseUrl()}?ref=${affiliate.slug}`;
+  const affiliateInviteUrl = `${publicBaseUrl()}/affiliate/register?ref_aff=${affiliate.slug}`;
 
   if (affiliate.status !== "active") {
     return (
@@ -99,9 +101,27 @@ export default async function AffiliateDashboardPage() {
         <div className="grid lg:grid-cols-[1fr_1fr] gap-6">
           <div className="bg-ink text-paper p-6">
             <p className="font-body text-[10px] tracking-[0.25em] uppercase text-tan mb-3">Dein Link</p>
-            <button className="font-body text-sm break-all text-left" type="button">{referralUrl}</button>
+            <CopyTextButton label="Affiliate-Link kopieren" value={referralUrl} className="font-body text-sm break-all text-left" />
           </div>
           <LinkGenerator />
+        </div>
+
+        <div className="grid lg:grid-cols-[0.9fr_1.1fr] gap-6 bg-ink text-paper p-6">
+          <div>
+            <p className="font-body text-[10px] tracking-[0.25em] uppercase text-tan mb-3">Partner empfehlen</p>
+            <h2 className="font-heading italic text-4xl leading-none mb-4">2. Ebene ist aktiv.</h2>
+            <p className="font-body text-sm leading-relaxed text-paper/70">
+              Wenn ein neuer Affiliate ueber deinen Empfehlungslink angenommen wird, bekommst du 2,5 Prozent auf dessen qualifizierte Sales. Das wird nicht von seiner Provision abgezogen.
+            </p>
+          </div>
+          <div className="self-end">
+            <p className="font-body text-[10px] tracking-[0.2em] uppercase text-paper/50 mb-2">Affiliate-Einladungslink</p>
+            <CopyTextButton
+              label="Affiliate-Einladungslink kopieren"
+              value={affiliateInviteUrl}
+              className="w-full text-left border border-paper/30 p-4 font-body text-xs text-paper break-all hover:border-paper"
+            />
+          </div>
         </div>
 
         <div className="bg-paper2 border border-paper3 p-6">

@@ -19,6 +19,7 @@ WooCommerce ist fuer Blazed Outfitters nur noch Uebergangsinfrastruktur. Das Aff
 - Provisionsanlage ueber `/api/affiliate/order-events`
 - Admin-Freigabe, Storno und Payout-CSV
 - Level-2-Datenmodell vorbereitet, Feature Flag default `false`
+- Level-2-Provision aktivierbar: 2,5 Prozent fuer den werbenden Affiliate
 - Brevo-Mail-Abstraktion fuer Bewerbungs- und Admin-Mails
 
 ## Datenbank
@@ -28,6 +29,7 @@ Migration ausfuehren:
 ```bash
 psql "$DATABASE_URL" -f database/migrations/20260528_affiliate_system.sql
 psql "$DATABASE_URL" -f database/migrations/20260528_affiliate_status_events.sql
+psql "$DATABASE_URL" -f database/migrations/20260528_enable_level_2_affiliate.sql
 ```
 
 Erwartete Env-Variablen:
@@ -108,6 +110,26 @@ Manuell kann die Verarbeitung auch so angestossen werden:
 curl -H "Authorization: Bearer $CRON_SECRET" \
   https://blazedoutfitters.com/api/affiliate/status-events/process
 ```
+
+## Level-2-Provision
+
+Level 2 ist ueber `affiliate_settings.level_2_enabled` steuerbar. Aktivierung:
+
+```sql
+insert into affiliate_settings (key, value)
+values
+  ('level_2_enabled', 'true'::jsonb),
+  ('level_2_rate', '2.5'::jsonb)
+on conflict (key) do update set value = excluded.value;
+```
+
+Affiliates koennen neue Partner ueber diesen Link werben:
+
+```text
+/affiliate/register?ref_aff=AFFILIATE_SLUG
+```
+
+Nach Freigabe des geworbenen Affiliates wird bei dessen Sales automatisch eine Level-2-Provision erzeugt.
 
 ## Aktuelle WooCommerce-Uebergangsbruecke
 
