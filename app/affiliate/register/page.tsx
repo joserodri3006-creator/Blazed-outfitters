@@ -94,6 +94,12 @@ export default async function AffiliateRegisterPage({
                 Bereits Partner?
               </Link>
             </div>
+            <Link
+              href="/affiliate-agb"
+              className="mt-5 inline-flex font-body text-[10px] tracking-[0.22em] uppercase text-paper/65 underline underline-offset-4 transition-colors hover:text-paper"
+            >
+              Affiliate-Geschäftsbedingungen lesen
+            </Link>
           </div>
 
           <div className="mt-14 grid max-w-3xl grid-cols-3 border-y border-paper/25 py-5">
@@ -215,6 +221,12 @@ export default async function AffiliateRegisterPage({
             <p className="font-body text-sm leading-relaxed text-ink3 mb-8">
               Wir starten mit einem kleinen Kreis an Partnern. Wenn dein Stil, deine Community und unsere Haltung zusammenpassen, bekommst du Zugang zum Dashboard.
             </p>
+            <Link
+              href="/affiliate-agb"
+              className="mb-7 inline-flex font-body text-xs tracking-[0.18em] uppercase text-sage underline underline-offset-4 hover:text-ink"
+            >
+              Affiliate-Geschäftsbedingungen
+            </Link>
             <div className="space-y-4">
               {FAQ.map((item) => (
                 <details key={item.question} className="border-t border-paper3 py-4">

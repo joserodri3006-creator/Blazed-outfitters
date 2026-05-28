@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from "react";
+import Link from "next/link";
 
 const initial = {
   firstName: "",
@@ -95,11 +96,23 @@ export default function AffiliateRegisterForm({ referrerSlug }: { referrerSlug?:
       </label>
       <label className="md:col-span-2 flex gap-3 items-start font-body text-xs text-ink3">
         <input type="checkbox" checked={form.acceptTerms} onChange={(e) => update("acceptTerms", e.target.checked)} className="mt-1" />
-        Ich akzeptiere die Affiliate-Bedingungen.
+        <span>
+          Ich akzeptiere die{" "}
+          <Link href="/affiliate-agb" className="underline underline-offset-2 hover:text-ink">
+            Affiliate-Geschäftsbedingungen
+          </Link>
+          .
+        </span>
       </label>
       <label className="md:col-span-2 flex gap-3 items-start font-body text-xs text-ink3">
         <input type="checkbox" checked={form.acceptPrivacy} onChange={(e) => update("acceptPrivacy", e.target.checked)} className="mt-1" />
-        Ich akzeptiere die Datenschutzbestimmungen.
+        <span>
+          Ich akzeptiere die{" "}
+          <Link href="/datenschutz" className="underline underline-offset-2 hover:text-ink">
+            Datenschutzbestimmungen
+          </Link>
+          .
+        </span>
       </label>
       {message && <p className="md:col-span-2 font-body text-sm text-sage">{message}</p>}
       <button
