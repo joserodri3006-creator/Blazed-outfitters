@@ -95,9 +95,9 @@ Storno/Refund/Retoure:
 ## Direkte Statusaenderungen in Supabase
 
 Wenn ein Affiliate direkt in Supabase von `pending` auf `active` oder `rejected` gesetzt wird,
-legt ein Datenbank-Trigger in `affiliate_email_events` ein E-Mail-Event an. Vercel ruft alle
-5 Minuten `/api/affiliate/status-events/process` auf und versendet daraus die Freigabe- oder
-Ablehnungs-Mail.
+legt ein Datenbank-Trigger in `affiliate_email_events` ein E-Mail-Event an. Vercel ruft im
+Hobby-Plan einmal taeglich `/api/affiliate/status-events/process` auf und versendet daraus die
+Freigabe- oder Ablehnungs-Mail.
 
 Dafuer erforderlich:
 
@@ -111,6 +111,10 @@ Manuell kann die Verarbeitung auch so angestossen werden:
 curl -H "Authorization: Bearer $CRON_SECRET" \
   https://blazedoutfitters.com/api/affiliate/status-events/process
 ```
+
+Hinweis: Vercel Hobby erlaubt keine Cron Jobs mehrmals pro Tag. Fuer nahezu sofortige Status-Mails
+entweder auf Pro upgraden und den Cron wieder auf `*/5 * * * *` stellen oder den Endpoint nach
+manuellen DB-Freigaben selbst ausloesen.
 
 ## Level-2-Provision
 
