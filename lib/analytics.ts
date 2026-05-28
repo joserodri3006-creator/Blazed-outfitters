@@ -63,3 +63,7 @@ export function trackNewsletterSignup() {
 export function trackSearch(term: string) {
   push('search', { search_term: term });
 }
+
+export function trackEvent(name: string, params: Record<string, unknown> = {}) {
+  push(name, params);
+}

@@ -1,31 +1,65 @@
 import Image from 'next/image';
-import Link from 'next/link';
-import { getProductsFiltered } from '@/lib/woocommerce';
+import { getProductsByTag, getProductsFiltered } from '@/lib/woocommerce';
+import type { WooProduct } from '@/lib/woocommerce';
+import RelatedProductLink from './RelatedProductLink';
+
+function getRelatedTagSlugs(tagSlugs: string[], catSlugs: string[]): string[] {
+  const all = [...tagSlugs, ...catSlugs].join(' ').toLowerCase();
+  if (/t-shirt|shirt/.test(all)) return ['hoodie', 'cap'];
+  if (/hoodie|pullover/.test(all)) return ['t-shirt', 'cap'];
+  if (/jasis|collab/.test(all)) return ['jasis-drama', 'collab'];
+  if (/event|limited/.test(all)) return ['limited', 'event'];
+  return [];
+}
 
 export default async function RelatedProducts({
   currentSlug,
   currentCategory,
+  productTagSlugs = [],
+  productCategorySlugs = [],
 }: {
   currentSlug: string;
   currentCategory?: string;
+  productTagSlugs?: string[];
+  productCategorySlugs?: string[];
 }) {
-  const { products } = await getProductsFiltered({
-    per_page: 10,
-    orderby: 'popularity',
-    order: 'desc',
-  }).catch(() => ({ products: [], total: 0 }));
+  const targetTags = getRelatedTagSlugs(productTagSlugs, productCategorySlugs);
 
-  const filtered = products.filter((p) => p.slug !== currentSlug);
-  const related = currentCategory
-    ? [
-        ...filtered.filter((p) =>
-          p.categories.some((c) => c.name === currentCategory)
-        ),
-        ...filtered.filter(
-          (p) => !p.categories.some((c) => c.name === currentCategory)
-        ),
-      ].slice(0, 3)
-    : filtered.slice(0, 3);
+  let related: WooProduct[] = [];
+
+  if (targetTags.length > 0) {
+    const tagResults = await Promise.all(
+      targetTags.map((tag) => getProductsByTag(tag).catch(() => [] as WooProduct[]))
+    );
+    const seen = new Set<string>();
+    for (const p of tagResults.flat()) {
+      if (seen.has(p.slug) || p.slug === currentSlug) continue;
+      seen.add(p.slug);
+      related.push(p);
+    }
+  }
+
+  if (related.length < 3) {
+    const { products } = await getProductsFiltered({
+      per_page: 10,
+      orderby: 'popularity',
+      order: 'desc',
+    }).catch(() => ({ products: [], total: 0 }));
+
+    const seen = new Set(related.map((p) => p.slug));
+    seen.add(currentSlug);
+
+    const fallback = currentCategory
+      ? [
+          ...products.filter((p) => !seen.has(p.slug) && p.categories.some((c) => c.name === currentCategory)),
+          ...products.filter((p) => !seen.has(p.slug) && !p.categories.some((c) => c.name === currentCategory)),
+        ]
+      : products.filter((p) => !seen.has(p.slug));
+
+    related = [...related, ...fallback].slice(0, 3);
+  } else {
+    related = related.slice(0, 3);
+  }
 
   if (related.length === 0) return null;
 
@@ -35,18 +69,24 @@ export default async function RelatedProducts({
         className="text-[10px] tracking-[0.5em] uppercase text-ink/30 mb-3"
         style={{ fontFamily: 'var(--font-col-body)' }}
       >
-        Complete the Fit
+        Passt dazu
       </p>
       <h2
         className="text-[clamp(1.5rem,3vw,2.5rem)] font-extrabold text-ink leading-none mb-10"
         style={{ fontFamily: 'var(--font-col-heading)' }}
       >
-        Passt dazu
+        Das könnte dir gefallen
       </h2>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
         {related.map((p) => (
-          <Link key={p.slug} href={`/shop/${p.slug}`} className="group block">
+          <RelatedProductLink
+            key={p.slug}
+            href={`/shop/${p.slug}`}
+            fromSlug={currentSlug}
+            toSlug={p.slug}
+            className="group block"
+          >
             <div className="mb-4 transition-[filter] duration-300 group-hover:drop-shadow-[4px_4px_0_rgba(200,240,48,0.3)]">
               <div
                 className="relative aspect-square bg-paper3 overflow-hidden"
@@ -91,7 +131,7 @@ export default async function RelatedProducts({
             <p className="font-body text-sm font-semibold text-sage">
               {p.price ? `€${p.price}` : '—'}
             </p>
-          </Link>
+          </RelatedProductLink>
         ))}
       </div>
     </section>

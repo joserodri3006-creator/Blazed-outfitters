@@ -78,7 +78,12 @@ export default async function ProductPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <ProductDetail product={product} />
-      <RelatedProducts currentSlug={slug} currentCategory={product.categories[0]?.name} />
+      <RelatedProducts
+        currentSlug={slug}
+        currentCategory={product.categories[0]?.name}
+        productTagSlugs={product.tags.map((t) => t.slug)}
+        productCategorySlugs={product.categories.map((c) => c.slug)}
+      />
     </>
   );
 }
