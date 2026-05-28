@@ -152,6 +152,8 @@ export async function POST(request: NextRequest) {
     metadata: {
       ...(wcOrderId ? { woo_order_id: String(wcOrderId) } : {}),
       ...(sbMeta    ? { sb_items: sbMeta }                : {}),
+      customer_name:  `${billing.first_name} ${billing.last_name}`.trim(),
+      customer_email: billing.email,
     },
     receipt_email: billing.email,
   });

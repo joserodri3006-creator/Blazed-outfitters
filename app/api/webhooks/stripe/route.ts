@@ -1,6 +1,289 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 
+/* ── Types ────────────────────────────────────────────────────────────── */
+
+interface SbItem {
+  name: string;
+  qty: number;
+  price: string;
+  size?: string;
+}
+
+/* ── Helpers ──────────────────────────────────────────────────────────── */
+
+function esc(s: string): string {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function euroTotal(items: SbItem[]): string {
+  return items
+    .reduce((sum, i) => sum + parseFloat(i.price || "0") * (i.qty || 1), 0)
+    .toFixed(2);
+}
+
+/* ── Email templates ──────────────────────────────────────────────────── */
+
+function customerEmailHtml(name: string, items: SbItem[], total: string): string {
+  const firstName = esc(name.split(" ")[0] || name || "");
+
+  const rows = items.map(
+    (i) => `
+    <tr>
+      <td style="padding:14px 0;border-bottom:1px solid #e0d9cf;font-size:14px;color:#1C1914">
+        <strong>${esc(i.name)}</strong>
+        ${i.size ? `<br><span style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:0.1em">Größe: ${esc(i.size)}</span>` : ""}
+      </td>
+      <td style="padding:14px 8px;border-bottom:1px solid #e0d9cf;text-align:center;font-size:13px;color:#888;white-space:nowrap">${i.qty}&thinsp;&times;</td>
+      <td style="padding:14px 0;border-bottom:1px solid #e0d9cf;text-align:right;font-size:14px;font-weight:700;color:#1C1914;white-space:nowrap">
+        &euro;${(parseFloat(i.price || "0") * (i.qty || 1)).toFixed(2)}
+      </td>
+    </tr>`
+  ).join("");
+
+  return `<!DOCTYPE html>
+<html lang="de">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deine Blazed Outfitters Bestellung</title></head>
+<body style="margin:0;padding:24px 0;background:#d5ccc0;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif">
+<table width="100%" cellpadding="0" cellspacing="0" role="presentation">
+<tr><td align="center">
+<table width="600" cellpadding="0" cellspacing="0" role="presentation" style="max-width:600px;width:100%">
+
+  <!-- Header -->
+  <tr><td style="background:#1C1914;padding:36px 44px 28px">
+    <p style="margin:0 0 10px;color:#c8f030;font-size:10px;letter-spacing:0.45em;text-transform:uppercase;font-weight:600">Stay Blazed. Stay Low.</p>
+    <h1 style="margin:0;color:#f5f0e8;font-size:26px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase">Blazed Outfitters</h1>
+  </td></tr>
+
+  <!-- Confirmation message -->
+  <tr><td style="background:#1C1914;padding:0 44px 40px">
+    <table width="100%" cellpadding="0" cellspacing="0"><tr><td style="border-top:1px solid rgba(245,240,232,0.08);padding-top:28px">
+      <p style="margin:0 0 8px;color:rgba(245,240,232,0.4);font-size:10px;letter-spacing:0.4em;text-transform:uppercase">Bestellbestätigung</p>
+      <h2 style="margin:0 0 14px;color:#f5f0e8;font-size:22px;font-weight:700;line-height:1.35">Danke für deine Bestellung${firstName ? `, ${firstName}` : ""}.</h2>
+      <p style="margin:0;color:rgba(245,240,232,0.55);font-size:14px;line-height:1.75">
+        Deine Bestellung ist eingegangen und wird bearbeitet.<br>
+        Du erhältst eine weitere Nachricht, sobald dein Paket unterwegs ist.
+      </p>
+    </td></tr></table>
+  </td></tr>
+
+  <!-- Order items -->
+  <tr><td style="background:#f5f0e8;padding:40px 44px 0">
+    <p style="margin:0 0 20px;font-size:10px;letter-spacing:0.4em;text-transform:uppercase;color:#1C1914;font-weight:700">Deine Bestellung</p>
+    <table width="100%" cellpadding="0" cellspacing="0">
+      ${rows}
+    </table>
+    <table width="100%" cellpadding="0" cellspacing="0" style="margin-top:20px;border-top:2px solid #1C1914">
+      <tr>
+        <td style="padding-top:16px;font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:#888;font-weight:600">Gesamt</td>
+        <td style="padding-top:16px;text-align:right;font-size:26px;font-weight:800;color:#1C1914">&euro;${esc(total)}</td>
+      </tr>
+    </table>
+  </td></tr>
+
+  <!-- Spacer -->
+  <tr><td style="background:#f5f0e8;padding:0 44px 32px"><div style="height:1px"></div></td></tr>
+
+  <!-- Shipping info -->
+  <tr><td style="background:#1C1914;padding:28px 44px">
+    <p style="margin:0 0 10px;color:#c8f030;font-size:10px;letter-spacing:0.4em;text-transform:uppercase;font-weight:600">Versand &amp; Lieferung</p>
+    <p style="margin:0;color:rgba(245,240,232,0.65);font-size:14px;line-height:1.75">
+      Kostenloser Versand in Deutschland<br>
+      Lieferzeit: 4&ndash;7 Werktage
+    </p>
+  </td></tr>
+
+  <!-- Returns -->
+  <tr><td style="background:#f5f0e8;padding:24px 44px;border-bottom:1px solid #e0d9cf">
+    <p style="margin:0;font-size:13px;color:#666;line-height:1.7">
+      <strong style="color:#1C1914">30 Tage Rückgaberecht.</strong>
+      Du kannst deine Bestellung innerhalb von 30 Tagen zurückgeben.
+      Die Rücksendekosten trägt der Käufer.
+    </p>
+  </td></tr>
+
+  <!-- Contact -->
+  <tr><td style="background:#f5f0e8;padding:20px 44px">
+    <p style="margin:0;font-size:13px;color:#666">
+      Fragen? Schreib uns:
+      <a href="mailto:info@blazedoutfitters.com" style="color:#4A6B52;font-weight:600;text-decoration:none">info@blazedoutfitters.com</a>
+    </p>
+  </td></tr>
+
+  <!-- Footer -->
+  <tr><td style="background:#1C1914;padding:28px 44px">
+    <p style="margin:0;color:rgba(245,240,232,0.25);font-size:11px;line-height:1.6;letter-spacing:0.04em">
+      &copy; 2026 Blazed Outfitters &middot; R&amp;C Lifestyle UG (haftungsbeschr&auml;nkt) &middot; Frankfurt am Main
+    </p>
+  </td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>`;
+}
+
+function internalEmailHtml(
+  buyerEmail: string,
+  buyerName: string,
+  items: SbItem[],
+  total: string,
+  intentId: string
+): string {
+  const now = new Date().toLocaleString("de-DE", {
+    timeZone: "Europe/Berlin",
+    dateStyle: "short",
+    timeStyle: "short",
+  });
+
+  const rows = items.map(
+    (i) => `
+    <tr style="border-bottom:1px solid #eee">
+      <td style="padding:10px 12px;font-size:14px">${esc(i.name)}</td>
+      <td style="padding:10px 12px;font-size:13px;color:#666">${i.size ? esc(i.size) : "—"}</td>
+      <td style="padding:10px 12px;font-size:13px;text-align:center">${i.qty}</td>
+      <td style="padding:10px 12px;font-size:14px;text-align:right;font-weight:700">
+        &euro;${(parseFloat(i.price || "0") * (i.qty || 1)).toFixed(2)}
+      </td>
+    </tr>`
+  ).join("");
+
+  return `<div style="font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;max-width:600px;margin:0 auto">
+
+  <div style="background:#0a0a0f;padding:22px 32px">
+    <p style="margin:0 0 6px;color:#c8f030;font-size:11px;letter-spacing:0.3em;text-transform:uppercase">Blazed Outfitters</p>
+    <h1 style="margin:0;color:#f5f0e8;font-size:18px;font-weight:700">Neue Bestellung eingegangen</h1>
+  </div>
+
+  <div style="background:#f9f9f9;padding:28px 32px">
+    <table cellpadding="0" cellspacing="0" style="width:100%;font-size:13px;margin-bottom:24px">
+      <tr><td style="padding:5px 0;color:#666;width:130px;vertical-align:top">Käufer</td>
+          <td style="padding:5px 0;font-weight:600">${esc(buyerName || "—")}</td></tr>
+      <tr><td style="padding:5px 0;color:#666;vertical-align:top">E-Mail</td>
+          <td style="padding:5px 0"><a href="mailto:${esc(buyerEmail)}" style="color:#4A6B52">${esc(buyerEmail)}</a></td></tr>
+      <tr><td style="padding:5px 0;color:#666;vertical-align:top">Betrag</td>
+          <td style="padding:5px 0;font-size:18px;font-weight:800;color:#1C1914">&euro;${esc(total)}</td></tr>
+      <tr><td style="padding:5px 0;color:#666;vertical-align:top">Zeitpunkt</td>
+          <td style="padding:5px 0">${now}</td></tr>
+      <tr><td style="padding:5px 0;color:#666;vertical-align:top">Stripe PI</td>
+          <td style="padding:5px 0;font-family:monospace;font-size:12px;color:#555">${esc(intentId)}</td></tr>
+    </table>
+
+    <table cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse">
+      <thead>
+        <tr style="background:#1C1914">
+          <th style="padding:10px 12px;text-align:left;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#f5f0e8;font-weight:600">Produkt</th>
+          <th style="padding:10px 12px;text-align:left;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#f5f0e8;font-weight:600">Größe</th>
+          <th style="padding:10px 12px;text-align:center;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#f5f0e8;font-weight:600">Menge</th>
+          <th style="padding:10px 12px;text-align:right;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#f5f0e8;font-weight:600">Preis</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+
+    <table cellpadding="0" cellspacing="0" width="100%" style="border-top:2px solid #1C1914;margin-top:2px">
+      <tr>
+        <td style="padding-top:12px;font-size:13px;color:#666">Gesamt</td>
+        <td style="padding-top:12px;text-align:right;font-size:18px;font-weight:800;color:#1C1914">&euro;${esc(total)}</td>
+      </tr>
+    </table>
+  </div>
+
+  <div style="background:#1C1914;padding:18px 32px">
+    <a href="mailto:${esc(buyerEmail)}" style="color:#c8f030;font-size:12px;letter-spacing:0.15em;text-decoration:none;text-transform:uppercase">
+      &rarr; Käufer antworten
+    </a>
+  </div>
+
+</div>`;
+}
+
+/* ── Brevo sender ─────────────────────────────────────────────────────── */
+
+async function sendBrevoEmail(opts: {
+  to: { email: string; name?: string };
+  subject: string;
+  html: string;
+}) {
+  const apiKey = process.env.BREVO_API_KEY;
+  if (!apiKey) {
+    console.warn("[webhook] BREVO_API_KEY not set — skipping email to", opts.to.email);
+    return;
+  }
+  const sender = process.env.BREVO_SENDER_EMAIL ?? "info@blazedoutfitters.com";
+
+  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "api-key": apiKey },
+    body: JSON.stringify({
+      sender: { name: "Blazed Outfitters", email: sender },
+      to: [opts.to],
+      subject: opts.subject,
+      htmlContent: opts.html,
+    }),
+  });
+
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    console.error("[webhook] Brevo error sending to", opts.to.email, res.status, JSON.stringify(body));
+  } else {
+    console.log("[webhook] Email sent to", opts.to.email);
+  }
+}
+
+/* ── Supabase order creation ──────────────────────────────────────────── */
+
+async function createSupabaseOrder(
+  email: string,
+  name: string,
+  items: SbItem[],
+  total: string,
+  intentId: string
+) {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_KEY ?? process.env.SUPABASE_ANON_KEY;
+  if (!url || !key) {
+    console.warn("[webhook] Supabase not configured — skipping order creation");
+    return;
+  }
+
+  const res = await fetch(`${url}/rest/v1/orders`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      Prefer: "return=minimal",
+    },
+    body: JSON.stringify({
+      venture: "blazed_outfitters",
+      customer_email: email,
+      customer_name: name || null,
+      items,
+      total: parseFloat(total),
+      currency: "EUR",
+      status: "paid",
+      stripe_payment_intent_id: intentId,
+      source: "founder_os",
+    }),
+  });
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    console.error("[webhook] Supabase order insert failed:", res.status, body);
+  } else {
+    console.log(`[webhook] Supabase order created — PI: ${intentId}`);
+  }
+}
+
+/* ── Webhook handler ──────────────────────────────────────────────────── */
+
 export async function POST(request: NextRequest) {
   const stripeKey = process.env.STRIPE_SECRET_KEY;
   if (!stripeKey) {
@@ -31,40 +314,76 @@ export async function POST(request: NextRequest) {
 
   if (event.type === "payment_intent.succeeded") {
     const intent = event.data.object as Stripe.PaymentIntent;
-    const orderId = intent.metadata?.woo_order_id;
+    const wooOrderId   = intent.metadata?.woo_order_id;
+    const sbItemsRaw   = intent.metadata?.sb_items;
+    const customerEmail = intent.receipt_email ?? intent.metadata?.customer_email ?? "";
+    const customerName  = intent.metadata?.customer_name ?? "";
 
-    if (!orderId) {
-      console.warn("[webhook] payment_intent.succeeded — no woo_order_id in metadata");
-      return NextResponse.json({ received: true });
+    /* ── 1. Fulfil Supabase / Founder OS items ── */
+    if (sbItemsRaw) {
+      let sbItems: SbItem[] = [];
+      try {
+        sbItems = JSON.parse(sbItemsRaw) as SbItem[];
+      } catch {
+        console.error("[webhook] Failed to parse sb_items JSON:", sbItemsRaw);
+      }
+
+      if (sbItems.length > 0 && customerEmail) {
+        const sbTotal = euroTotal(sbItems);
+
+        // Fire all three tasks in parallel; never let one failure abort the others
+        const results = await Promise.allSettled([
+          sendBrevoEmail({
+            to: { email: customerEmail, name: customerName || undefined },
+            subject: "Deine Blazed Outfitters Bestellung ✓",
+            html: customerEmailHtml(customerName, sbItems, sbTotal),
+          }),
+          sendBrevoEmail({
+            to: { email: "info@blazedoutfitters.com", name: "Blazed Outfitters" },
+            subject: `Neue Bestellung — ${customerName || customerEmail} — €${sbTotal}`,
+            html: internalEmailHtml(customerEmail, customerName, sbItems, sbTotal, intent.id),
+          }),
+          createSupabaseOrder(customerEmail, customerName, sbItems, sbTotal, intent.id),
+        ]);
+
+        results.forEach((r, i) => {
+          if (r.status === "rejected") {
+            console.error(`[webhook] Fulfillment task ${i} failed:`, r.reason);
+          }
+        });
+      }
     }
 
-    const wooUrl    = process.env.WOOCOMMERCE_URL;
-    const wooKey    = process.env.WOOCOMMERCE_KEY;
-    const wooSecret = process.env.WOOCOMMERCE_SECRET;
+    /* ── 2. Update WooCommerce order status ── */
+    if (wooOrderId) {
+      const wooUrl    = process.env.WOOCOMMERCE_URL;
+      const wooKey    = process.env.WOOCOMMERCE_KEY;
+      const wooSecret = process.env.WOOCOMMERCE_SECRET;
 
-    if (!wooUrl || !wooKey || !wooSecret) {
-      console.error("[webhook] WooCommerce env vars missing");
-      return NextResponse.json({ error: "WooCommerce not configured" }, { status: 500 });
+      if (!wooUrl || !wooKey || !wooSecret) {
+        console.error("[webhook] WooCommerce env vars missing");
+        return NextResponse.json({ error: "WooCommerce not configured" }, { status: 500 });
+      }
+
+      const auth = `Basic ${Buffer.from(`${wooKey}:${wooSecret}`).toString("base64")}`;
+      const res  = await fetch(`${wooUrl}/wp-json/wc/v3/orders/${wooOrderId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Authorization: auth },
+        body: JSON.stringify({ status: "processing", transaction_id: intent.id }),
+        cache: "no-store",
+      });
+
+      if (!res.ok) {
+        console.error("[webhook] Failed to update WooCommerce order", wooOrderId, res.status, await res.text());
+        return NextResponse.json({ error: "WooCommerce update failed" }, { status: 502 });
+      }
+
+      console.log(`[webhook] WooCommerce order ${wooOrderId} → processing (PI: ${intent.id})`);
     }
 
-    const auth = `Basic ${Buffer.from(`${wooKey}:${wooSecret}`).toString("base64")}`;
-
-    const res = await fetch(`${wooUrl}/wp-json/wc/v3/orders/${orderId}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json", Authorization: auth },
-      body: JSON.stringify({
-        status: "processing",
-        transaction_id: intent.id,
-      }),
-      cache: "no-store",
-    });
-
-    if (!res.ok) {
-      console.error("[webhook] Failed to update WooCommerce order", orderId, res.status, await res.text());
-      return NextResponse.json({ error: "WooCommerce update failed" }, { status: 502 });
+    if (!wooOrderId && !sbItemsRaw) {
+      console.warn("[webhook] payment_intent.succeeded — no woo_order_id or sb_items in metadata, PI:", intent.id);
     }
-
-    console.log(`[webhook] Order ${orderId} → processing (payment_intent: ${intent.id})`);
   }
 
   return NextResponse.json({ received: true });
