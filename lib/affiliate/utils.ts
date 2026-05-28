@@ -56,3 +56,20 @@ export function money(value: number) {
 export function publicBaseUrl() {
   return (process.env.NEXT_PUBLIC_SITE_URL ?? "https://blazedoutfitters.com").replace(/\/+$/, "");
 }
+
+export function escapeHtml(value: unknown) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+export function affiliateDecisionToken(affiliateId: string) {
+  return hashWithSecret(`affiliate-decision:${affiliateId}`);
+}
+
+export function verifyAffiliateDecisionToken(affiliateId: string, token: string) {
+  return token === affiliateDecisionToken(affiliateId);
+}

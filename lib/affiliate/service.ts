@@ -1,6 +1,7 @@
 import { query } from "@/lib/db";
 import { createCustomerAccount } from "@/lib/affiliate/auth";
-import { couponFromName, hashWithSecret, money, publicBaseUrl, slugify } from "@/lib/affiliate/utils";
+import { affiliateDecisionToken, couponFromName, hashWithSecret, money, publicBaseUrl, slugify } from "@/lib/affiliate/utils";
+import { affiliateApprovedEmail, affiliateRejectedEmail, sendBrevoEmail } from "@/lib/affiliate/email";
 import type { AffiliateProfile } from "@/lib/affiliate/types";
 
 export async function settingNumber(key: string, fallback: number) {
@@ -38,14 +39,29 @@ export async function registerAffiliate(input: {
   notes?: string;
   referrerSlug?: string;
 }) {
+  const normalizedEmail = input.email.toLowerCase().trim();
+  const baseSlug = slugify(input.displayName || `${input.firstName}-${input.lastName}`) || `affiliate-${Date.now()}`;
+  const existing = await query<{ type: string }>(
+    `select 'email' type from affiliates where lower(email) = lower($1)
+     union all
+     select 'slug' type from affiliates where slug = $2
+     limit 1`,
+    [normalizedEmail, baseSlug],
+  );
+  if (existing.rows[0]?.type === "email") {
+    throw new Error("Für diese E-Mail-Adresse liegt bereits eine Affiliate-Bewerbung vor. Bitte logge dich ein oder kontaktiere uns, falls du etwas ändern möchtest.");
+  }
+  if (existing.rows[0]?.type === "slug") {
+    throw new Error("Dieser Affiliate-Name ist bereits vergeben. Bitte wähle einen anderen Anzeigenamen.");
+  }
+
   const user = await createCustomerAccount({
-    email: input.email,
+    email: normalizedEmail,
     password: input.password,
     firstName: input.firstName,
     lastName: input.lastName,
     role: "affiliate",
   });
-  const baseSlug = slugify(input.displayName || `${input.firstName}-${input.lastName}`) || `affiliate-${Date.now()}`;
   const slug = await uniqueValue("affiliates", "slug", baseSlug);
   const code = await uniqueValue("affiliates", "affiliate_code", slug.toUpperCase().replace(/-/g, ""));
   const coupon = await uniqueValue("affiliate_coupons", "code", couponFromName(input.displayName));
@@ -69,7 +85,7 @@ export async function registerAffiliate(input: {
       input.firstName,
       input.lastName,
       input.displayName,
-      input.email.toLowerCase(),
+      normalizedEmail,
       input.mainChannel,
       input.socialUrl || null,
       input.websiteUrl || null,
@@ -91,6 +107,59 @@ export async function registerAffiliate(input: {
   );
 
   return affiliate.rows[0];
+}
+
+export async function affiliateById(id: string) {
+  const res = await query<AffiliateProfile & Record<string, unknown>>(`select * from affiliates where id = $1`, [id]);
+  return res.rows[0] ?? null;
+}
+
+export function affiliateDecisionLinks(affiliateId: string) {
+  const token = affiliateDecisionToken(affiliateId);
+  const base = publicBaseUrl();
+  return {
+    approve: `${base}/admin/affiliate-decision/${affiliateId}?decision=active&token=${token}`,
+    reject: `${base}/admin/affiliate-decision/${affiliateId}?decision=rejected&token=${token}`,
+  };
+}
+
+export async function updateAffiliateDecision(input: {
+  id: string;
+  status: "active" | "rejected" | "suspended" | "inactive" | "pending";
+  note?: string;
+  notify?: boolean;
+}) {
+  const res = await query<AffiliateProfile>(
+    `update affiliates
+     set status = $2,
+         notes = case
+           when $3::text is null or $3::text = '' then notes
+           when notes is null or notes = '' then $3::text
+           else notes || E'\n\n' || $3::text
+         end,
+         approved_at = case when $2 = 'active' and approved_at is null then now() else approved_at end,
+         suspended_at = case when $2 = 'suspended' then now() else suspended_at end,
+         updated_at = now()
+     where id = $1
+     returning *`,
+    [input.id, input.status, input.note || null],
+  );
+  const affiliate = res.rows[0];
+  if (!affiliate) return null;
+
+  if (input.notify !== false && (input.status === "active" || input.status === "rejected")) {
+    await sendBrevoEmail({
+      to: [{ email: affiliate.email, name: affiliate.display_name }],
+      subject: input.status === "active"
+        ? "Deine Blazed Affiliate-Bewerbung wurde freigegeben"
+        : "Update zu deiner Blazed Affiliate-Bewerbung",
+      htmlContent: input.status === "active"
+        ? affiliateApprovedEmail(affiliate, input.note)
+        : affiliateRejectedEmail(affiliate, input.note),
+    });
+  }
+
+  return affiliate;
 }
 
 export async function affiliateByUserId(userId: string) {

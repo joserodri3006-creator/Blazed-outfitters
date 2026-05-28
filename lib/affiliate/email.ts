@@ -1,3 +1,6 @@
+import { escapeHtml, publicBaseUrl } from "@/lib/affiliate/utils";
+import type { AffiliateProfile } from "@/lib/affiliate/types";
+
 interface BrevoEmail {
   to: { email: string; name?: string }[];
   subject: string;
@@ -31,4 +34,129 @@ export async function sendBrevoEmail(message: BrevoEmail) {
     throw new Error(`Brevo email failed: ${res.status} ${body}`);
   }
   return res.json();
+}
+
+export function brandedEmailLayout({
+  eyebrow,
+  title,
+  intro,
+  body,
+  cta,
+  secondaryCta,
+}: {
+  eyebrow: string;
+  title: string;
+  intro: string;
+  body: string;
+  cta?: { label: string; href: string };
+  secondaryCta?: { label: string; href: string };
+}) {
+  const base = publicBaseUrl();
+  const logoUrl = `${base}/bo-logo.png.webp`;
+  const ctaHtml = cta
+    ? `<a href="${escapeHtml(cta.href)}" style="display:inline-block;background:#1C1914;color:#EDE8DF;text-decoration:none;padding:14px 22px;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-top:20px;">${escapeHtml(cta.label)}</a>`
+    : "";
+  const secondaryHtml = secondaryCta
+    ? `<a href="${escapeHtml(secondaryCta.href)}" style="display:inline-block;color:#6B6358;text-decoration:underline;text-underline-offset:4px;font-size:13px;margin-left:16px;margin-top:20px;">${escapeHtml(secondaryCta.label)}</a>`
+    : "";
+
+  return `
+  <div style="margin:0;padding:0;background:#EDE8DF;color:#1C1914;font-family:Jost,Arial,sans-serif;">
+    <div style="max-width:680px;margin:0 auto;padding:32px 18px;">
+      <div style="background:#E4DDD2;border:1px solid #D5CCC0;">
+        <div style="padding:34px 34px 18px;text-align:center;border-bottom:1px solid #D5CCC0;">
+          <img src="${logoUrl}" alt="Blazed Outfitters" width="132" style="display:block;margin:0 auto 18px;max-width:132px;height:auto;" />
+          <div style="font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#4A6B52;">${escapeHtml(eyebrow)}</div>
+        </div>
+        <div style="padding:34px;">
+          <h1 style="font-family:Georgia,serif;font-weight:400;font-style:italic;font-size:38px;line-height:1.05;margin:0 0 18px;color:#1C1914;">${escapeHtml(title)}</h1>
+          <p style="font-size:15px;line-height:1.75;color:#6B6358;margin:0 0 22px;">${escapeHtml(intro)}</p>
+          ${body}
+          <div>${ctaHtml}${secondaryHtml}</div>
+        </div>
+        <div style="padding:20px 34px;border-top:1px solid #D5CCC0;color:#6B6358;font-size:11px;line-height:1.6;">
+          Blazed Outfitters · R&amp;C Lifestyle UG (haftungsbeschränkt) · Frankfurt am Main
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+export function affiliateReceivedEmail(affiliate: AffiliateProfile) {
+  return brandedEmailLayout({
+    eyebrow: "Bewerbung erhalten",
+    title: "Danke fuer deine Bewerbung.",
+    intro: `Hey ${affiliate.first_name}, wir haben deine Bewerbung fuer das Blazed Partnerprogramm erhalten und pruefen dein Profil sorgfaeltig.`,
+    body: `
+      <p style="font-size:14px;line-height:1.75;color:#6B6358;margin:0 0 14px;">Wenn es passt, bekommst du Zugang zu deinem Affiliate-Portal, deinem persoenlichen Link und deinem Rabattcode.</p>
+      <p style="font-size:14px;line-height:1.75;color:#6B6358;margin:0;">Bis dahin kannst du gerne noch einmal in die aktuelle Kollektion schauen und ein Gefuehl dafuer bekommen, welche Pieces zu deiner Community passen.</p>
+    `,
+    cta: { label: "Zum Shop", href: `${publicBaseUrl()}/shop` },
+    secondaryCta: { label: "Affiliate-Seite ansehen", href: `${publicBaseUrl()}/affiliates` },
+  });
+}
+
+export function affiliateApprovedEmail(affiliate: AffiliateProfile, note?: string) {
+  return brandedEmailLayout({
+    eyebrow: "Bewerbung freigegeben",
+    title: "Willkommen im Blazed Partnerprogramm.",
+    intro: `Hey ${affiliate.first_name}, deine Affiliate-Bewerbung wurde freigegeben. Dein Portal ist jetzt aktiv.`,
+    body: `
+      ${note ? `<p style="font-size:14px;line-height:1.75;color:#6B6358;margin:0 0 14px;"><strong style="color:#1C1914;">Notiz:</strong> ${escapeHtml(note)}</p>` : ""}
+      <p style="font-size:14px;line-height:1.75;color:#6B6358;margin:0;">Im Portal findest du deinen Referral-Link, deinen Rabattcode und deine Kennzahlen.</p>
+    `,
+    cta: { label: "Affiliate Portal öffnen", href: `${publicBaseUrl()}/affiliate/dashboard` },
+  });
+}
+
+export function affiliateRejectedEmail(affiliate: AffiliateProfile, note?: string) {
+  return brandedEmailLayout({
+    eyebrow: "Bewerbung geprueft",
+    title: "Danke fuer dein Interesse.",
+    intro: `Hey ${affiliate.first_name}, danke fuer deine Bewerbung beim Blazed Partnerprogramm. Wir koennen dein Profil aktuell leider nicht freigeben.`,
+    body: `
+      ${note ? `<p style="font-size:14px;line-height:1.75;color:#6B6358;margin:0 0 14px;"><strong style="color:#1C1914;">Notiz:</strong> ${escapeHtml(note)}</p>` : ""}
+      <p style="font-size:14px;line-height:1.75;color:#6B6358;margin:0;">Das ist keine Bewertung deiner Arbeit. Wir starten bewusst kuratiert und oeffnen das Programm Schritt fuer Schritt.</p>
+    `,
+    cta: { label: "Zum Shop", href: `${publicBaseUrl()}/shop` },
+  });
+}
+
+export function adminApplicationEmail(affiliate: AffiliateProfile & {
+  phone?: string | null;
+  vat_id?: string | null;
+  notes?: string | null;
+}, decisionLinks: { approve: string; reject: string }) {
+  const rows = [
+    ["Name", `${affiliate.first_name} ${affiliate.last_name}`],
+    ["Anzeigename", affiliate.display_name],
+    ["E-Mail", affiliate.email],
+    ["Hauptkanal", affiliate.main_channel],
+    ["Social", affiliate.social_url],
+    ["Website", affiliate.website_url],
+    ["Zielgruppe", affiliate.target_audience],
+    ["Land", affiliate.country],
+    ["PayPal", affiliate.payout_email],
+    ["IBAN", affiliate.iban],
+    ["Bemerkung", affiliate.notes],
+  ];
+  const table = rows
+    .filter(([, value]) => value)
+    .map(([label, value]) => `
+      <tr>
+        <td style="padding:10px 0;color:#6B6358;font-size:12px;text-transform:uppercase;letter-spacing:1.5px;width:150px;vertical-align:top;">${escapeHtml(label)}</td>
+        <td style="padding:10px 0;color:#1C1914;font-size:14px;line-height:1.5;">${escapeHtml(value)}</td>
+      </tr>
+    `).join("");
+
+  return brandedEmailLayout({
+    eyebrow: "Neue Affiliate-Bewerbung",
+    title: `${affiliate.display_name} moechte Partner werden.`,
+    intro: "Eine neue Bewerbung ist eingegangen. Du kannst sie nach Sichtung direkt freigeben oder ablehnen und im naechsten Schritt eine Notiz hinterlegen.",
+    body: `
+      <table style="border-collapse:collapse;width:100%;border-top:1px solid #D5CCC0;border-bottom:1px solid #D5CCC0;margin-top:20px;">${table}</table>
+    `,
+    cta: { label: "Bewerbung annehmen", href: decisionLinks.approve },
+    secondaryCta: { label: "Bewerbung ablehnen", href: decisionLinks.reject },
+  });
 }

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/affiliate/auth";
 import { query } from "@/lib/db";
+import { updateAffiliateDecision } from "@/lib/affiliate/service";
 
 export async function GET(request: NextRequest) {
   await requireAdmin();
@@ -44,16 +45,11 @@ export async function PATCH(request: NextRequest) {
   await requireAdmin();
   const body = await request.json() as { id?: string; status?: string; notes?: string };
   if (!body.id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
-  const res = await query(
-    `update affiliates
-     set status = coalesce($2, status),
-         notes = coalesce($3, notes),
-         approved_at = case when $2 = 'active' and approved_at is null then now() else approved_at end,
-         suspended_at = case when $2 = 'suspended' then now() else suspended_at end,
-         updated_at = now()
-     where id = $1
-     returning *`,
-    [body.id, body.status || null, body.notes || null],
-  );
-  return NextResponse.json(res.rows[0]);
+  if (!body.status) return NextResponse.json({ error: "Missing status" }, { status: 400 });
+  const affiliate = await updateAffiliateDecision({
+    id: body.id,
+    status: body.status as "active" | "rejected" | "suspended" | "inactive" | "pending",
+    note: body.notes,
+  });
+  return NextResponse.json(affiliate);
 }

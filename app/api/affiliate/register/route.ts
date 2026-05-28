@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { registerAffiliate } from "@/lib/affiliate/service";
-import { sendBrevoEmail } from "@/lib/affiliate/email";
+import { affiliateDecisionLinks, registerAffiliate } from "@/lib/affiliate/service";
+import { adminApplicationEmail, affiliateReceivedEmail, sendBrevoEmail } from "@/lib/affiliate/email";
 
 function requiredString(body: Record<string, unknown>, key: string) {
   const value = String(body[key] ?? "").trim();
@@ -38,13 +38,13 @@ export async function POST(request: NextRequest) {
       sendBrevoEmail({
         to: [{ email: affiliate.email, name: affiliate.display_name }],
         subject: "Deine Blazed Affiliate-Bewerbung ist eingegangen",
-        htmlContent: `<p>Hey ${affiliate.first_name},</p><p>deine Bewerbung ist eingegangen. Wir pruefen sie und melden uns bei dir.</p>`,
+        htmlContent: affiliateReceivedEmail(affiliate),
       }),
       process.env.AFFILIATE_ADMIN_EMAIL
         ? sendBrevoEmail({
             to: [{ email: process.env.AFFILIATE_ADMIN_EMAIL }],
-            subject: "Neue Affiliate-Bewerbung",
-            htmlContent: `<p>${affiliate.display_name} (${affiliate.email}) hat sich beworben.</p>`,
+            subject: `Neue Affiliate-Bewerbung: ${affiliate.display_name}`,
+            htmlContent: adminApplicationEmail(affiliate, affiliateDecisionLinks(affiliate.id)),
           })
         : Promise.resolve(),
     ]);
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true, affiliate: { id: affiliate.id, status: affiliate.status, slug: affiliate.slug } }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Registration failed";
-    const status = /duplicate|unique/i.test(message) ? 409 : 400;
+    const status = /duplicate|unique|bereits|vergeben/i.test(message) ? 409 : 400;
     return NextResponse.json({ error: message }, { status });
   }
 }
