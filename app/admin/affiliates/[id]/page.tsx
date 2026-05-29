@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import AffiliateLogoutButton from "@/app/components/affiliate/AffiliateLogoutButton";
 import { AdminAffiliateContactForm, AdminAffiliateEditor } from "@/app/components/affiliate/AdminAffiliateEditor";
 import { getCurrentUser } from "@/lib/affiliate/auth";
 import { affiliateById, getAffiliatePerformanceBreakdown } from "@/lib/affiliate/service";
@@ -73,11 +74,14 @@ export default async function AdminAffiliateDetailPage({ params }: { params: Pro
   return (
     <main className="flex-1 bg-paper">
       <section className="border-b border-paper3 bg-paper2">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
-          <Link href="/admin/affiliates" className="font-body text-xs text-ink3 underline underline-offset-4 hover:text-ink">Zurück zum Admin</Link>
-          <p className="font-body text-[10px] tracking-[0.3em] uppercase text-tan mt-6 mb-2">Affiliate bearbeiten</p>
-          <h1 className="font-heading italic text-[clamp(2.4rem,8vw,5rem)] text-ink leading-none break-words">{affiliate.display_name}</h1>
-          <p className="font-body text-sm text-ink3 mt-3">{affiliate.email}</p>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col md:flex-row md:items-end md:justify-between gap-5">
+          <div>
+            <Link href="/admin/affiliates" className="font-body text-xs text-ink3 underline underline-offset-4 hover:text-ink">Zurück zum Admin</Link>
+            <p className="font-body text-[10px] tracking-[0.3em] uppercase text-tan mt-6 mb-2">Affiliate bearbeiten</p>
+            <h1 className="font-heading italic text-[clamp(2.4rem,8vw,5rem)] text-ink leading-none break-words">{affiliate.display_name}</h1>
+            <p className="font-body text-sm text-ink3 mt-3">{affiliate.email}</p>
+          </div>
+          <AffiliateLogoutButton />
         </div>
       </section>
 

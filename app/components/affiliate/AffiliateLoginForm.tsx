@@ -21,7 +21,8 @@ export default function AffiliateLoginForm() {
     });
     setLoading(false);
     if (res.ok) {
-      router.push("/affiliate/dashboard");
+      const data = await res.json() as { user?: { role?: string } };
+      router.push(data.user?.role === "admin" ? "/admin/affiliates" : "/affiliate/dashboard");
       router.refresh();
       return;
     }

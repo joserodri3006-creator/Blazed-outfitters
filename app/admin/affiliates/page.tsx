@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import AffiliateLogoutButton from "@/app/components/affiliate/AffiliateLogoutButton";
 import { AdminAffiliateActions, AdminCommissionActions, PayoutRunButton } from "@/app/components/affiliate/AdminAffiliateActions";
 import { getCurrentUser } from "@/lib/affiliate/auth";
 import { getAffiliateProgramPerformanceBreakdown } from "@/lib/affiliate/service";
@@ -92,9 +93,12 @@ export default async function AdminAffiliatesPage() {
   return (
     <main className="flex-1 bg-paper">
       <section className="border-b border-paper3 bg-paper2">
-        <div className="max-w-7xl mx-auto px-6 py-10">
-          <p className="font-body text-[10px] tracking-[0.3em] uppercase text-tan mb-2">Blazed Affiliate Admin</p>
-          <h1 className="font-heading italic text-[clamp(2.5rem,6vw,5rem)] text-ink leading-none">Programmsteuerung</h1>
+        <div className="max-w-7xl mx-auto px-6 py-10 flex flex-col md:flex-row md:items-end md:justify-between gap-5">
+          <div>
+            <p className="font-body text-[10px] tracking-[0.3em] uppercase text-tan mb-2">Blazed Affiliate Admin</p>
+            <h1 className="font-heading italic text-[clamp(2.5rem,6vw,5rem)] text-ink leading-none">Programmsteuerung</h1>
+          </div>
+          <AffiliateLogoutButton />
         </div>
       </section>
       <section className="max-w-7xl mx-auto px-6 py-10 space-y-10">
