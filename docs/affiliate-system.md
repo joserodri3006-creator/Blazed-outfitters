@@ -160,8 +160,30 @@ Der Admin-Bereich liegt unter `/admin/affiliates`.
 - Individuelle Direkt-Provision pro Affiliate ueber `affiliates.commission_rate`
 - Individuelle Level-2-Provision fuer geworbene Partner ueber `affiliates.level_2_commission_rate`
 - Direkte Nachricht vom Admin an einen Affiliate per Brevo, inklusive Kopie an `AFFILIATE_ADMIN_EMAIL`
+- Werbemittel-Bibliothek im Admin sichtbar, bearbeitbar, archivierbar und loeschbar
 
 Wenn kein individueller Satz gesetzt ist, nutzt das System weiterhin `default_commission_rate` bzw. `level_2_rate` aus `affiliate_settings`.
+
+## Migration von SliceWP / WooCommerce
+
+Empfohlener Ablauf:
+
+1. SliceWP-Export erzeugen: Affiliates, Referral-Codes/Coupons, Commission/Referral-Historie und Payouts als CSV.
+2. WooCommerce-Coupons exportieren, damit Code, Rabattwert und bisherige Nutzung sauber gemappt werden.
+3. Daten in einer Staging-Tabelle normalisieren: E-Mail, Anzeigename, Slug, Coupon-Code, Status, PayPal/IBAN, Parent-Affiliate, bisherige offenen/freigegebenen Provisionen.
+4. Import zuerst in Supabase Preview/Staging testen, niemals direkt in Production.
+5. Passwoerter nicht migrieren. Fuer bestehende Affiliates entweder Reset-/Invite-Mail senden oder initiale temporaere Passwoerter erzeugen.
+6. Alte Provisionen optional als `affiliate_commissions` mit `reason = 'Migrated from SliceWP'` importieren; historische Orders koennen als `affiliate_orders` mit `attribution_type = 'manual'` abgebildet werden.
+7. Nach Stichprobenpruefung Production-Import ausfuehren und SliceWP/WooCommerce-Affiliate-Links auf das neue Portal verweisen.
+
+Wichtiges Mapping:
+
+- SliceWP Affiliate -> `customer_accounts` + `affiliates`
+- SliceWP Affiliate Slug/ID -> `affiliates.slug` und `affiliate_code`
+- Woo Coupon -> `affiliate_coupons`
+- SliceWP Referrals/Commissions -> `affiliate_orders` + `affiliate_commissions`
+- SliceWP Payouts -> `affiliate_payouts`
+- Geworbene Affiliates -> `affiliates.referred_by_affiliate_id`
 
 ## Aktuelle WooCommerce-Uebergangsbruecke
 

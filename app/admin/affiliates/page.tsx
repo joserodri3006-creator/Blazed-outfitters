@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import AffiliateLogoutButton from "@/app/components/affiliate/AffiliateLogoutButton";
 import { AdminAffiliateActions, AdminCommissionActions, PayoutRunButton } from "@/app/components/affiliate/AdminAffiliateActions";
+import AdminAssetManager from "@/app/components/affiliate/AdminAssetManager";
 import { getCurrentUser } from "@/lib/affiliate/auth";
 import { getAffiliateProgramPerformanceBreakdown } from "@/lib/affiliate/service";
 import { query } from "@/lib/db";
@@ -50,7 +51,7 @@ export default async function AdminAffiliatesPage() {
   if (!user) redirect("/affiliate/login");
   if (user.role !== "admin") redirect("/affiliate/dashboard");
 
-  const [summaryAffiliates, visits, revenue, commissions, affiliates, commissionRows, payouts, performance] = await Promise.all([
+  const [summaryAffiliates, visits, revenue, commissions, affiliates, commissionRows, payouts, performance, assets] = await Promise.all([
     query<{ status: string; count: string }>(`select status, count(*) from affiliates group by status`),
     query<{ count: string }>(`select count(*) from affiliate_visits`),
     query<{ revenue: string; sales: string }>(`select coalesce(sum(commissionable_amount),0) revenue, count(*) sales from affiliate_orders`),
@@ -85,6 +86,11 @@ export default async function AdminAffiliatesPage() {
       `select p.*, a.display_name from affiliate_payouts p join affiliates a on a.id = p.affiliate_id order by p.created_at desc limit 30`,
     ),
     getAffiliateProgramPerformanceBreakdown(),
+    query(
+      `select id, title, description, category, file_url, thumbnail_url, status, created_at
+       from affiliate_assets
+       order by created_at desc`,
+    ),
   ]);
 
   const affiliateCounts = Object.fromEntries(summaryAffiliates.rows.map((row) => [row.status, row.count]));
@@ -207,6 +213,22 @@ export default async function AdminAffiliatesPage() {
               </div>
             ))}
           </div>
+        </div>
+
+        <div>
+          <div className="mb-4">
+            <p className="font-body text-[10px] tracking-[0.25em] uppercase text-tan mb-2">Bibliothek</p>
+            <h2 className="font-heading text-3xl text-ink">Werbemittel verwalten</h2>
+          </div>
+          <AdminAssetManager assets={assets.rows.map((row) => ({
+            id: String(row.id),
+            title: String(row.title),
+            description: row.description ? String(row.description) : null,
+            category: String(row.category),
+            file_url: String(row.file_url),
+            thumbnail_url: row.thumbnail_url ? String(row.thumbnail_url) : null,
+            status: String(row.status),
+          }))} />
         </div>
       </section>
     </main>
