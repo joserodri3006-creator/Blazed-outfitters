@@ -11,7 +11,7 @@ import shopConfig from "@/shop.config";
 
 // To manually curate the "Start Here" section, add product slugs here.
 // Leave empty to automatically show the 4 most popular products.
-const FEATURED_SLUGS: string[] = [];
+const FEATURED_SLUGS: string[] = [Bestseller];
 
 const { seo } = shopConfig;
 
