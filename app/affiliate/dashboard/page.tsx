@@ -43,6 +43,29 @@ const CAPTION_IDEAS = [
   "Limitierte Drops, starke Haltung, kein Massenlook. Link in Bio.",
 ];
 
+const PUBLIC_GUIDES = [
+  {
+    title: "Affiliate Guide",
+    description: "Onboarding, Referral-Links, Kampagnen und Auszahlung.",
+    href: "/affiliate/guide.md",
+  },
+  {
+    title: "Caption Vorlagen",
+    description: "Fertige Story-, Feed- und Reel-Captions.",
+    href: "/affiliate/captions.md",
+  },
+  {
+    title: "Do's & Don'ts",
+    description: "Verhaltensregeln, Transparenz und Brand-Safety.",
+    href: "/affiliate/dos-donts.md",
+  },
+  {
+    title: "Reel Hooks",
+    description: "Opening Hooks, Content-Formate und Hashtags.",
+    href: "/affiliate/reel-hooks.md",
+  },
+];
+
 function TabNav({ current }: { current: TabId }) {
   return (
     <nav className="overflow-x-auto border-y border-paper3 bg-paper">
@@ -328,6 +351,15 @@ export default async function AffiliateDashboardPage({
           <div className="grid lg:grid-cols-[1fr_1fr] gap-6">
             <div>
               <h2 className="font-heading text-3xl text-ink mb-4">Werbemittel</h2>
+              <div className="grid sm:grid-cols-2 gap-3 mb-6">
+                {PUBLIC_GUIDES.map((guide) => (
+                  <a key={guide.href} href={guide.href} className="block border border-paper3 bg-paper2 p-4 hover:border-ink">
+                    <p className="font-body text-[10px] tracking-[0.2em] uppercase text-sage mb-2">Guide</p>
+                    <p className="font-heading text-xl text-ink">{guide.title}</p>
+                    <p className="font-body text-xs text-ink3 leading-relaxed mt-1">{guide.description}</p>
+                  </a>
+                ))}
+              </div>
               <div className="grid sm:grid-cols-2 gap-3">
                 {assets.rows.map((asset) => (
                   <a key={String(asset.file_url)} href={String(asset.file_url)} className="block border border-paper3 bg-paper2 p-4 hover:border-ink">

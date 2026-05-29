@@ -150,6 +150,13 @@ Das Portal liegt unter `/affiliate/dashboard` und ist in Tabs strukturiert:
 
 Das Kontaktformular sendet eine Mail an `AFFILIATE_ADMIN_EMAIL` und eine Eingangsbestätigung an den Affiliate. Voraussetzung ist die vorhandene Brevo-Konfiguration.
 
+Zusaetzliche statische Affiliate-Ressourcen liegen unter `public/affiliate/` und werden im Tab `Werbemittel` verlinkt:
+
+- `/affiliate/guide.md`
+- `/affiliate/captions.md`
+- `/affiliate/dos-donts.md`
+- `/affiliate/reel-hooks.md`
+
 ## Admin-Portal
 
 Der Admin-Bereich liegt unter `/admin/affiliates`.
