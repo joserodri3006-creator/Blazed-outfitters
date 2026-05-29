@@ -9,8 +9,45 @@ import { query } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
+const ADMIN_TABS = [
+  { id: "overview", label: "Übersicht" },
+  { id: "reporting", label: "Reporting" },
+  { id: "affiliates", label: "Affiliates" },
+  { id: "commissions", label: "Provisionen" },
+  { id: "payouts", label: "Auszahlungen" },
+  { id: "assets", label: "Werbemittel" },
+] as const;
+
+type AdminTabId = (typeof ADMIN_TABS)[number]["id"];
+
 function euro(value: unknown) {
   return `€${Number(value || 0).toFixed(2)}`;
+}
+
+function activeAdminTab(tab?: string): AdminTabId {
+  return ADMIN_TABS.some((item) => item.id === tab) ? tab as AdminTabId : "overview";
+}
+
+function AdminTabNav({ current }: { current: AdminTabId }) {
+  return (
+    <nav className="overflow-x-auto border-y border-paper3 bg-paper">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 flex min-w-max">
+        {ADMIN_TABS.map((tab) => (
+          <Link
+            key={tab.id}
+            href={`/admin/affiliates?tab=${tab.id}`}
+            className={`h-14 px-4 sm:px-5 inline-flex items-center font-body text-[10px] tracking-[0.18em] uppercase border-b-2 ${
+              current === tab.id
+                ? "border-sage text-ink"
+                : "border-transparent text-ink3 hover:text-ink"
+            }`}
+          >
+            {tab.label}
+          </Link>
+        ))}
+      </div>
+    </nav>
+  );
 }
 
 function PerformanceTable({
@@ -46,10 +83,15 @@ function PerformanceTable({
   );
 }
 
-export default async function AdminAffiliatesPage() {
+export default async function AdminAffiliatesPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ tab?: string }>;
+}) {
   const user = await getCurrentUser();
   if (!user) redirect("/affiliate/login");
   if (user.role !== "admin") redirect("/affiliate/dashboard");
+  const selectedTab = activeAdminTab((await searchParams)?.tab);
 
   const [summaryAffiliates, visits, revenue, commissions, affiliates, commissionRows, payouts, performance, assets] = await Promise.all([
     query<{ status: string; count: string }>(`select status, count(*) from affiliates group by status`),
@@ -107,26 +149,49 @@ export default async function AdminAffiliatesPage() {
           <AffiliateLogoutButton />
         </div>
       </section>
+      <AdminTabNav current={selectedTab} />
       <section className="max-w-7xl mx-auto px-6 py-10 space-y-10">
-        <div className="grid md:grid-cols-4 gap-4">
-          {[
-            ["Aktiv", affiliateCounts.active ?? 0],
-            ["Pending", affiliateCounts.pending ?? 0],
-            ["Visits", visits.rows[0]?.count ?? 0],
-            ["Sales", revenue.rows[0]?.sales ?? 0],
-            ["Affiliate-Umsatz", euro(revenue.rows[0]?.revenue)],
-            ["Offen", euro(commissionTotals.pending)],
-            ["Freigegeben", euro(commissionTotals.approved)],
-            ["Ausgezahlt", euro(commissionTotals.paid)],
-          ].map(([label, value]) => (
-            <div key={label} className="bg-paper2 border border-paper3 p-5">
-              <p className="font-body text-[10px] tracking-[0.25em] uppercase text-ink3 mb-2">{label}</p>
-              <p className="font-heading text-3xl text-ink">{value}</p>
+        {selectedTab === "overview" && (
+          <div className="space-y-8">
+            <div className="grid md:grid-cols-4 gap-4">
+              {[
+                ["Aktiv", affiliateCounts.active ?? 0],
+                ["Pending", affiliateCounts.pending ?? 0],
+                ["Visits", visits.rows[0]?.count ?? 0],
+                ["Sales", revenue.rows[0]?.sales ?? 0],
+                ["Affiliate-Umsatz", euro(revenue.rows[0]?.revenue)],
+                ["Offen", euro(commissionTotals.pending)],
+                ["Freigegeben", euro(commissionTotals.approved)],
+                ["Ausgezahlt", euro(commissionTotals.paid)],
+              ].map(([label, value]) => (
+                <div key={label} className="bg-paper2 border border-paper3 p-5">
+                  <p className="font-body text-[10px] tracking-[0.25em] uppercase text-ink3 mb-2">{label}</p>
+                  <p className="font-heading text-3xl text-ink">{value}</p>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+            <div className="grid lg:grid-cols-3 gap-4">
+              <Link href="/admin/affiliates?tab=affiliates" className="border border-paper3 bg-paper2 p-5 hover:border-ink">
+                <p className="font-body text-[10px] tracking-[0.22em] uppercase text-tan mb-2">Verwaltung</p>
+                <h2 className="font-heading text-3xl text-ink">Affiliates prüfen</h2>
+                <p className="font-body text-sm text-ink3 mt-2">Bewerbungen, Parent-Affiliates und individuelle Sätze bearbeiten.</p>
+              </Link>
+              <Link href="/admin/affiliates?tab=commissions" className="border border-paper3 bg-paper2 p-5 hover:border-ink">
+                <p className="font-body text-[10px] tracking-[0.22em] uppercase text-tan mb-2">Finanzen</p>
+                <h2 className="font-heading text-3xl text-ink">Provisionen</h2>
+                <p className="font-body text-sm text-ink3 mt-2">Offene Provisionen freigeben oder stornieren.</p>
+              </Link>
+              <Link href="/admin/affiliates?tab=assets" className="border border-paper3 bg-paper2 p-5 hover:border-ink">
+                <p className="font-body text-[10px] tracking-[0.22em] uppercase text-tan mb-2">Bibliothek</p>
+                <h2 className="font-heading text-3xl text-ink">Werbemittel</h2>
+                <p className="font-body text-sm text-ink3 mt-2">Materialien pflegen, archivieren und löschen.</p>
+              </Link>
+            </div>
+          </div>
+        )}
 
-        <div>
+        {selectedTab === "reporting" && (
+          <div>
           <div className="mb-4">
             <p className="font-body text-[10px] tracking-[0.25em] uppercase text-tan mb-2">Reporting</p>
             <h2 className="font-heading text-3xl text-ink">Besuche, Sales und Umsatz nach Zeitraum</h2>
@@ -140,9 +205,11 @@ export default async function AdminAffiliatesPage() {
               <PerformanceTable title="Jahresbasis" rows={performance.year.rows} />
             </div>
           </div>
-        </div>
+          </div>
+        )}
 
-        <div>
+        {selectedTab === "affiliates" && (
+          <div>
           <h2 className="font-heading text-3xl text-ink mb-4">Affiliates</h2>
           <div className="border border-paper3 overflow-x-auto">
             <table className="w-full min-w-[980px] text-left font-body text-xs">
@@ -174,9 +241,11 @@ export default async function AdminAffiliatesPage() {
               </tbody>
             </table>
           </div>
-        </div>
+          </div>
+        )}
 
-        <div>
+        {selectedTab === "commissions" && (
+          <div>
           <h2 className="font-heading text-3xl text-ink mb-4">Provisionen</h2>
           <div className="border border-paper3 overflow-x-auto">
             <table className="w-full text-left font-body text-xs">
@@ -197,9 +266,11 @@ export default async function AdminAffiliatesPage() {
               </tbody>
             </table>
           </div>
-        </div>
+          </div>
+        )}
 
-        <div className="bg-paper2 border border-paper3 p-6">
+        {selectedTab === "payouts" && (
+          <div className="bg-paper2 border border-paper3 p-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
             <h2 className="font-heading text-3xl text-ink">Auszahlungen</h2>
             <PayoutRunButton />
@@ -213,9 +284,11 @@ export default async function AdminAffiliatesPage() {
               </div>
             ))}
           </div>
-        </div>
+          </div>
+        )}
 
-        <div>
+        {selectedTab === "assets" && (
+          <div>
           <div className="mb-4">
             <p className="font-body text-[10px] tracking-[0.25em] uppercase text-tan mb-2">Bibliothek</p>
             <h2 className="font-heading text-3xl text-ink">Werbemittel verwalten</h2>
@@ -229,7 +302,8 @@ export default async function AdminAffiliatesPage() {
             thumbnail_url: row.thumbnail_url ? String(row.thumbnail_url) : null,
             status: String(row.status),
           }))} />
-        </div>
+          </div>
+        )}
       </section>
     </main>
   );

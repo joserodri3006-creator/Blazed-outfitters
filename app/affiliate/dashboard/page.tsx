@@ -166,7 +166,7 @@ export default async function AffiliateDashboardPage({
       [affiliate.id],
     ),
     query(
-      `select title, description, category, file_url, thumbnail_url from affiliate_assets where status = 'active' order by created_at desc limit 24`,
+      `select title, description, category, file_url, thumbnail_url from affiliate_assets where status = 'active' order by category, created_at desc limit 120`,
     ),
   ]);
   const referralUrl = `${publicBaseUrl()}?ref=${affiliate.slug}`;
@@ -242,6 +242,16 @@ export default async function AffiliateDashboardPage({
                   </article>
                 ))}
               </div>
+            </div>
+
+            <div className="grid md:grid-cols-4 gap-3">
+              {PUBLIC_GUIDES.map((guide) => (
+                <a key={guide.href} href={guide.href} className="block border border-paper3 bg-paper2 p-4 hover:border-ink">
+                  <p className="font-body text-[10px] tracking-[0.2em] uppercase text-sage mb-2">Startmaterial</p>
+                  <p className="font-heading text-xl text-ink">{guide.title}</p>
+                  <p className="font-body text-xs text-ink3 leading-relaxed mt-1">{guide.description}</p>
+                </a>
+              ))}
             </div>
 
             <div className="grid lg:grid-cols-[0.9fr_1.1fr] gap-6 bg-ink text-paper p-5 sm:p-6">
@@ -348,33 +358,47 @@ export default async function AffiliateDashboardPage({
         )}
 
         {selectedTab === "assets" && (
-          <div className="grid lg:grid-cols-[1fr_1fr] gap-6">
-            <div>
-              <h2 className="font-heading text-3xl text-ink mb-4">Werbemittel</h2>
-              <div className="grid sm:grid-cols-2 gap-3 mb-6">
-                {PUBLIC_GUIDES.map((guide) => (
-                  <a key={guide.href} href={guide.href} className="block border border-paper3 bg-paper2 p-4 hover:border-ink">
-                    <p className="font-body text-[10px] tracking-[0.2em] uppercase text-sage mb-2">Guide</p>
-                    <p className="font-heading text-xl text-ink">{guide.title}</p>
-                    <p className="font-body text-xs text-ink3 leading-relaxed mt-1">{guide.description}</p>
-                  </a>
-                ))}
+          <div className="space-y-6">
+            <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+              <div>
+                <p className="font-body text-[10px] tracking-[0.25em] uppercase text-tan mb-2">Bibliothek</p>
+                <h2 className="font-heading text-3xl text-ink">Werbemittel</h2>
               </div>
-              <div className="grid sm:grid-cols-2 gap-3">
-                {assets.rows.map((asset) => (
-                  <a key={String(asset.file_url)} href={String(asset.file_url)} className="block border border-paper3 bg-paper2 p-4 hover:border-ink">
-                    <p className="font-body text-[10px] tracking-[0.2em] uppercase text-tan">{String(asset.category)}</p>
-                    <p className="font-heading text-xl text-ink">{String(asset.title)}</p>
-                    {String(asset.description ?? "") && (
-                      <p className="font-body text-xs text-ink3 leading-relaxed mt-1">{String(asset.description)}</p>
-                    )}
-                  </a>
-                ))}
-              </div>
+              <p className="font-body text-sm text-ink3 max-w-xl leading-relaxed">
+                Materialien sind nach Kategorien sortiert, damit auch groessere Bibliotheken schnell scanbar bleiben.
+              </p>
             </div>
+            {Object.entries(
+              assets.rows.reduce<Record<string, typeof assets.rows>>((groups, asset) => {
+                const category = String(asset.category);
+                groups[category] = groups[category] ?? [];
+                groups[category].push(asset);
+                return groups;
+              }, {}),
+            ).map(([category, rows]) => (
+              <section key={category} className="border border-paper3 bg-paper2">
+                <div className="p-4 sm:p-5 flex items-end justify-between gap-4">
+                  <div>
+                    <p className="font-body text-[10px] tracking-[0.2em] uppercase text-tan mb-1">Kategorie</p>
+                    <h3 className="font-heading text-2xl text-ink">{category}</h3>
+                  </div>
+                  <p className="font-body text-xs text-ink3">{rows.length} Dateien</p>
+                </div>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-px bg-paper3">
+                  {rows.map((asset) => (
+                    <a key={String(asset.file_url)} href={String(asset.file_url)} className="block bg-paper p-4 min-h-32 hover:bg-paper2">
+                      <p className="font-heading text-xl text-ink leading-tight">{String(asset.title)}</p>
+                      {String(asset.description ?? "") && (
+                        <p className="font-body text-xs text-ink3 leading-relaxed mt-2">{String(asset.description)}</p>
+                      )}
+                    </a>
+                  ))}
+                </div>
+              </section>
+            ))}
             <div>
               <h2 className="font-heading text-3xl text-ink mb-4">Caption Ideen</h2>
-              <div className="space-y-3">
+              <div className="grid md:grid-cols-3 gap-3">
                 {CAPTION_IDEAS.map((caption) => (
                   <div key={caption} className="bg-paper2 border border-paper3 p-4">
                     <p className="font-body text-[10px] tracking-[0.2em] uppercase text-tan mb-2">Caption</p>

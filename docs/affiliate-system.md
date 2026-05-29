@@ -142,10 +142,11 @@ Nach Freigabe des geworbenen Affiliates wird bei dessen Sales automatisch eine L
 Das Portal liegt unter `/affiliate/dashboard` und ist in Tabs strukturiert:
 
 - `overview`: KPIs, Start Guide und Level-2-Hinweis
+- Startmaterialien wie Guide, Captions, Do's & Don'ts und Reel Hooks stehen direkt in der Uebersicht
 - `performance`: Klicks, Sales, Umsatz und Conversion Rate auf Tages-, Wochen-, Monats-, Quartals- und Jahresbasis
 - `links`: Hauptlink, Rabattcode, Produktlink-Generator und Affiliate-Einladungslink
 - `commissions`: Provisionen und Auszahlungsläufe
-- `assets`: Werbemittel und Caption-Ideen
+- `assets`: groessere Werbemittel-Bibliothek nach Kategorien gruppiert
 - `support`: Kontaktformular an das Affiliate Team
 
 Das Kontaktformular sendet eine Mail an `AFFILIATE_ADMIN_EMAIL` und eine Eingangsbestätigung an den Affiliate. Voraussetzung ist die vorhandene Brevo-Konfiguration.
@@ -161,13 +162,14 @@ Zusaetzliche statische Affiliate-Ressourcen liegen unter `public/affiliate/` und
 
 Der Admin-Bereich liegt unter `/admin/affiliates`.
 
+- Admin-Bereich ist in Tabs strukturiert: Uebersicht, Reporting, Affiliates, Provisionen, Auszahlungen, Werbemittel
 - Programm-Reporting fuer Besuche, Sales, Umsatz und Conversion auf Tages-, Wochen-, Monats-, Quartals- und Jahresbasis
 - Affiliate-Detail unter `/admin/affiliates/[id]`
 - Affiliate-Profil, Status, Parent-Affiliate, Auszahlungshinweise und Notizen bearbeitbar
 - Individuelle Direkt-Provision pro Affiliate ueber `affiliates.commission_rate`
 - Individuelle Level-2-Provision fuer geworbene Partner ueber `affiliates.level_2_commission_rate`
 - Direkte Nachricht vom Admin an einen Affiliate per Brevo, inklusive Kopie an `AFFILIATE_ADMIN_EMAIL`
-- Werbemittel-Bibliothek im Admin sichtbar, bearbeitbar, archivierbar und loeschbar
+- Werbemittel-Bibliothek im Admin sichtbar, durchsuchbar, filterbar, bearbeitbar, archivierbar und loeschbar
 
 Wenn kein individueller Satz gesetzt ist, nutzt das System weiterhin `default_commission_rate` bzw. `level_2_rate` aus `affiliate_settings`.
 

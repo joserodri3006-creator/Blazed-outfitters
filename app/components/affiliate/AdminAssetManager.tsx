@@ -22,6 +22,16 @@ export default function AdminAssetManager({ assets }: { assets: Asset[] }) {
   const [editing, setEditing] = useState<Asset | null>(null);
   const [feedback, setFeedback] = useState("");
   const [loading, setLoading] = useState(false);
+  const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  const filteredAssets = assets.filter((asset) => {
+    const matchesSearch = `${asset.title} ${asset.description ?? ""} ${asset.file_url}`.toLowerCase().includes(search.toLowerCase());
+    const matchesCategory = categoryFilter === "all" || asset.category === categoryFilter;
+    const matchesStatus = statusFilter === "all" || asset.status === statusFilter;
+    return matchesSearch && matchesCategory && matchesStatus;
+  });
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -125,12 +135,28 @@ export default function AdminAssetManager({ assets }: { assets: Asset[] }) {
       </form>
 
       <div className="border border-paper3 overflow-x-auto">
+        <div className="grid md:grid-cols-[1fr_180px_160px] gap-3 p-4 bg-paper2 border-b border-paper3">
+          <input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Werbemittel suchen"
+            className={inputClass}
+          />
+          <select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)} className={inputClass}>
+            <option value="all">Alle Kategorien</option>
+            {CATEGORIES.map((category) => <option key={category}>{category}</option>)}
+          </select>
+          <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className={inputClass}>
+            <option value="all">Alle Status</option>
+            {STATUSES.map((status) => <option key={status}>{status}</option>)}
+          </select>
+        </div>
         <table className="w-full min-w-[760px] text-left font-body text-xs">
           <thead className="bg-paper2 text-ink3 uppercase tracking-[0.16em]">
             <tr><th className="p-3">Titel</th><th className="p-3">Kategorie</th><th className="p-3">Status</th><th className="p-3">URL</th><th className="p-3">Aktion</th></tr>
           </thead>
           <tbody>
-            {assets.map((asset) => (
+            {filteredAssets.map((asset) => (
               <tr key={asset.id} className="border-t border-paper3 align-top">
                 <td className="p-3">
                   <span className="font-semibold">{asset.title}</span>
@@ -150,6 +176,11 @@ export default function AdminAssetManager({ assets }: { assets: Asset[] }) {
                 </td>
               </tr>
             ))}
+            {filteredAssets.length === 0 && (
+              <tr className="border-t border-paper3">
+                <td className="p-5 text-ink3" colSpan={5}>Keine Werbemittel gefunden.</td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
