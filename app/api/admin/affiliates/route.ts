@@ -43,13 +43,91 @@ export async function GET(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   await requireAdmin();
-  const body = await request.json() as { id?: string; status?: string; notes?: string };
+  const body = await request.json() as {
+    id?: string;
+    status?: string;
+    notes?: string;
+    firstName?: string;
+    lastName?: string;
+    displayName?: string;
+    mainChannel?: string;
+    socialUrl?: string;
+    websiteUrl?: string;
+    targetAudience?: string;
+    country?: string;
+    payoutEmail?: string;
+    iban?: string;
+    parentAffiliateId?: string | null;
+    commissionRate?: string | number | null;
+    level2CommissionRate?: string | number | null;
+  };
   if (!body.id) return NextResponse.json({ error: "Missing id" }, { status: 400 });
-  if (!body.status) return NextResponse.json({ error: "Missing status" }, { status: 400 });
-  const affiliate = await updateAffiliateDecision({
-    id: body.id,
-    status: body.status as "active" | "rejected" | "suspended" | "inactive" | "pending",
-    note: body.notes,
-  });
-  return NextResponse.json(affiliate);
+
+  if (body.parentAffiliateId && body.parentAffiliateId === body.id) {
+    return NextResponse.json({ error: "Affiliate kann nicht sein eigener Parent sein." }, { status: 400 });
+  }
+
+  if (body.status && Object.keys(body).every((key) => ["id", "status", "notes"].includes(key))) {
+    const affiliate = await updateAffiliateDecision({
+      id: body.id,
+      status: body.status as "active" | "rejected" | "suspended" | "inactive" | "pending",
+      note: body.notes,
+    });
+    return NextResponse.json(affiliate);
+  }
+
+  const rate = body.commissionRate === "" || body.commissionRate == null ? null : Number(body.commissionRate);
+  const level2Rate = body.level2CommissionRate === "" || body.level2CommissionRate == null ? null : Number(body.level2CommissionRate);
+  if ((rate != null && (!Number.isFinite(rate) || rate < 0 || rate > 100))
+    || (level2Rate != null && (!Number.isFinite(level2Rate) || level2Rate < 0 || level2Rate > 100))) {
+    return NextResponse.json({ error: "Provisionssätze müssen zwischen 0 und 100 liegen." }, { status: 400 });
+  }
+
+  const res = await query(
+    `update affiliates
+     set status = coalesce($2, status),
+         first_name = coalesce(nullif($3, ''), first_name),
+         last_name = coalesce(nullif($4, ''), last_name),
+         display_name = coalesce(nullif($5, ''), display_name),
+         main_channel = coalesce(nullif($6, ''), main_channel),
+         social_url = nullif($7, ''),
+         website_url = nullif($8, ''),
+         target_audience = nullif($9, ''),
+         country = coalesce(nullif($10, ''), country),
+         payout_email = nullif($11, ''),
+         iban = nullif($12, ''),
+         payout_method = case
+           when nullif($11, '') is not null then 'paypal'
+           when nullif($12, '') is not null then 'iban'
+           else payout_method
+         end,
+         notes = $13,
+         referred_by_affiliate_id = $14,
+         commission_rate = $15,
+         level_2_commission_rate = $16,
+         approved_at = case when $2 = 'active' and approved_at is null then now() else approved_at end,
+         suspended_at = case when $2 = 'suspended' then now() else suspended_at end,
+         updated_at = now()
+     where id = $1
+     returning *`,
+    [
+      body.id,
+      body.status || null,
+      body.firstName ?? null,
+      body.lastName ?? null,
+      body.displayName ?? null,
+      body.mainChannel ?? null,
+      body.socialUrl ?? null,
+      body.websiteUrl ?? null,
+      body.targetAudience ?? null,
+      body.country ?? null,
+      body.payoutEmail ?? null,
+      body.iban ?? null,
+      body.notes ?? null,
+      body.parentAffiliateId || null,
+      rate,
+      level2Rate,
+    ],
+  );
+  return NextResponse.json(res.rows[0]);
 }

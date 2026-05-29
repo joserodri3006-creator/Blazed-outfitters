@@ -202,3 +202,34 @@ export function adminAffiliateContactEmail(affiliate: AffiliateProfile, input: {
     cta: { label: "Affiliate Admin öffnen", href: `${publicBaseUrl()}/admin/affiliates` },
   });
 }
+
+export function adminDirectAffiliateEmail(affiliate: AffiliateProfile, input: {
+  subject: string;
+  message: string;
+}) {
+  return brandedEmailLayout({
+    eyebrow: "Nachricht vom Affiliate Team",
+    title: input.subject,
+    intro: `Hey ${affiliate.first_name}, das Blazed Affiliate Team hat dir eine Nachricht geschickt.`,
+    body: `
+      <p style="font-size:14px;line-height:1.75;color:#6B6358;margin:0;white-space:pre-wrap;">${escapeHtml(input.message)}</p>
+    `,
+    cta: { label: "Affiliate Portal öffnen", href: `${publicBaseUrl()}/affiliate/dashboard?tab=support` },
+  });
+}
+
+export function adminDirectAffiliateCopyEmail(affiliate: AffiliateProfile, input: {
+  subject: string;
+  message: string;
+}) {
+  return brandedEmailLayout({
+    eyebrow: "Affiliate Nachricht gesendet",
+    title: `Nachricht an ${affiliate.display_name}`,
+    intro: "Diese Nachricht wurde aus dem Affiliate Admin versendet.",
+    body: `
+      <p style="font-size:14px;line-height:1.75;color:#6B6358;margin:0 0 14px;"><strong style="color:#1C1914;">Betreff:</strong> ${escapeHtml(input.subject)}</p>
+      <p style="font-size:14px;line-height:1.75;color:#6B6358;margin:0;white-space:pre-wrap;">${escapeHtml(input.message)}</p>
+    `,
+    cta: { label: "Affiliate Admin öffnen", href: `${publicBaseUrl()}/admin/affiliates` },
+  });
+}

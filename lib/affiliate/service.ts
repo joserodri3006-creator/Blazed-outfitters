@@ -396,6 +396,77 @@ export async function getAffiliatePerformanceBreakdown(affiliateId: string) {
   }>;
 }
 
+export async function getAffiliateProgramPerformanceBreakdown() {
+  const entries = await Promise.all(
+    Object.entries(PERFORMANCE_PERIODS).map(async ([key, config]) => {
+      const res = await query<{
+        bucket: string;
+        label: string;
+        clicks: string;
+        sales: string;
+        revenue: string;
+      }>(
+        `with buckets as (
+           select generate_series(
+             date_trunc('${config.trunc}', now()) - interval '${config.lookback}',
+             date_trunc('${config.trunc}', now()),
+             interval '${config.interval}'
+           ) bucket
+         ),
+         visit_stats as (
+           select date_trunc('${config.trunc}', created_at) bucket, count(*) clicks
+           from affiliate_visits
+           where created_at >= date_trunc('${config.trunc}', now()) - interval '${config.lookback}'
+           group by 1
+         ),
+         order_stats as (
+           select date_trunc('${config.trunc}', created_at) bucket,
+                  count(*) sales,
+                  coalesce(sum(commissionable_amount), 0) revenue
+           from affiliate_orders
+           where created_at >= date_trunc('${config.trunc}', now()) - interval '${config.lookback}'
+           group by 1
+         )
+         select b.bucket::text,
+                to_char(b.bucket, '${config.format}') label,
+                coalesce(v.clicks, 0)::text clicks,
+                coalesce(o.sales, 0)::text sales,
+                coalesce(o.revenue, 0)::text revenue
+         from buckets b
+         left join visit_stats v on v.bucket = b.bucket
+         left join order_stats o on o.bucket = b.bucket
+         order by b.bucket desc`,
+      );
+      return [
+        key,
+        {
+          label: config.label,
+          rows: res.rows.map((row) => ({
+            bucket: row.bucket,
+            label: row.label,
+            clicks: Number(row.clicks),
+            sales: Number(row.sales),
+            revenue: money(Number(row.revenue)),
+            conversionRate: Number(row.clicks) ? money((Number(row.sales) / Number(row.clicks)) * 100) : 0,
+          })),
+        },
+      ] as const;
+    }),
+  );
+
+  return Object.fromEntries(entries) as Record<AffiliatePerformancePeriod, {
+    label: string;
+    rows: {
+      bucket: string;
+      label: string;
+      clicks: number;
+      sales: number;
+      revenue: number;
+      conversionRate: number;
+    }[];
+  }>;
+}
+
 export async function generateReferralLink(affiliate: AffiliateProfile, targetUrl: string, campaign?: string) {
   const base = publicBaseUrl();
   const url = new URL(targetUrl.startsWith("http") ? targetUrl : `${base}${targetUrl.startsWith("/") ? "" : "/"}${targetUrl}`);
@@ -426,8 +497,8 @@ export async function recordCheckoutEvent(input: {
   const affiliateId = coupon?.affiliate_id ?? input.affiliateCookie?.affiliateId;
   if (!affiliateId) return { attributed: false };
 
-  const affiliateRes = await query<{ id: string; email: string; referred_by_affiliate_id: string | null; status: string }>(
-    `select id, email, referred_by_affiliate_id, status from affiliates where id = $1`,
+  const affiliateRes = await query<{ id: string; email: string; referred_by_affiliate_id: string | null; status: string; commission_rate: string | null }>(
+    `select id, email, referred_by_affiliate_id, status, commission_rate from affiliates where id = $1`,
     [affiliateId],
   );
   const affiliate = affiliateRes.rows[0];
@@ -436,7 +507,8 @@ export async function recordCheckoutEvent(input: {
     return { attributed: false, reason: "self_purchase" };
   }
 
-  const commissionRate = await settingNumber("default_commission_rate", 10);
+  const defaultCommissionRate = await settingNumber("default_commission_rate", 10);
+  const commissionRate = Number(affiliate.commission_rate ?? defaultCommissionRate);
   const commissionable = money(Math.max(0, input.productTotal - input.discountTotal - input.taxTotal));
   const commissionAmount = money(commissionable * (commissionRate / 100));
   const attribution = coupon ? "coupon" : "link";
@@ -482,16 +554,23 @@ export async function recordCheckoutEvent(input: {
 
   const level2Enabled = await query<{ value: boolean }>(`select (value #>> '{}')::boolean value from affiliate_settings where key = 'level_2_enabled'`);
   if (level2Enabled.rows[0]?.value && affiliate.referred_by_affiliate_id) {
-    const level2Rate = await settingNumber("level_2_rate", 2.5);
-    await query(
-      `insert into affiliate_commissions
-         (affiliate_id, order_id, level, rate_value, commissionable_amount, commission_amount, status)
-       select $1, $2, 2, $3, $4, $5, 'pending'
-       where not exists (
-         select 1 from affiliate_commissions where order_id = $2 and level = 2
-       )`,
-      [affiliate.referred_by_affiliate_id, input.orderId, level2Rate, commissionable, money(commissionable * (level2Rate / 100))],
+    const parent = await query<{ level_2_commission_rate: string | null }>(
+      `select level_2_commission_rate from affiliates where id = $1 and status = 'active'`,
+      [affiliate.referred_by_affiliate_id],
     );
+    if (parent.rows[0]) {
+      const defaultLevel2Rate = await settingNumber("level_2_rate", 2.5);
+      const level2Rate = Number(parent.rows[0].level_2_commission_rate ?? defaultLevel2Rate);
+      await query(
+        `insert into affiliate_commissions
+           (affiliate_id, order_id, level, rate_value, commissionable_amount, commission_amount, status)
+         select $1, $2, 2, $3, $4, $5, 'pending'
+         where not exists (
+           select 1 from affiliate_commissions where order_id = $2 and level = 2
+         )`,
+        [affiliate.referred_by_affiliate_id, input.orderId, level2Rate, commissionable, money(commissionable * (level2Rate / 100))],
+      );
+    }
   }
 
   if (coupon) {

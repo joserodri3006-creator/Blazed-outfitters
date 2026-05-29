@@ -27,6 +27,9 @@ export interface AffiliateProfile {
   payout_method: string | null;
   payout_email: string | null;
   iban: string | null;
+  notes: string | null;
+  commission_rate: string | number | null;
+  level_2_commission_rate: string | number | null;
   referred_by_affiliate_id: string | null;
   created_at: string;
   approved_at: string | null;
