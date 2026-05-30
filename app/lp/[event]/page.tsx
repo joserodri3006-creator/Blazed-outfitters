@@ -68,8 +68,9 @@ export default async function EventLandingPage({ params }: Props) {
         className="relative flex flex-col pl-8 pr-6 pt-10 pb-16"
         style={{
           minHeight: '100dvh',
-          // Replace /images/lp-hero.jpg with your event lifestyle photo
-          backgroundImage: 'url(/images/lp-hero.jpg), linear-gradient(135deg, #0a0a0a 0%, #111 100%)',
+          // Event photo: place at /public/images/lp-hero.jpg
+          // Fallback: /photos/editorial.jpg until replaced
+          backgroundImage: 'url(/images/lp-hero.jpg), url(/photos/editorial.jpg)',
           backgroundSize: 'cover',
           backgroundPosition: 'center top',
         }}
