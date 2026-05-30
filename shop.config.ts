@@ -341,8 +341,8 @@ const blazedConfig: ShopConfig = {
 
   /* ── Social ────────────────────────────────────────────────────────────── */
   social: {
-    instagram: "https://instagram.com/blazedoutfitters",
-    tiktok:    "https://tiktok.com/@blazedoutfitters",
+    instagram: "https://www.instagram.com/BLAZEDOUTFITTERS/",
+    tiktok:    "https://www.tiktok.com/@blazedoutfitters",
     pinterest: "https://pinterest.com/blazedoutfitters",
   },
 

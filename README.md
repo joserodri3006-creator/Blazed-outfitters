@@ -29,6 +29,31 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
+## Event Tracking
+
+Der QR-Code auf Flyern und Druckmaterialien zeigt immer auf `blazedoutfitters.com/event`. Der Redirect-Ziel ändert sich per ENV-Variable — kein neuer Druck notwendig.
+
+**Kampagnenname wechseln (< 1 Minute):**
+
+1. Vercel Dashboard → Projekt → Settings → Environment Variables
+2. `EVENT_CAMPAIGN` auf neuen Wert setzen, z.B. `cannafest-berlin`
+3. Redeploy auslösen (Deployments → Redeploy latest)
+
+Der Link `blazedoutfitters.com/event` leitet dann weiter zu:
+```
+blazedoutfitters.com/?utm_source=flyer&utm_medium=print&utm_campaign=cannafest-berlin
+```
+
+**Ergebnisse in GA4 sehen:**
+Reports → Acquisition → Traffic acquisition → Dimension auf "Session campaign" filtern → nach `utm_campaign`-Wert suchen.
+
+**Beispiel-Kampagnennamen:**
+- `mary-jane-2026` — Mary Jane Berlin, Juni 2026
+- `cannafest-berlin` — Cannafest Berlin
+- `street-market-ffm` — Street Market Frankfurt
+
+**Fallback:** Wenn `EVENT_CAMPAIGN` nicht gesetzt ist, wird `utm_campaign=event` verwendet.
+
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.

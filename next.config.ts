@@ -12,7 +12,18 @@ const nextConfig: NextConfig = {
     ],
   },
   async redirects() {
+    // 🎯 EVENT TRACKING REDIRECT
+    // Vor jedem Event: EVENT_CAMPAIGN in Vercel ENV ändern + redeploy (< 1 Min)
+    // QR-Code auf Flyer bleibt immer gleich: blazedoutfitters.com/event
+    const campaign = process.env.EVENT_CAMPAIGN || "event";
+
     return [
+      {
+        source:      "/event",
+        destination: `/?utm_source=flyer&utm_medium=print&utm_campaign=${campaign}`,
+        permanent:   false, // 307 — nicht permanent cachen
+      },
+
       // WooCommerce product URL migrations
       { source: "/produkt/:slug*",           destination: "/shop/:slug*",     permanent: true },
       { source: "/produkt-kategorie/:slug*", destination: "/shop?tag=:slug*", permanent: true },
