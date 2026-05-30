@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import NewsletterForm from "@/app/components/NewsletterForm";
+import shopConfig from "@/shop.config";
 
 export const metadata: Metadata = {
   title: { absolute: "Unsere Story – Blazed Outfitters | Cannabis Culture aus Frankfurt" },
@@ -198,7 +200,92 @@ export default function Story() {
         </div>
       </section>
 
-      {/* ── 07 CTA ───────────────────────────────────────────────────────── */}
+      {/* ── 07 SOCIAL MEDIA ──────────────────────────────────────────────── */}
+      <section className="bg-paper py-20 px-6">
+        <div className="max-w-3xl mx-auto text-center">
+          <p className="font-body text-[10px] tracking-[0.35em] uppercase text-tan mb-4">
+            07 — Social Media
+          </p>
+          <h2 className="font-heading italic text-[clamp(2rem,4vw,3rem)] text-ink mb-4">
+            Folg uns.
+          </h2>
+          <p className="font-body text-sm text-ink3 mb-12">
+            Drops, Behind-the-Scenes und Community — direkt in deinem Feed.
+          </p>
+
+          <div className="grid sm:grid-cols-2 gap-4">
+            {/* Instagram */}
+            <a
+              href={shopConfig.social.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex items-center gap-5 bg-paper2 hover:bg-ink transition-colors duration-300 px-8 py-7 text-left"
+            >
+              <span className="shrink-0 w-12 h-12 flex items-center justify-center border border-paper3 group-hover:border-paper/20 transition-colors rounded-sm text-ink group-hover:text-paper">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                  <circle cx="12" cy="12" r="4" />
+                  <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none" />
+                </svg>
+              </span>
+              <div>
+                <p className="font-body text-[9px] tracking-[0.3em] uppercase text-ink3 group-hover:text-paper/50 transition-colors mb-1">Instagram</p>
+                <p className="font-heading text-lg text-ink group-hover:text-paper transition-colors leading-none">@blazedoutfitters</p>
+              </div>
+              <span className="ml-auto text-ink3 group-hover:text-paper/50 transition-colors text-lg leading-none">→</span>
+            </a>
+
+            {/* TikTok */}
+            <a
+              href={shopConfig.social.tiktok}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex items-center gap-5 bg-paper2 hover:bg-ink transition-colors duration-300 px-8 py-7 text-left"
+            >
+              <span className="shrink-0 w-12 h-12 flex items-center justify-center border border-paper3 group-hover:border-paper/20 transition-colors rounded-sm text-ink group-hover:text-paper">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.77a4.85 4.85 0 0 1-1.01-.08z" />
+                </svg>
+              </span>
+              <div>
+                <p className="font-body text-[9px] tracking-[0.3em] uppercase text-ink3 group-hover:text-paper/50 transition-colors mb-1">TikTok</p>
+                <p className="font-heading text-lg text-ink group-hover:text-paper transition-colors leading-none">@blazedoutfitters</p>
+              </div>
+              <span className="ml-auto text-ink3 group-hover:text-paper/50 transition-colors text-lg leading-none">→</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 08 NEWSLETTER ────────────────────────────────────────────────── */}
+      <section className="bg-ink py-20 px-6">
+        <div className="max-w-xl mx-auto text-center">
+          <p
+            className="text-[9px] tracking-[0.5em] uppercase text-paper/30 mb-6"
+            style={{ fontFamily: "var(--font-col-body)" }}
+          >
+            Inner Circle
+          </p>
+          <h2
+            className="text-[clamp(2rem,5vw,3.5rem)] font-extrabold text-paper mb-4 leading-tight"
+            style={{ fontFamily: "var(--font-col-heading)" }}
+          >
+            Bleib in the Loop.
+          </h2>
+          <p className="font-body text-sm text-paper/50 mb-4">
+            Neue Drops, Collabs und Insider-Infos — direkt in dein Postfach.
+          </p>
+          <span className="inline-block bg-[#c8f030] text-ink font-body text-[9px] tracking-widest uppercase px-3 py-1 mb-8">
+            15 % auf deine erste Bestellung
+          </span>
+          <NewsletterForm />
+          <p className="font-body text-[10px] text-paper/25 mt-5 tracking-wide">
+            Jederzeit abmeldbar · DSGVO-konform
+          </p>
+        </div>
+      </section>
+
+      {/* ── 09 CTA ───────────────────────────────────────────────────────── */}
       <section className="bg-paper2 py-20 px-6 text-center border-t border-paper3">
         <p className="font-body text-[10px] tracking-[0.35em] uppercase text-tan mb-5">
           Blazed Outfitters · Frankfurt am Main
