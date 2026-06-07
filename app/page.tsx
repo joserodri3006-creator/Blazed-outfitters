@@ -4,10 +4,24 @@ import Link from "next/link";
 import NewsletterForm from "./components/NewsletterForm";
 import LookbookGrid from "./components/LookbookGrid";
 import TrustStrip from "./components/TrustStrip";
+import MaryJaneHome from "./components/MaryJaneHome";
 import { COLLECTIONS } from "@/lib/collections";
 import { getProductsFiltered, getProductBySlug } from "@/lib/woocommerce";
 import type { WooProduct, WooProductDetail } from "@/lib/woocommerce";
 import shopConfig from "@/shop.config";
+
+export const dynamic = "force-dynamic";
+
+// June 8 00:00 CEST → June 15 00:00 CEST (UTC+2)
+function isMaryJaneActive(): boolean {
+  const mode = process.env.HOMEPAGE_MODE;
+  if (mode === "mary-jane") return true;
+  if (mode === "normal") return false;
+  const now = Date.now();
+  const start = Date.UTC(2026, 5, 7, 22, 0, 0);  // 2026-06-08T00:00+02:00
+  const end   = Date.UTC(2026, 5, 14, 22, 0, 0); // 2026-06-15T00:00+02:00
+  return now >= start && now < end;
+}
 
 // To manually curate the "Start Here" section, add product slugs here.
 // Leave empty to automatically show the 4 most popular products.
@@ -29,6 +43,8 @@ const BADGE_STYLES: Record<string, string> = {
 };
 
 export default async function Home() {
+  if (isMaryJaneActive()) return <MaryJaneHome />;
+
   let featuredProducts: (WooProduct | WooProductDetail)[];
 
   if (FEATURED_SLUGS.length > 0) {
