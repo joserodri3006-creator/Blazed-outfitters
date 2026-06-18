@@ -268,24 +268,23 @@ async function markCartRecovered(email: string) {
   }
 }
 
-/* ── Brevo: reset ABANDONED_CART attribute after purchase ─────────────── */
+/* ── Brevo: remove contact from Abandoned Cart list after purchase ────── */
 
-async function resetBrevoAbandonedCart(email: string) {
+async function removeFromBrevoAbandonedList(email: string) {
   const apiKey = process.env.BREVO_API_KEY;
   if (!apiKey || !email) return;
+  const listId = parseInt(process.env.BREVO_ABANDONED_CART_LIST_ID ?? "12", 10);
 
-  const res = await fetch("https://api.brevo.com/v3/contacts", {
+  const res = await fetch(`https://api.brevo.com/v3/contacts/lists/${listId}/contacts/remove`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "api-key": apiKey },
-    body: JSON.stringify({
-      email,
-      updateEnabled: true,
-      attributes: { ABANDONED_CART: false },
-    }),
+    body: JSON.stringify({ emails: [email] }),
   });
 
   if (res.ok) {
-    console.log("[webhook] Brevo ABANDONED_CART=false for:", email);
+    console.log(`[webhook] Brevo: ${email} removed from abandoned cart list`);
+  } else {
+    console.error("[webhook] Brevo list remove error", res.status);
   }
 }
 
@@ -397,7 +396,7 @@ export async function POST(request: NextRequest) {
           }),
           createSupabaseOrder(customerEmail, customerName, sbItems, sbTotal, intent.id),
           markCartRecovered(customerEmail),
-          resetBrevoAbandonedCart(customerEmail),
+          removeFromBrevoAbandonedList(customerEmail),
         ]);
 
         results.forEach((r, i) => {

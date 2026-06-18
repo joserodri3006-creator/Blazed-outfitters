@@ -121,33 +121,27 @@ async function sendBrevoEmail(opts: {
   }
 }
 
-/* ── Brevo: upsert contact with ABANDONED_CART attribute ──────────────── */
+/* ── Brevo: add contact to Abandoned Cart list ────────────────────────── */
 
-async function upsertBrevoContact(email: string, cartJson: string) {
+async function addToBrevoAbandonedList(email: string) {
   const apiKey = process.env.BREVO_API_KEY;
   if (!apiKey) return;
+  const listId = parseInt(process.env.BREVO_ABANDONED_CART_LIST_ID ?? "12", 10);
 
+  // Create/update contact first, then add to list
   const res = await fetch("https://api.brevo.com/v3/contacts", {
     method: "POST",
     headers: { "Content-Type": "application/json", "api-key": apiKey },
-    body: JSON.stringify({
-      email,
-      updateEnabled: true,
-      attributes: {
-        ABANDONED_CART: true,
-        CART_ITEMS_JSON: cartJson,
-      },
-    }),
+    body: JSON.stringify({ email, updateEnabled: true, listIds: [listId] }),
   });
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({})) as { code?: string };
-    // "duplicate_parameter" means contact exists — that's fine, updateEnabled handles it
     if (body.code !== "duplicate_parameter") {
-      console.error("[abandon] Brevo contact upsert error", res.status, body);
+      console.error("[abandon] Brevo list add error", res.status, body);
     }
   } else {
-    console.log("[abandon] Brevo contact updated — ABANDONED_CART=true:", email);
+    console.log(`[abandon] Brevo: ${email} added to list ${listId}`);
   }
 }
 
@@ -232,7 +226,7 @@ export async function POST(request: NextRequest) {
 
   const results = await Promise.allSettled([
     saveAbandonedCart(email, items, total, couponCode),
-    upsertBrevoContact(email, cartJson),
+    addToBrevoAbandonedList(email),
     sendBrevoEmail({
       to: { email: "info@blazedoutfitters.com", name: "Blazed Outfitters" },
       subject: `Warenkorb abgebrochen — ${email} — €${total.toFixed(2)}`,
