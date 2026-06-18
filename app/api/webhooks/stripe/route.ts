@@ -237,6 +237,58 @@ async function sendBrevoEmail(opts: {
   }
 }
 
+/* ── Supabase: mark abandoned cart as recovered ───────────────────────── */
+
+async function markCartRecovered(email: string) {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_KEY ?? process.env.SUPABASE_ANON_KEY;
+  if (!url || !key || !email) return;
+
+  const res = await fetch(
+    `${url}/rest/v1/abandoned_carts?email=eq.${encodeURIComponent(email)}&recovered=eq.false`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        Prefer: "return=minimal",
+      },
+      body: JSON.stringify({
+        recovered: true,
+        recovered_at: new Date().toISOString(),
+      }),
+    }
+  );
+
+  if (res.ok) {
+    console.log("[webhook] Abandoned cart marked recovered for:", email);
+  } else {
+    console.error("[webhook] Failed to mark cart recovered:", res.status);
+  }
+}
+
+/* ── Brevo: reset ABANDONED_CART attribute after purchase ─────────────── */
+
+async function resetBrevoAbandonedCart(email: string) {
+  const apiKey = process.env.BREVO_API_KEY;
+  if (!apiKey || !email) return;
+
+  const res = await fetch("https://api.brevo.com/v3/contacts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "api-key": apiKey },
+    body: JSON.stringify({
+      email,
+      updateEnabled: true,
+      attributes: { ABANDONED_CART: false },
+    }),
+  });
+
+  if (res.ok) {
+    console.log("[webhook] Brevo ABANDONED_CART=false for:", email);
+  }
+}
+
 /* ── Supabase order creation ──────────────────────────────────────────── */
 
 async function createSupabaseOrder(
@@ -331,7 +383,7 @@ export async function POST(request: NextRequest) {
       if (sbItems.length > 0 && customerEmail) {
         const sbTotal = euroTotal(sbItems);
 
-        // Fire all three tasks in parallel; never let one failure abort the others
+        // Fire all tasks in parallel; never let one failure abort the others
         const results = await Promise.allSettled([
           sendBrevoEmail({
             to: { email: customerEmail, name: customerName || undefined },
@@ -344,6 +396,8 @@ export async function POST(request: NextRequest) {
             html: internalEmailHtml(customerEmail, customerName, sbItems, sbTotal, intent.id),
           }),
           createSupabaseOrder(customerEmail, customerName, sbItems, sbTotal, intent.id),
+          markCartRecovered(customerEmail),
+          resetBrevoAbandonedCart(customerEmail),
         ]);
 
         results.forEach((r, i) => {
