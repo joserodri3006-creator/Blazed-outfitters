@@ -116,7 +116,8 @@ export default function CheckoutPage() {
   const [loading,      setLoading]      = useState(false);
   const [error,        setError]        = useState<string | null>(null);
 
-  const completing = useRef(false); // prevents cart-empty redirect during success navigation
+  const completing   = useRef(false); // prevents cart-empty redirect during success navigation
+  const abandonSent  = useRef(false); // fire only once per checkout session
 
   const [couponInput,   setCouponInput]   = useState("");
   const [coupon,        setCoupon]        = useState<{ code: string; discount_type: string; amount: string } | null>(null);
@@ -266,7 +267,30 @@ export default function CheckoutPage() {
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
                   <label className={labelCls}>E-Mail *</label>
-                  <input required type="email" value={form.email} onChange={set("email")} className={inputCls} placeholder="deine@email.de" />
+                  <input
+                    required
+                    type="email"
+                    value={form.email}
+                    onChange={set("email")}
+                    className={inputCls}
+                    placeholder="deine@email.de"
+                    onBlur={(e) => {
+                      const email = e.target.value.trim();
+                      if (!email || abandonSent.current || items.length === 0) return;
+                      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+                      abandonSent.current = true;
+                      fetch("/api/cart/abandon", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          email,
+                          items,
+                          total,
+                          couponCode: coupon?.code,
+                        }),
+                      }).catch(() => {});
+                    }}
+                  />
                 </div>
                 <div>
                   <label className={labelCls}>Telefon</label>
