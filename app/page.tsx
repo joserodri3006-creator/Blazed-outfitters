@@ -69,7 +69,7 @@ export default async function Home() {
 
       {/* ── MARY JANE 2026 BANNER ─────────────────────────────────────────── */}
       <Link
-        href="/mary-jane-2026"
+        href="/lp/mary-jane-2026"
         className="block bg-[#0a0a0f] border-b border-[#c8f030]/20 hover:border-[#c8f030]/50 transition-colors group"
       >
         <div className="max-w-7xl mx-auto px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2">
