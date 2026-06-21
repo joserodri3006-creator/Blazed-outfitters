@@ -311,6 +311,23 @@ async function addToBrevoCustomersList(email: string, name: string) {
   }
 }
 
+/* ── Brevo: move buyer from newsletter prospects to customers ─────────── */
+
+async function removeFromBrevoNewsletterList(email: string) {
+  const apiKey = process.env.BREVO_API_KEY;
+  if (!apiKey || !email) return;
+
+  const res = await fetch("https://api.brevo.com/v3/contacts/lists/6/contacts/remove", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "api-key": apiKey },
+    body: JSON.stringify({ emails: [email] }),
+  });
+
+  if (res.ok) {
+    console.log("[webhook] Brevo: buyer removed from newsletter list #6:", email);
+  }
+}
+
 /* ── Brevo: remove contact from Abandoned Cart list after purchase ────── */
 
 async function removeFromBrevoAbandonedList(email: string) {
@@ -453,6 +470,7 @@ export async function POST(request: NextRequest) {
           markCartRecovered(customerEmail),
           removeFromBrevoAbandonedList(customerEmail),
           addToBrevoCustomersList(customerEmail, customerName),
+          removeFromBrevoNewsletterList(customerEmail),
         ]);
 
         results.forEach((r, i) => {
