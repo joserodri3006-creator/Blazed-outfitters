@@ -281,6 +281,36 @@ async function markCartRecovered(email: string) {
   }
 }
 
+/* ── Brevo: add buyer to customers list after purchase ────────────────── */
+
+async function addToBrevoCustomersList(email: string, name: string) {
+  const apiKey = process.env.BREVO_API_KEY;
+  if (!apiKey || !email) return;
+
+  const [firstName, ...rest] = name.trim().split(" ");
+  const lastName = rest.join(" ");
+
+  const res = await fetch("https://api.brevo.com/v3/contacts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "api-key": apiKey },
+    body: JSON.stringify({
+      email,
+      updateEnabled: true,
+      listIds: [5],
+      attributes: {
+        ...(firstName ? { FIRSTNAME: firstName } : {}),
+        ...(lastName  ? { LASTNAME:  lastName  } : {}),
+      },
+    }),
+  });
+
+  if (res.ok) {
+    console.log("[webhook] Brevo: customer added to list #5:", email);
+  } else {
+    console.error("[webhook] Brevo customer list error", res.status);
+  }
+}
+
 /* ── Brevo: remove contact from Abandoned Cart list after purchase ────── */
 
 async function removeFromBrevoAbandonedList(email: string) {
@@ -422,6 +452,7 @@ export async function POST(request: NextRequest) {
           createSupabaseOrder(customerEmail, customerName, sbItems, sbTotal, intent.id, billingAddress),
           markCartRecovered(customerEmail),
           removeFromBrevoAbandonedList(customerEmail),
+          addToBrevoCustomersList(customerEmail, customerName),
         ]);
 
         results.forEach((r, i) => {
