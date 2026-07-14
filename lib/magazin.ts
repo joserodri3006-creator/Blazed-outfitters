@@ -30,6 +30,16 @@ export interface WpPost {
 
 export const ARTICLES: Article[] = [
   {
+    slug: "legalisierung-was-hat-sich-geaendert",
+    wpSlug: "legalisierung-was-hat-sich-geaendert",
+    category: "Community",
+    title: "Was hat sich seit der Legalisierung wirklich geändert?",
+    teaser: "Ein Jahr nach der Teillegalisierung: Was sich für Konsumenten, die Community und den Alltag tatsächlich verändert hat – und was noch fehlt.",
+    seoDescription: "Was hat sich seit der Cannabis-Legalisierung in Deutschland wirklich geändert? Besitz, Anbau, Social Clubs und Community-Alltag – ein ehrlicher Überblick.",
+    date: "2026-07-14",
+    readingTime: 5,
+  },
+  {
     slug: "mary-jane-messe",
     wpSlug: "mary-jane-messe",
     category: "Lifestyle",
@@ -110,16 +120,6 @@ export const ARTICLES: Article[] = [
     seoDescription: "PotStop: Das 420-Verzeichnis für die Cannabis Community. Shops, Events, Blog & Netzwerk auf potspot.info. Alles rund um Cannabis auf einen Blick.",
     date: "2025-08-09",
     readingTime: 4,
-  },
-  {
-    slug: "legalisierung-was-hat-sich-geaendert",
-    wpSlug: "legalisierung-was-hat-sich-geaendert",
-    category: "Community",
-    title: "Was hat sich seit der Legalisierung wirklich geändert?",
-    teaser: "Ein Jahr nach der Teillegalisierung: Was sich für Konsumenten, die Community und den Alltag tatsächlich verändert hat – und was noch fehlt.",
-    seoDescription: "Was hat sich seit der Cannabis-Legalisierung in Deutschland wirklich geändert? Besitz, Anbau, Social Clubs und Community-Alltag – ein ehrlicher Überblick.",
-    date: "2026-07-14",
-    readingTime: 5,
   },
 ];
 
