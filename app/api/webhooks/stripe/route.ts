@@ -10,6 +10,14 @@ interface SbItem {
   size?: string;
 }
 
+interface BillingAddress {
+  line1: string;
+  line2?: string;
+  city: string;
+  postcode: string;
+  country: string;
+}
+
 /* ── Helpers ──────────────────────────────────────────────────────────── */
 
 function esc(s: string): string {
@@ -134,7 +142,9 @@ function internalEmailHtml(
   buyerName: string,
   items: SbItem[],
   total: string,
-  intentId: string
+  intentId: string,
+  address?: BillingAddress,
+  phone?: string
 ): string {
   const now = new Date().toLocaleString("de-DE", {
     timeZone: "Europe/Berlin",
@@ -167,6 +177,9 @@ function internalEmailHtml(
           <td style="padding:5px 0;font-weight:600">${esc(buyerName || "—")}</td></tr>
       <tr><td style="padding:5px 0;color:#666;vertical-align:top">E-Mail</td>
           <td style="padding:5px 0"><a href="mailto:${esc(buyerEmail)}" style="color:#4A6B52">${esc(buyerEmail)}</a></td></tr>
+      ${phone ? `<tr><td style="padding:5px 0;color:#666;vertical-align:top">Telefon</td><td style="padding:5px 0">${esc(phone)}</td></tr>` : ""}
+      ${address ? `<tr><td style="padding:5px 0;color:#666;vertical-align:top">Lieferadresse</td>
+          <td style="padding:5px 0;line-height:1.6">${esc(address.line1)}${address.line2 ? `<br>${esc(address.line2)}` : ""}<br>${esc(address.postcode)} ${esc(address.city)}<br>${esc(address.country)}</td></tr>` : ""}
       <tr><td style="padding:5px 0;color:#666;vertical-align:top">Betrag</td>
           <td style="padding:5px 0;font-size:18px;font-weight:800;color:#1C1914">&euro;${esc(total)}</td></tr>
       <tr><td style="padding:5px 0;color:#666;vertical-align:top">Zeitpunkt</td>
@@ -268,6 +281,53 @@ async function markCartRecovered(email: string) {
   }
 }
 
+/* ── Brevo: add buyer to customers list after purchase ────────────────── */
+
+async function addToBrevoCustomersList(email: string, name: string) {
+  const apiKey = process.env.BREVO_API_KEY;
+  if (!apiKey || !email) return;
+
+  const [firstName, ...rest] = name.trim().split(" ");
+  const lastName = rest.join(" ");
+
+  const res = await fetch("https://api.brevo.com/v3/contacts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "api-key": apiKey },
+    body: JSON.stringify({
+      email,
+      updateEnabled: true,
+      listIds: [5],
+      attributes: {
+        ...(firstName ? { FIRSTNAME: firstName } : {}),
+        ...(lastName  ? { LASTNAME:  lastName  } : {}),
+      },
+    }),
+  });
+
+  if (res.ok) {
+    console.log("[webhook] Brevo: customer added to list #5:", email);
+  } else {
+    console.error("[webhook] Brevo customer list error", res.status);
+  }
+}
+
+/* ── Brevo: move buyer from newsletter prospects to customers ─────────── */
+
+async function removeFromBrevoNewsletterList(email: string) {
+  const apiKey = process.env.BREVO_API_KEY;
+  if (!apiKey || !email) return;
+
+  const res = await fetch("https://api.brevo.com/v3/contacts/lists/6/contacts/remove", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "api-key": apiKey },
+    body: JSON.stringify({ emails: [email] }),
+  });
+
+  if (res.ok) {
+    console.log("[webhook] Brevo: buyer removed from newsletter list #6:", email);
+  }
+}
+
 /* ── Brevo: remove contact from Abandoned Cart list after purchase ────── */
 
 async function removeFromBrevoAbandonedList(email: string) {
@@ -295,7 +355,8 @@ async function createSupabaseOrder(
   name: string,
   items: SbItem[],
   total: string,
-  intentId: string
+  intentId: string,
+  address?: BillingAddress
 ) {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_KEY ?? process.env.SUPABASE_ANON_KEY;
@@ -316,6 +377,7 @@ async function createSupabaseOrder(
       venture: "blazed_outfitters",
       customer_email: email,
       customer_name: name || null,
+      shipping_address: address ?? null,
       items,
       total: parseFloat(total),
       currency: "EUR",
@@ -365,10 +427,20 @@ export async function POST(request: NextRequest) {
 
   if (event.type === "payment_intent.succeeded") {
     const intent = event.data.object as Stripe.PaymentIntent;
-    const wooOrderId   = intent.metadata?.woo_order_id;
-    const sbItemsRaw   = intent.metadata?.sb_items;
+    const wooOrderId    = intent.metadata?.woo_order_id;
+    const sbItemsRaw    = intent.metadata?.sb_items;
     const customerEmail = intent.receipt_email ?? intent.metadata?.customer_email ?? "";
     const customerName  = intent.metadata?.customer_name ?? "";
+    const customerPhone = intent.metadata?.customer_phone ?? "";
+
+    let billingAddress: BillingAddress | undefined;
+    try {
+      if (intent.metadata?.billing_address) {
+        billingAddress = JSON.parse(intent.metadata.billing_address) as BillingAddress;
+      }
+    } catch {
+      console.warn("[webhook] Could not parse billing_address metadata");
+    }
 
     /* ── 1. Fulfil Supabase / Founder OS items ── */
     if (sbItemsRaw) {
@@ -392,11 +464,13 @@ export async function POST(request: NextRequest) {
           sendBrevoEmail({
             to: { email: "info@blazedoutfitters.com", name: "Blazed Outfitters" },
             subject: `Neue Bestellung — ${customerName || customerEmail} — €${sbTotal}`,
-            html: internalEmailHtml(customerEmail, customerName, sbItems, sbTotal, intent.id),
+            html: internalEmailHtml(customerEmail, customerName, sbItems, sbTotal, intent.id, billingAddress, customerPhone),
           }),
-          createSupabaseOrder(customerEmail, customerName, sbItems, sbTotal, intent.id),
+          createSupabaseOrder(customerEmail, customerName, sbItems, sbTotal, intent.id, billingAddress),
           markCartRecovered(customerEmail),
           removeFromBrevoAbandonedList(customerEmail),
+          addToBrevoCustomersList(customerEmail, customerName),
+          removeFromBrevoNewsletterList(customerEmail),
         ]);
 
         results.forEach((r, i) => {

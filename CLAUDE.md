@@ -74,7 +74,70 @@ Wiederverwendbare horizontale Vertrauensleiste. Props: `dark?: boolean` (Standar
 - Sticky Bottom-Bar zeigt Auswahl + Rabatt + "Bundle in den Warenkorb"
 - Im Footer (Service-Spalte) verlinkt
 
-### Analytics (`lib/analytics.ts`)
+### Warenkorb-Abbrecher (`app/api/cart/abandon/route.ts`)
+
+Erfasst Kunden die den Checkout verlassen haben, bevor sie gekauft haben.
+
+**Ablauf:**
+1. User gibt Email im Checkout ein → `onBlur` feuert `POST /api/cart/abandon` (1× pro Session via `abandonSent` ref)
+2. API speichert Cart-Snapshot in Supabase `abandoned_carts`, fügt Kontakt zur Brevo-Liste #12 hinzu, sendet sofort interne Benachrichtigung an `info@blazedoutfitters.com`
+3. Brevo Automation (Liste #12 → 60 Min warten → Recovery-Email an Kunden)
+4. Bei Kauf: Stripe Webhook setzt `recovered=true` in Supabase + entfernt Kontakt aus Brevo-Liste #12
+
+**Dateien:**
+- `app/checkout/page.tsx` — `onBlur` auf Email-Feld (Zeile ~269)
+- `app/api/cart/abandon/route.ts` — Supabase upsert + Brevo-Liste + interne Email
+- `app/api/webhooks/stripe/route.ts` — `markCartRecovered()` + `removeFromBrevoAbandonedList()`
+- `supabase/migrations/abandoned_carts.sql` — Tabellen-Migration (muss manuell im Supabase SQL Editor ausgeführt werden)
+- `docs/brevo-abandoned-cart-template.html` — HTML-Template für die Kunden Recovery-Email
+
+**ENV-Variablen:**
+- `BREVO_API_KEY` — bereits gesetzt
+- `BREVO_ABANDONED_CART_LIST_ID` — optional, Standard: `12`
+
+**Brevo Setup (einmalig, bereits eingerichtet):**
+- Liste #12: "Warenkorbabbrecher"
+- Automation: Liste #12 Trigger → 60 Min warten → Email senden (Template "Noch da? Dein Warenkorb wartet")
+
+**Testen:**
+1. blazedoutfitters.com/checkout aufrufen
+2. Beliebiges Produkt im Warenkorb haben
+3. Email-Feld ausfüllen und das Feld verlassen (Tab oder Klick woanders)
+4. → `info@blazedoutfitters.com` bekommt sofort eine interne Benachrichtigung mit Warenkorb-Inhalt
+5. → Nach 60 Min kommt Recovery-Email an die eingegebene Adresse (Delay für Test kurzfristig auf 1 Min in Brevo stellen)
+6. Kauf abschließen → kein Email mehr (Kontakt aus Liste #12 entfernt)
+
+### Event Landing Pages (`app/lp/[event]/page.tsx`)
+
+Isolierte Landing Pages für Events — nav/footer ausgeblendet via `app/lp/layout.tsx`.
+
+**Konfiguration:** `lib/events.ts` — Array mit `slug`, `name`, `headline`, `subline`, `code`, `discount`, `shopUrl`, `instagramHandle`, `active`
+
+**Aktive Events:**
+- `/lp/canlife-friends` — Code: BLAZED420, 15 %
+- `/lp/mary-jane-2026` — Code: MARYJANE15, 15 %
+
+**Neues Event hinzufügen:** Eintrag in `lib/events.ts` → `active: true` → Hero-Foto nach `/public/images/lp-hero.jpg`
+
+**Design:** Anton + DM Sans, dark `#0a0a0a`, grüner Akzent `#2d7a3a`, gestapelte Headline-Wörter, Copy-to-Clipboard Code-Box
+
+### Mary Jane Berlin 2026 Homepage (`app/components/MaryJaneHome.tsx`)
+
+Temporäre Event-Homepage, automatisch aktiv vom **8.–14. Juni 2026 (CEST)**.
+
+**Steuerung:**
+- Automatisch via Datum (Server-seitig, `export const dynamic = "force-dynamic"` in `app/page.tsx`)
+- Manuell via ENV: `HOMEPAGE_MODE=mary-jane` (erzwingen) · `HOMEPAGE_MODE=normal` (deaktivieren)
+
+**Design:** dark `#06060a`, Akzent `#c8f030` (lime), Syne-Font, gestapelte "MARY / JANE / BERLIN / 2026" Headline, Event-Info, Collections-Grid, Featured Products, Newsletter
+
+### Event Tracking Redirect (`next.config.ts`)
+
+`/event` → `/?utm_source=flyer&utm_medium=print&utm_campaign=${EVENT_CAMPAIGN}`
+
+QR-Code auf Flyern zeigt immer `blazedoutfitters.com/event`. Vor jedem Event `EVENT_CAMPAIGN` in Vercel ENV ändern + Redeploy (< 1 Min). Kein neuer QR-Code nötig.
+
+
 GA4 Event-Helpers — sicher aufrufbar auch ohne gtag (kein Fehler wenn nicht geladen).
 Exportierte Funktionen:
 - `trackViewItem(product)` — gefeuert in ProductDetail beim Mount

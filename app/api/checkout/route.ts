@@ -158,6 +158,14 @@ export async function POST(request: NextRequest) {
       ...(sbMeta    ? { sb_items: sbMeta }                : {}),
       customer_name:  `${billing.first_name} ${billing.last_name}`.trim(),
       customer_email: billing.email,
+      customer_phone: billing.phone ?? "",
+      billing_address: JSON.stringify({
+        line1:    billing.address_1,
+        line2:    billing.address_2 ?? "",
+        city:     billing.city,
+        postcode: billing.postcode,
+        country:  billing.country,
+      }),
     },
     receipt_email: billing.email,
   });
