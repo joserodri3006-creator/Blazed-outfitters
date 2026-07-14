@@ -364,7 +364,7 @@ export const ARTICLE_CONTENT: Record<string, string> = {
 <p>Die Legalisierung war ein wichtiger erster Schritt, aber eben nur der erste. Sie hat die Community selbstbewusster gemacht, den rechtlichen Druck spürbar reduziert und neue Strukturen wie Social Clubs ermöglicht. Gleichzeitig fehlen der kommerzielle Zugang, eine bundesweite Einheitlichkeit und eine konsequente Umsetzung auf lokaler Ebene.</p>
 <p>Was sich geändert hat, ist real und bedeutsam. Was noch aussteht, auch. Die nächsten Jahre werden zeigen, ob Deutschland diesen Weg konsequent zu Ende geht. Die Community wird dabei eine entscheidende Rolle spielen.</p>
 <p><em>Stay Blazed.</em></p>
-`
+`,
 
   "cannabis-kreativitaet": `
 <p>Kreativität entsteht selten unter Druck. Sie braucht Raum, Ruhe und das Gefühl, sich treiben lassen zu dürfen. Genau hier erleben viele Menschen Cannabis als stillen Begleiter im kreativen Prozess – nicht als Antrieb, sondern als Türöffner für neue Perspektiven.</p>
