@@ -99,6 +99,9 @@ Zwei Mails pro Monat:
 - Monatsanfang: Brand, Story, Lookbook, Community, Inspiration
 - Monatsmitte/-ende: Produktfokus, Drop, Restock oder Einstiegsangebot
 
+Die erste Welcome-Serie fuer neue Newsletter-Leads ist in
+`docs/email-automation-newsletter-welcome.md` ausgearbeitet.
+
 ### Customers
 
 Ein bis zwei gezielte Mails pro Monat:
