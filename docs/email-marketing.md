@@ -9,7 +9,7 @@ Kontakt hat. Brevo nutzt Listen, Attribute und Segmente, um die passenden Kampag
 
 - `Newsletter`: Website-Anmeldungen mit Marketing-Zustimmung (`BREVO_LIST_ID`)
 - `Customers`: alle Kaeuferinnen und Kaeufer (`BREVO_CUSTOMERS_LIST_ID`, aktuell `5`)
-- `Affiliates`: aktive Affiliates und optional Bewerberinnen/Bewerber
+- `Affiliates`: aktive Affiliates (`BREVO_AFFILIATES_LIST_ID`)
 - `Legacy Import`: temporaere Liste fuer historische WooCommerce-/SliceWP-Importe
 
 Kontakte duerfen in mehreren Listen sein. Eine Kundin, die vorher Newsletter-Abonnentin war, bleibt
@@ -29,6 +29,8 @@ LAST_ORDER_DATE    date
 LAST_ORDER_AMOUNT  number
 TOTAL_ORDERS       number
 TOTAL_SPENT        number
+AFFILIATE_STATUS   text      pending | active | rejected | suspended | inactive
+AFFILIATE_NAME     text
 ```
 
 Der Code ist fehlertolerant: Wenn Attribute in Brevo noch nicht existieren, wird der Kontakt trotzdem
@@ -65,6 +67,19 @@ Route: `POST /api/affiliate/order-events` mit `event = checkout_completed`
 
 Die Bestellung wird nicht blockiert, wenn Brevo kurzzeitig fehlschlaegt. Der Fehler wird geloggt,
 Affiliate-Attribution und Provisionen laufen weiter.
+
+### Affiliate-Freigabe
+
+Route/Flow: Admin-Freigabe oder direkte DB-Freigabe mit Status-Event
+
+- upsertet Kontakt in Brevo, wenn `BREVO_AFFILIATES_LIST_ID` gesetzt ist
+- fuegt Kontakt zur Affiliate-Liste hinzu
+- setzt Attribute:
+  - `CONTACT_TYPE = affiliate`
+  - `AFFILIATE_STATUS = active`
+  - `AFFILIATE_NAME`
+  - optional `FIRSTNAME`
+  - optional `LASTNAME`
 
 ## Empfohlene Segmente
 
@@ -112,6 +127,7 @@ BREVO_SENDER_EMAIL=...
 BREVO_SENDER_NAME="Blazed Outfitters"
 BREVO_LIST_ID=...
 BREVO_CUSTOMERS_LIST_ID=5
+BREVO_AFFILIATES_LIST_ID=...
 ```
 
 `RESEND_API_KEY` wird fuer Newsletter nicht mehr benoetigt.

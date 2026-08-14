@@ -2,6 +2,7 @@ import { query } from "@/lib/db";
 import { createCustomerAccount } from "@/lib/affiliate/auth";
 import { affiliateDecisionToken, couponFromName, hashWithSecret, money, publicBaseUrl, slugify } from "@/lib/affiliate/utils";
 import { affiliateApprovedEmail, affiliateRejectedEmail, sendBrevoEmail } from "@/lib/affiliate/email";
+import { syncAffiliateContact } from "@/lib/brevo";
 import type { AffiliateProfile } from "@/lib/affiliate/types";
 
 export async function settingNumber(key: string, fallback: number) {
@@ -163,6 +164,20 @@ export async function updateAffiliateDecision(input: {
     });
   }
 
+  if (input.status === "active") {
+    try {
+      await syncAffiliateContact({
+        email: affiliate.email,
+        firstName: affiliate.first_name,
+        lastName: affiliate.last_name,
+        displayName: affiliate.display_name,
+        status: affiliate.status,
+      });
+    } catch (error) {
+      console.error("[affiliate] Brevo affiliate sync failed:", error);
+    }
+  }
+
   return affiliate;
 }
 
@@ -200,6 +215,19 @@ export async function processAffiliateStatusEmailEvents(limit = 20) {
           ? affiliateApprovedEmail(affiliate, event.note ?? undefined)
           : affiliateRejectedEmail(affiliate, event.note ?? undefined),
       });
+      if (event.event_type === "affiliate_approved") {
+        try {
+          await syncAffiliateContact({
+            email: affiliate.email,
+            firstName: affiliate.first_name,
+            lastName: affiliate.last_name,
+            displayName: affiliate.display_name,
+            status: "active",
+          });
+        } catch (error) {
+          console.error("[affiliate-status-events] Brevo affiliate sync failed:", error);
+        }
+      }
       await query(
         `update affiliate_email_events set status = 'sent', processed_at = now(), last_error = null where id = $1`,
         [event.id],

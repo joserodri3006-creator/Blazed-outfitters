@@ -14,6 +14,14 @@ interface CustomerSyncInput {
   totalSpent?: number;
 }
 
+interface AffiliateSyncInput {
+  email: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  displayName?: string | null;
+  status: "pending" | "active" | "rejected" | "suspended" | "inactive";
+}
+
 function apiKey() {
   return process.env.BREVO_API_KEY;
 }
@@ -50,6 +58,10 @@ export function newsletterListId() {
 
 export function customersListId() {
   return parseListId(process.env.BREVO_CUSTOMERS_LIST_ID ?? "5");
+}
+
+export function affiliatesListId() {
+  return parseListId(process.env.BREVO_AFFILIATES_LIST_ID);
 }
 
 export async function upsertBrevoContact({ email, listIds, attributes }: BrevoContactInput) {
@@ -125,6 +137,26 @@ export async function syncCustomerContact(input: CustomerSyncInput) {
       LAST_ORDER_AMOUNT: input.orderAmount,
       TOTAL_ORDERS: input.totalOrders,
       TOTAL_SPENT: input.totalSpent,
+    },
+  });
+}
+
+export async function syncAffiliateContact(input: AffiliateSyncInput) {
+  const listId = affiliatesListId();
+  if (!listId) {
+    console.info("[brevo] BREVO_AFFILIATES_LIST_ID not configured, skipped affiliate contact sync");
+    return { ok: true, skipped: true };
+  }
+
+  return upsertBrevoContact({
+    email: input.email,
+    listIds: [listId],
+    attributes: {
+      CONTACT_TYPE: "affiliate",
+      AFFILIATE_STATUS: input.status,
+      AFFILIATE_NAME: input.displayName,
+      FIRSTNAME: input.firstName,
+      LASTNAME: input.lastName,
     },
   });
 }

@@ -51,6 +51,7 @@ BREVO_SENDER_EMAIL=...
 BREVO_SENDER_NAME="Blazed Outfitters"
 BREVO_LIST_ID=...
 BREVO_CUSTOMERS_LIST_ID=5
+BREVO_AFFILIATES_LIST_ID=...
 AFFILIATE_ADMIN_EMAIL=...
 ```
 
@@ -68,6 +69,10 @@ Newsletter-Anmeldungen laufen ueber `/api/newsletter` direkt in Brevo:
 Bestellungen koennen ueber `/api/affiliate/order-events` Kundenkontakte in Brevo synchronisieren,
 wenn `customer_email` im Checkout-Event vorhanden ist. Diese Kontakte werden in
 `BREVO_CUSTOMERS_LIST_ID` gelegt, standardmaessig Liste `5`.
+
+Freigegebene Affiliates werden in Brevo synchronisiert, wenn `BREVO_AFFILIATES_LIST_ID` gesetzt ist.
+Das gilt sowohl fuer Freigaben im Admin-Portal als auch fuer direkte Statusaenderungen in Supabase,
+die ueber den Status-Event-Prozessor verarbeitet werden.
 
 Die vollstaendige Listen-, Segment- und Attributstruktur ist in `docs/email-marketing.md`
 dokumentiert.
