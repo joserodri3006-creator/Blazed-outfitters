@@ -49,8 +49,23 @@ CRON_SECRET=long-random-vercel-cron-secret
 BREVO_API_KEY=...
 BREVO_SENDER_EMAIL=...
 BREVO_SENDER_NAME="Blazed Outfitters"
+BREVO_LIST_ID=...
 AFFILIATE_ADMIN_EMAIL=...
 ```
+
+## E-Mail-Marketing / Newsletter
+
+Newsletter-Anmeldungen laufen ueber `/api/newsletter` direkt in Brevo:
+
+- `POST /api/newsletter` validiert E-Mail und ausdrueckliche Zustimmung.
+- Der Kontakt wird via Brevo Contacts API erstellt oder aktualisiert.
+- Der Kontakt wird der Liste aus `BREVO_LIST_ID` hinzugefuegt.
+- Eine interne Benachrichtigung geht per Brevo an `AFFILIATE_ADMIN_EMAIL`, falls gesetzt.
+- `RESEND_API_KEY` wird fuer Newsletter nicht mehr benoetigt.
+
+Wichtig fuer DSGVO/Double-Opt-In: Der Code legt den Kontakt technisch in Brevo an. Falls fuer
+Marketing-Mails Double-Opt-In genutzt werden soll, sollte die Liste oder eine Brevo-Automation so
+konfiguriert werden, dass neue Kontakte erst nach Bestaetigung aktiv bespielt werden.
 
 Admin-Bootstrap nach der Migration:
 
