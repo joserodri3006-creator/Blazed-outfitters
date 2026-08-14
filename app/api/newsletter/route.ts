@@ -1,47 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { brandedEmailLayout, sendBrevoEmail } from "@/lib/affiliate/email";
 import { escapeHtml } from "@/lib/affiliate/utils";
+import { syncNewsletterContact } from "@/lib/brevo";
 
 function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
-
-function parseListId(value: string | undefined) {
-  if (!value) return null;
-  const listId = Number(value);
-  return Number.isInteger(listId) && listId > 0 ? listId : null;
-}
-
-async function subscribeToBrevo(email: string) {
-  const apiKey = process.env.BREVO_API_KEY;
-  const listId = parseListId(process.env.BREVO_LIST_ID);
-
-  if (!apiKey || !listId) {
-    console.error("[newsletter] Brevo contact sync is not configured");
-    return NextResponse.json({ error: "Server misconfiguration" }, { status: 500 });
-  }
-
-  const res = await fetch("https://api.brevo.com/v3/contacts", {
-    method: "POST",
-    headers: {
-      "api-key": apiKey,
-      "content-type": "application/json",
-      accept: "application/json",
-    },
-    body: JSON.stringify({
-      email,
-      listIds: [listId],
-      updateEnabled: true,
-    }),
-  });
-
-  if (!res.ok) {
-    const body = await res.text();
-    console.error("[newsletter] Brevo contact sync failed:", res.status, body);
-    return NextResponse.json({ error: "Failed to subscribe" }, { status: 500 });
-  }
-
-  return null;
 }
 
 function newsletterAdminEmail(email: string) {
@@ -72,8 +35,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Bitte bestaetige die Newsletter-Anmeldung." }, { status: 400 });
   }
 
-  const subscriptionError = await subscribeToBrevo(normalizedEmail);
-  if (subscriptionError) return subscriptionError;
+  try {
+    await syncNewsletterContact(normalizedEmail);
+  } catch (error) {
+    console.error("[newsletter] Brevo contact sync failed:", error);
+    return NextResponse.json({ error: "Failed to subscribe" }, { status: 500 });
+  }
 
   const adminEmail = process.env.AFFILIATE_ADMIN_EMAIL ?? process.env.BREVO_SENDER_EMAIL;
   if (adminEmail) {

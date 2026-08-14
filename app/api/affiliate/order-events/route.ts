@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cancelOrderCommissions, recordCheckoutEvent } from "@/lib/affiliate/service";
 import { AFFILIATE_COOKIE, hashWithSecret, parseMoney } from "@/lib/affiliate/utils";
+import { syncCustomerContact } from "@/lib/brevo";
 
 function authorized(request: NextRequest) {
   const secret = process.env.AFFILIATE_EVENT_SECRET;
@@ -37,5 +38,22 @@ export async function POST(request: NextRequest) {
     taxTotal: parseMoney(body.tax_total),
     currency: String(body.currency ?? "EUR"),
   });
-  return NextResponse.json({ ok: true, ...result });
+
+  let brevoCustomerSynced = false;
+  if (typeof body.customer_email === "string" && body.customer_email.trim()) {
+    try {
+      await syncCustomerContact({
+        email: body.customer_email,
+        orderDate: typeof body.created_at === "string" ? body.created_at : undefined,
+        orderAmount: parseMoney(body.order_total),
+        totalOrders: body.total_orders === undefined ? undefined : Number(body.total_orders),
+        totalSpent: body.total_spent === undefined ? undefined : parseMoney(body.total_spent),
+      });
+      brevoCustomerSynced = true;
+    } catch (error) {
+      console.error("[affiliate-order-events] Brevo customer sync failed:", error);
+    }
+  }
+
+  return NextResponse.json({ ok: true, brevoCustomerSynced, ...result });
 }

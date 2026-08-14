@@ -50,6 +50,7 @@ BREVO_API_KEY=...
 BREVO_SENDER_EMAIL=...
 BREVO_SENDER_NAME="Blazed Outfitters"
 BREVO_LIST_ID=...
+BREVO_CUSTOMERS_LIST_ID=5
 AFFILIATE_ADMIN_EMAIL=...
 ```
 
@@ -60,8 +61,16 @@ Newsletter-Anmeldungen laufen ueber `/api/newsletter` direkt in Brevo:
 - `POST /api/newsletter` validiert E-Mail und ausdrueckliche Zustimmung.
 - Der Kontakt wird via Brevo Contacts API erstellt oder aktualisiert.
 - Der Kontakt wird der Liste aus `BREVO_LIST_ID` hinzugefuegt.
+- Die Kontaktlogik liegt zentral in `lib/brevo.ts`.
 - Eine interne Benachrichtigung geht per Brevo an `AFFILIATE_ADMIN_EMAIL`, falls gesetzt.
 - `RESEND_API_KEY` wird fuer Newsletter nicht mehr benoetigt.
+
+Bestellungen koennen ueber `/api/affiliate/order-events` Kundenkontakte in Brevo synchronisieren,
+wenn `customer_email` im Checkout-Event vorhanden ist. Diese Kontakte werden in
+`BREVO_CUSTOMERS_LIST_ID` gelegt, standardmaessig Liste `5`.
+
+Die vollstaendige Listen-, Segment- und Attributstruktur ist in `docs/email-marketing.md`
+dokumentiert.
 
 Wichtig fuer DSGVO/Double-Opt-In: Der Code legt den Kontakt technisch in Brevo an. Falls fuer
 Marketing-Mails Double-Opt-In genutzt werden soll, sollte die Liste oder eine Brevo-Automation so
