@@ -95,6 +95,7 @@ function PaymentForm({
       <button
         type="submit"
         disabled={!stripe || processing}
+        data-track="checkout_jetzt_bezahlen"
         className="w-full h-14 bg-ink text-paper font-body text-xs tracking-[0.25em] uppercase hover:bg-sage disabled:opacity-60 disabled:cursor-wait transition-colors active:scale-[0.98]"
       >
         {processing ? "Zahlung wird verarbeitet…" : "Jetzt bezahlen →"}
@@ -190,7 +191,7 @@ export default function CheckoutPage() {
       body: JSON.stringify({ items, billing: form, couponCode: coupon?.code }),
     });
 
-    const data = await res.json() as { clientSecret?: string; free?: boolean; error?: string; detail?: string; woo_status?: number };
+    const data = await res.json() as { clientSecret?: string; free?: boolean; error?: string; detail?: string; woo_status?: number; orderId?: number };
 
     if (!res.ok) {
       setError(data.error ?? "Fehler beim Erstellen der Bestellung.");
@@ -198,6 +199,28 @@ export default function CheckoutPage() {
       setLoading(false);
       return;
     }
+
+    // Persist order details *before* any Stripe redirect can happen — for
+    // redirect-based payment methods (Klarna, etc.) the browser navigates
+    // away to /checkout/danke without another JS tick, so this is the only
+    // reliable place to hand order data over for the GA4 `purchase` event.
+    // orderId can be 0 (Supabase-only orders) — fall back to a client
+    // generated id so the GA4 transaction_id stays unique for dedupe.
+    const gaOrderId = data.orderId && data.orderId !== 0 ? data.orderId : crypto.randomUUID();
+    localStorage.setItem(
+      "blazed_pending_order",
+      JSON.stringify({
+        orderId: gaOrderId,
+        value: Math.max(0, total - discountAmount()),
+        coupon: coupon?.code,
+        items: items.map((i) => ({
+          id: i.id,
+          name: i.name,
+          price: i.price,
+          quantity: i.quantity,
+        })),
+      })
+    );
 
     // 100% Rabatt — kein Stripe nötig
     if (data.free) {

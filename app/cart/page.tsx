@@ -204,6 +204,7 @@ export default function CartPage() {
               <button
                 onClick={handleCheckout}
                 disabled={checkingOut}
+                data-track="cart_zur_kasse"
                 className={[
                   "mt-6 flex items-center justify-center w-full h-14",
                   "font-body text-xs tracking-[0.25em] uppercase",

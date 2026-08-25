@@ -41,6 +41,8 @@ export default function Nav() {
               <li key={label}>
                 <Link
                   href={href}
+                  data-track={`nav_desktop_${label}`}
+                  data-track-type="nav"
                   className="text-ink3 font-body text-xs tracking-widest uppercase hover:text-ink transition-colors"
                 >
                   {label}
@@ -99,6 +101,8 @@ export default function Nav() {
               <Link
                 href={href}
                 onClick={() => setMenuOpen(false)}
+                data-track={`nav_mobile_${label}`}
+                data-track-type="nav"
                 className="block font-body text-xs tracking-[0.3em] uppercase text-ink3 hover:text-ink py-3 border-b border-paper3 transition-colors"
               >
                 {label}

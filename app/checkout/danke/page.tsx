@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
+import { trackPurchase } from "@/lib/analytics";
 
 export default function DankePage() {
   const { clearCart } = useCart();
@@ -16,6 +17,33 @@ export default function DankePage() {
     if (status === "failed") {
       setFailed(true);
       return;
+    }
+
+    // Fire the GA4 purchase event exactly once per order. Order details were
+    // stashed in localStorage right before Stripe payment/redirect (see
+    // app/checkout/page.tsx) because redirect-based methods (Klarna, etc.)
+    // navigate the browser here directly with no further JS from the
+    // checkout page. Dedupe on transaction_id so a page refresh/back-button
+    // doesn't double-count the same order in GA4.
+    try {
+      const raw = localStorage.getItem("blazed_pending_order");
+      if (raw) {
+        const order = JSON.parse(raw) as {
+          orderId: string | number;
+          value: number;
+          coupon?: string;
+          items: { id: number; name: string; price: string; quantity: number }[];
+        };
+        const firedKey = "blazed_purchase_fired";
+        const alreadyFired = localStorage.getItem(firedKey);
+        if (alreadyFired !== String(order.orderId)) {
+          trackPurchase(order);
+          localStorage.setItem(firedKey, String(order.orderId));
+        }
+        localStorage.removeItem("blazed_pending_order");
+      }
+    } catch (err) {
+      console.error("[analytics] purchase event failed:", err);
     }
 
     // Clear cart on success (both direct card payments and redirect-based like Klarna)
