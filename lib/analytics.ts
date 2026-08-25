@@ -67,3 +67,50 @@ export function trackSearch(term: string) {
 export function trackEvent(name: string, params: Record<string, unknown> = {}) {
   push(name, params);
 }
+
+/**
+ * GA4 standard e-commerce "purchase" event. Fire exactly once per completed
+ * order (see app/checkout/danke/page.tsx for the dedupe guard using
+ * transaction_id in localStorage — GA4 does not dedupe server-side).
+ */
+export function trackPurchase(order: {
+  orderId: string | number;
+  value: number;
+  items: {
+    id: number;
+    name: string;
+    price: string;
+    quantity: number;
+    category?: string;
+  }[];
+  coupon?: string;
+}) {
+  push('purchase', {
+    transaction_id: String(order.orderId),
+    currency: 'EUR',
+    value: order.value,
+    ...(order.coupon ? { coupon: order.coupon } : {}),
+    items: order.items.map((i) => ({
+      item_id: String(i.id),
+      item_name: i.name,
+      price: i.price,
+      quantity: i.quantity,
+      item_category: i.category,
+    })),
+  });
+}
+
+/**
+ * Generic UI click tracking for elements that aren't already covered by a
+ * dedicated event (view_item, add_to_cart, begin_checkout, ...). Fired by
+ * <ClickTracker> via a delegated document click listener on any element
+ * carrying a `data-track` attribute. Reported to GA4 as `select_content`
+ * (the recommended event name for "user selected content"), which shows up
+ * in Explorations broken down by `content_type` / `item_id`.
+ */
+export function trackClick(label: string, contentType = 'cta') {
+  push('select_content', {
+    content_type: contentType,
+    item_id: label,
+  });
+}

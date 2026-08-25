@@ -3,6 +3,8 @@ import Link from "next/link";
 import Nav from "@/app/components/Nav";
 import CookieBanner from "@/app/components/CookieBanner";
 import GoogleAnalytics from "@/app/components/GoogleAnalytics";
+import MicrosoftClarity from "@/app/components/MicrosoftClarity";
+import ClickTracker from "@/app/components/ClickTracker";
 import PromoBanner from "@/app/components/PromoBanner";
 import { CartProvider } from "@/context/CartContext";
 import NewsletterPopup from "@/app/components/NewsletterPopup";
@@ -212,6 +214,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <Footer />
           {features.cookieBanner && <CookieBanner />}
           <GoogleAnalytics />
+          <MicrosoftClarity />
+          <ClickTracker />
           <NewsletterPopup />
         </CartProvider>
       </body>
