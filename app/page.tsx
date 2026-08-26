@@ -6,7 +6,7 @@ import LookbookGrid from "./components/LookbookGrid";
 import TrustStrip from "./components/TrustStrip";
 import MaryJaneHome from "./components/MaryJaneHome";
 import { COLLECTIONS } from "@/lib/collections";
-import { getProductsFiltered, getProductBySlug } from "@/lib/woocommerce";
+import { getProductsFiltered, getProductBySlug, getSaleProducts, maxDiscountPercent } from "@/lib/woocommerce";
 import type { WooProduct, WooProductDetail } from "@/lib/woocommerce";
 import shopConfig from "@/shop.config";
 
@@ -45,6 +45,10 @@ const BADGE_STYLES: Record<string, string> = {
 export default async function Home() {
   if (isMaryJaneActive()) return <MaryJaneHome />;
 
+  const saleProducts = await getSaleProducts().catch(() => []);
+  const maxDiscount = maxDiscountPercent(saleProducts);
+  const hasSale = saleProducts.length > 0;
+
   let featuredProducts: (WooProduct | WooProductDetail)[];
 
   if (FEATURED_SLUGS.length > 0) {
@@ -67,27 +71,35 @@ export default async function Home() {
   return (
     <main className="flex-1 bg-ink">
 
-      {/* ── MARY JANE 2026 BANNER ─────────────────────────────────────────── */}
-      <Link
-        href="/lp/mary-jane-2026"
-        className="block bg-[#0a0a0f] border-b border-[#c8f030]/20 hover:border-[#c8f030]/50 transition-colors group"
-      >
-        <div className="max-w-7xl mx-auto px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <div className="flex items-center gap-3 flex-wrap justify-center sm:justify-start">
-            <span className="font-body text-[9px] tracking-[0.35em] uppercase text-[#c8f030]">
-              11.–14. Juni 2026 · Messe Berlin
-            </span>
-            <span className="hidden sm:block w-px h-3 bg-[#c8f030]/20" />
-            <span className="font-body text-xs text-[#f0f0e8]/80">
-              <span className="text-[#c8f030] font-semibold">Blazed × Brandary</span>
-              {" "}auf der Mary Jane Berlin
+      {/* ── SALE BANNER — "Platz für Neues" ─────────────────────────────── */}
+      {hasSale && (
+        <Link
+          href="/sale"
+          className="block bg-[#0a0a0f] border-b border-[#c8f030]/20 hover:border-[#c8f030]/50 transition-colors group"
+        >
+          <div className="max-w-7xl mx-auto px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div className="flex items-center gap-3 flex-wrap justify-center sm:justify-start">
+              <span className="font-body text-[9px] tracking-[0.35em] uppercase text-[#c8f030]">
+                🔥 Platz für Neues
+              </span>
+              <span className="hidden sm:block w-px h-3 bg-[#c8f030]/20" />
+              <span className="font-body text-xs text-[#f0f0e8]/80">
+                {maxDiscount > 0 ? (
+                  <>
+                    <span className="text-[#c8f030] font-semibold">Bis zu {maxDiscount}%</span>
+                    {" "}reduziert · nur bis 13.09 oder solange der Vorrat reicht
+                  </>
+                ) : (
+                  <>Ausgewählte Styles reduziert · nur bis 13.09 oder solange der Vorrat reicht</>
+                )}
+              </span>
+            </div>
+            <span className="font-body text-[9px] tracking-[0.25em] uppercase text-[#c8f030] group-hover:underline underline-offset-2 whitespace-nowrap">
+              Jetzt sichern →
             </span>
           </div>
-          <span className="font-body text-[9px] tracking-[0.25em] uppercase text-[#c8f030] group-hover:underline underline-offset-2 whitespace-nowrap">
-            Mehr erfahren →
-          </span>
-        </div>
-      </Link>
+        </Link>
+      )}
 
       {/* ── 01 HERO ──────────────────────────────────────────────────────── */}
       <section className="relative min-h-screen flex items-center overflow-hidden bg-ink">
