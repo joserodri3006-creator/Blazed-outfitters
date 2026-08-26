@@ -366,6 +366,52 @@ async function isAlreadyFulfilled(intentId: string): Promise<boolean> {
   return rows.length > 0;
 }
 
+/* ── Email template: payment failure alert (shop owner only) ─────────── */
+
+function paymentFailedEmailHtml(
+  customerEmail: string,
+  customerName: string,
+  amount: string,
+  currency: string,
+  reason: string,
+  intentId: string,
+  wooOrderId?: string
+): string {
+  const now = new Date().toLocaleString("de-DE", {
+    timeZone: "Europe/Berlin",
+    dateStyle: "short",
+    timeStyle: "short",
+  });
+
+  return `<div style="font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;max-width:600px;margin:0 auto">
+  <div style="background:#8B3A3A;padding:22px 32px">
+    <p style="margin:0 0 6px;color:#f5cfcf;font-size:11px;letter-spacing:0.3em;text-transform:uppercase">Blazed Outfitters</p>
+    <h1 style="margin:0;color:#fff;font-size:18px;font-weight:700">⚠️ Zahlung fehlgeschlagen</h1>
+  </div>
+  <div style="background:#f9f9f9;padding:28px 32px">
+    <table cellpadding="0" cellspacing="0" style="width:100%;font-size:13px">
+      <tr><td style="padding:5px 0;color:#666;width:130px;vertical-align:top">Käufer</td>
+          <td style="padding:5px 0;font-weight:600">${esc(customerName || "—")}</td></tr>
+      <tr><td style="padding:5px 0;color:#666;vertical-align:top">E-Mail</td>
+          <td style="padding:5px 0"><a href="mailto:${esc(customerEmail)}" style="color:#4A6B52">${esc(customerEmail || "—")}</a></td></tr>
+      <tr><td style="padding:5px 0;color:#666;vertical-align:top">Betrag</td>
+          <td style="padding:5px 0;font-size:16px;font-weight:800;color:#1C1914">${esc(amount)} ${esc(currency.toUpperCase())}</td></tr>
+      <tr><td style="padding:5px 0;color:#666;vertical-align:top">Grund</td>
+          <td style="padding:5px 0">${esc(reason)}</td></tr>
+      <tr><td style="padding:5px 0;color:#666;vertical-align:top">Zeitpunkt</td>
+          <td style="padding:5px 0">${now}</td></tr>
+      ${wooOrderId ? `<tr><td style="padding:5px 0;color:#666;vertical-align:top">WooCommerce-Order</td><td style="padding:5px 0">#${esc(wooOrderId)} (Status: failed)</td></tr>` : ""}
+      <tr><td style="padding:5px 0;color:#666;vertical-align:top">Stripe PI</td>
+          <td style="padding:5px 0;font-family:monospace;font-size:12px;color:#555">${esc(intentId)}</td></tr>
+    </table>
+    <p style="margin:18px 0 0;font-size:12px;color:#888;line-height:1.6">
+      Kein Lagerbestand wurde reserviert, keine Bestellung wurde abgeschlossen. Der Kunde konnte
+      es i.d.R. selbst erneut versuchen — falls nicht, ggf. proaktiv per E-Mail nachfassen.
+    </p>
+  </div>
+</div>`;
+}
+
 /* ── Supabase order creation ──────────────────────────────────────────── */
 
 async function createSupabaseOrder(
@@ -546,6 +592,57 @@ export async function POST(request: NextRequest) {
     if (!wooOrderId && !sbItemsRaw) {
       console.warn("[webhook] payment_intent.succeeded — no woo_order_id or sb_items in metadata, PI:", intent.id);
     }
+  }
+
+  /* ── payment_intent.payment_failed ──────────────────────────────────────
+   * Without this, a failed payment is completely invisible: WooCommerce
+   * orders stay stuck on "pending" forever and nobody — customer or shop
+   * owner — is told anything went wrong. This only alerts the shop owner
+   * (customers already see an inline error on the checkout page and can
+   * retry immediately, see app/checkout/page.tsx PaymentForm error state).
+   */
+  if (event.type === "payment_intent.payment_failed") {
+    const intent = event.data.object as Stripe.PaymentIntent;
+    const wooOrderId    = intent.metadata?.woo_order_id;
+    const customerEmail = intent.receipt_email ?? intent.metadata?.customer_email ?? "";
+    const customerName  = intent.metadata?.customer_name ?? "";
+    const amount        = (intent.amount / 100).toFixed(2);
+    const reason         =
+      intent.last_payment_error?.message ??
+      intent.last_payment_error?.decline_code ??
+      "Unbekannter Grund";
+
+    console.warn(`[webhook] Payment failed — PI: ${intent.id}, reason: ${reason}`);
+
+    // Mark the WooCommerce order as failed so it doesn't sit on "pending"
+    // forever looking like an abandoned/unfinished checkout.
+    if (wooOrderId) {
+      const wooUrl    = process.env.WOOCOMMERCE_URL;
+      const wooKey    = process.env.WOOCOMMERCE_KEY;
+      const wooSecret = process.env.WOOCOMMERCE_SECRET;
+
+      if (wooUrl && wooKey && wooSecret) {
+        const auth = `Basic ${Buffer.from(`${wooKey}:${wooSecret}`).toString("base64")}`;
+        const res  = await fetch(`${wooUrl}/wp-json/wc/v3/orders/${wooOrderId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", Authorization: auth },
+          body: JSON.stringify({ status: "failed" }),
+          cache: "no-store",
+        });
+        if (!res.ok) {
+          console.error("[webhook] Failed to mark WooCommerce order as failed", wooOrderId, res.status);
+        }
+      }
+    }
+
+    // Alert the shop owner — this is the whole point of this handler.
+    await sendBrevoEmail({
+      to: { email: "info@blazedoutfitters.com", name: "Blazed Outfitters" },
+      subject: `⚠️ Zahlung fehlgeschlagen — ${customerName || customerEmail || "Unbekannt"} — €${amount}`,
+      html: paymentFailedEmailHtml(customerEmail, customerName, amount, intent.currency, reason, intent.id, wooOrderId),
+    }).catch((err) => console.error("[webhook] Failed to send payment-failed alert:", err));
+
+    return NextResponse.json({ received: true });
   }
 
   return NextResponse.json({ received: true });
