@@ -5,7 +5,14 @@ const VENTURE = "blazed_outfitters";
 
 function getClient() {
   const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_ANON_KEY;
+  // Server-only reads: prefer the service-role key (same pattern as the
+  // Stripe webhook / cart-abandon routes) so tag joins work regardless of
+  // anon RLS policies. product_tags / product_tag_map have RLS enabled but
+  // no anon SELECT policy, which silently strips tags (incl. "SS2026")
+  // from every product and breaks the /sale page's tag filter. Falls back
+  // to the anon key so local/dev setups without the service key still work
+  // for the base products table (which does have an anon policy).
+  const key = process.env.SUPABASE_SERVICE_KEY ?? process.env.SUPABASE_ANON_KEY;
   if (!url || !key) return null;
   return createClient(url, key, { auth: { persistSession: false } });
 }
