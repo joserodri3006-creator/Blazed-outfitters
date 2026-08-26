@@ -5,6 +5,8 @@ export interface WooProduct {
   price: string;
   regular_price: string;
   sale_price: string;
+  /** ISO date string — when an active sale ends. Only set for Supabase (Founder OS) products. */
+  sale_until?: string | null;
   images: { src: string; alt: string }[];
   categories: { id: number; name: string; slug: string }[];
   tags: { id: number; name: string; slug: string }[];
@@ -312,11 +314,36 @@ export async function getProductsByCategory(categorySlug: string): Promise<WooPr
   const headers = getAuthHeaders();
   if (!headers) return [];
 
-  const res = await fetch(
-    `${getBaseUrl()}?status=publish&category=${encodeURIComponent(categorySlug)}&per_page=8`,
-    { headers, cache: "no-store" }
-  );
+  const res = await fetch(`${getBaseUrl()}?status=publish&category=${encodeURIComponent(categorySlug)}&per_page=8`, {
+    headers, cache: "no-store",
+  });
 
   if (!res.ok) { console.error(`WooCommerce getProductsByCategory: ${res.status}`); return []; }
   return mapProducts(await res.json());
+}
+
+/**
+ * Founder OS ("SS2026") products currently on sale for the "Platz für Neues"
+ * campaign — used by /sale and the homepage promo banner.
+ */
+export async function getSaleProducts(): Promise<WooProduct[]> {
+  const products = await getSupabaseProducts({ tagSlug: "ss2026" }).catch(() => [] as WooProduct[]);
+  // Only show products with a currently active, positive discount.
+  return products.filter(
+    (p) => p.sale_price !== "" && Number(p.sale_price) > 0 && Number(p.sale_price) < Number(p.regular_price)
+  );
+}
+
+/** Highest active discount % across current sale products — feeds "bis zu X%" copy. */
+export function maxDiscountPercent(products: WooProduct[]): number {
+  let max = 0;
+  for (const p of products) {
+    if (!p.sale_price) continue;
+    const reg = Number(p.regular_price);
+    const sale = Number(p.sale_price);
+    if (!reg || !sale || sale >= reg) continue;
+    const pct = Math.round(((reg - sale) / reg) * 100);
+    if (pct > max) max = pct;
+  }
+  return max;
 }

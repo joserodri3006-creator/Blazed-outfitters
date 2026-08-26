@@ -270,6 +270,7 @@ const blazedConfig: ShopConfig = {
 
   /* ── Navigation ────────────────────────────────────────────────────────── */
   nav: [
+    { label: "Sale",            href: "/sale" },
     { label: "Shop",           href: "/shop" },
     { label: "Kollektionen",   href: "/kollektionen" },
     { label: "Magazin",        href: "/magazin" },
@@ -282,6 +283,7 @@ const blazedConfig: ShopConfig = {
     {
       heading: "Shop",
       links: [
+        { label: "Sale — Platz für Neues", href: "/sale" },
         { label: "Alle Produkte",  href: "/shop" },
         { label: "Hoodies",        href: "/shop?tag=hoodies" },
         { label: "T-Shirts",       href: "/shop?tag=t-shirt" },

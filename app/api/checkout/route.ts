@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
+import { checkStock } from "@/lib/supabaseStock";
 
 interface CheckoutItem {
   id: number;
@@ -9,6 +10,7 @@ interface CheckoutItem {
   size?: string;
   color?: string;
   variation_id?: number;
+  slug?: string;
   source?: "supabase"; // undefined = WooCommerce
 }
 
@@ -51,6 +53,24 @@ export async function POST(request: NextRequest) {
   // ── Split items by source ─────────────────────────────────────────────
   const wcItems = items.filter((i) => i.source !== "supabase");
   const sbItems = items.filter((i) => i.source === "supabase");
+
+  // ── Stock guard for Founder OS (Supabase) items ────────────────────────
+  // Never charge a card for a size/product that's already sold out — this
+  // matters especially during limited-stock sale campaigns.
+  if (sbItems.length > 0) {
+    const stockResult = await checkStock(
+      sbItems.map((i) => ({ slug: i.slug ?? "", size: i.size ?? "", quantity: i.quantity }))
+    );
+    if (!stockResult.ok) {
+      return NextResponse.json(
+        {
+          error: "Einige Artikel sind nicht mehr in der gewünschten Menge verfügbar.",
+          insufficient: stockResult.insufficient,
+        },
+        { status: 409 }
+      );
+    }
+  }
 
   // Supabase total: trust the cart price (read-only Anon Key, price comes from DB)
   const sbTotal = sbItems.reduce(
@@ -142,11 +162,19 @@ export async function POST(request: NextRequest) {
   const amountCents = Math.round((wcTotal + sbTotal) * 100);
 
   if (amountCents === 0) {
+    // 100% discount — no Stripe charge, but Founder OS stock must still be
+    // reserved immediately since there's no webhook to trigger it later.
+    if (sbItems.length > 0) {
+      const { decrementStock } = await import("@/lib/supabaseStock");
+      await decrementStock(
+        sbItems.map((i) => ({ slug: i.slug ?? "", size: i.size ?? "", quantity: i.quantity }))
+      );
+    }
     return NextResponse.json({ free: true, orderId: wcOrderId ?? 0 });
   }
 
   const sbMeta = sbItems.length > 0
-    ? JSON.stringify(sbItems.map((i) => ({ name: i.name, qty: i.quantity, price: i.price, size: i.size })))
+    ? JSON.stringify(sbItems.map((i) => ({ name: i.name, qty: i.quantity, price: i.price, size: i.size, slug: i.slug })))
     : undefined;
 
   const paymentIntent = await stripe.paymentIntents.create({

@@ -87,7 +87,7 @@ function resolveImageSrc(img: NonNullable<SBProduct["images"]>[number]): string 
   return img.url ?? "";
 }
 
-function toWooProduct(p: SBProduct): WooProduct {
+function toWooProduct(p: SBProduct, stockQty?: number | null): WooProduct {
   const px = effectivePrice(p);
   return {
     id:            uuidToId(p.id),
@@ -96,6 +96,7 @@ function toWooProduct(p: SBProduct): WooProduct {
     price:         String(px.current),
     regular_price: String(px.regular),
     sale_price:    px.sale,
+    sale_until:    px.isActive ? p.sale_until : null,
     images:        sortedImages(p.images).map(img => ({ src: resolveImageSrc(img), alt: img.alt ?? p.name })).filter(img => img.src),
     categories:    [],
     tags:          (p.tags ?? []).filter(t => t.tag).map((t, i) => ({
@@ -105,7 +106,7 @@ function toWooProduct(p: SBProduct): WooProduct {
                    })),
     attributes:    [],
     stock_status:  "instock",
-    stock_quantity: null,
+    stock_quantity: stockQty ?? null,
     source:        "supabase",
   };
 }
@@ -155,7 +156,20 @@ export async function getSupabaseProducts(opts?: {
     );
   }
 
-  return products.map(toWooProduct);
+  // Aggregate active variant stock per product (used for "nur noch X verfügbar" urgency copy).
+  const stockByProduct = new Map<string, number>();
+  if (products.length > 0) {
+    const { data: variantRows } = await client
+      .from("product_variants")
+      .select("product_id, stock_quantity")
+      .in("product_id", products.map(p => p.id))
+      .eq("is_active", true);
+    for (const v of (variantRows ?? []) as { product_id: string; stock_quantity: number }[]) {
+      stockByProduct.set(v.product_id, (stockByProduct.get(v.product_id) ?? 0) + (v.stock_quantity ?? 0));
+    }
+  }
+
+  return products.map(p => toWooProduct(p, stockByProduct.get(p.id) ?? null));
 }
 
 export async function getSupabaseProductBySlug(slug: string): Promise<WooProductDetail | null> {
