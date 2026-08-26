@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
+import { decrementStock } from "@/lib/supabaseStock";
 
 /* ── Types ────────────────────────────────────────────────────────────── */
 
@@ -8,6 +9,7 @@ interface SbItem {
   qty: number;
   price: string;
   size?: string;
+  slug?: string;
 }
 
 interface BillingAddress {
@@ -348,6 +350,22 @@ async function removeFromBrevoAbandonedList(email: string) {
   }
 }
 
+/* ── Supabase: idempotency guard (Stripe retries webhooks on timeout/non-2xx) ── */
+
+async function isAlreadyFulfilled(intentId: string): Promise<boolean> {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_KEY ?? process.env.SUPABASE_ANON_KEY;
+  if (!url || !key) return false; // can't check — fail open, same as before this guard existed
+
+  const res = await fetch(
+    `${url}/rest/v1/orders?stripe_payment_intent_id=eq.${encodeURIComponent(intentId)}&select=id&limit=1`,
+    { headers: { apikey: key, Authorization: `Bearer ${key}` }, cache: "no-store" }
+  );
+  if (!res.ok) return false;
+  const rows = (await res.json()) as unknown[];
+  return rows.length > 0;
+}
+
 /* ── Supabase order creation ──────────────────────────────────────────── */
 
 async function createSupabaseOrder(
@@ -452,6 +470,15 @@ export async function POST(request: NextRequest) {
       }
 
       if (sbItems.length > 0 && customerEmail) {
+        // Guard against Stripe re-delivering the same event (retries on
+        // timeout/non-2xx) — without this, a retry would double-charge
+        // the Founder OS stock decrement and send duplicate emails.
+        // Only skips the Supabase fulfilment block; the WooCommerce order
+        // status update below must still run every time (it's idempotent).
+        const alreadyFulfilled = await isAlreadyFulfilled(intent.id);
+        if (alreadyFulfilled) {
+          console.log(`[webhook] PI ${intent.id} already fulfilled — skipping duplicate Supabase fulfilment`);
+        } else {
         const sbTotal = euroTotal(sbItems);
 
         // Fire all tasks in parallel; never let one failure abort the others
@@ -471,6 +498,13 @@ export async function POST(request: NextRequest) {
           removeFromBrevoAbandonedList(customerEmail),
           addToBrevoCustomersList(customerEmail, customerName),
           removeFromBrevoNewsletterList(customerEmail),
+          // Stock must actually succeed/log — not just fire-and-forget silently,
+          // but it also must not block the other fulfilment tasks above.
+          decrementStock(
+            sbItems
+              .filter((i) => i.slug)
+              .map((i) => ({ slug: i.slug!, size: i.size ?? "", quantity: i.qty }))
+          ),
         ]);
 
         results.forEach((r, i) => {
@@ -478,6 +512,7 @@ export async function POST(request: NextRequest) {
             console.error(`[webhook] Fulfillment task ${i} failed:`, r.reason);
           }
         });
+        }
       }
     }
 

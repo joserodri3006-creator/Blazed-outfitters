@@ -191,10 +191,17 @@ export default function CheckoutPage() {
       body: JSON.stringify({ items, billing: form, couponCode: coupon?.code }),
     });
 
-    const data = await res.json() as { clientSecret?: string; free?: boolean; error?: string; detail?: string; woo_status?: number; orderId?: number };
+    const data = await res.json() as { clientSecret?: string; free?: boolean; error?: string; detail?: string; woo_status?: number; orderId?: number; insufficient?: { name: string; size: string; available: number }[] };
 
     if (!res.ok) {
-      setError(data.error ?? "Fehler beim Erstellen der Bestellung.");
+      if (data.insufficient && data.insufficient.length > 0) {
+        const detail = data.insufficient
+          .map((i) => `${i.name}${i.size ? ` (${i.size})` : ""}: nur noch ${i.available} verfügbar`)
+          .join(", ");
+        setError(`Leider nicht mehr verfügbar — ${detail}. Bitte Menge im Warenkorb anpassen.`);
+      } else {
+        setError(data.error ?? "Fehler beim Erstellen der Bestellung.");
+      }
       if (data.detail) console.error("[checkout] detail:", data.detail, "woo_status:", data.woo_status);
       setLoading(false);
       return;
