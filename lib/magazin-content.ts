@@ -4,6 +4,78 @@
  */
 export const ARTICLE_CONTENT: Record<string, string> = {
 
+  "kolumbien-deutschland-wurzeln": `
+<p>Streetwear erzählt Geschichten. Sie zeigt, wo wir herkommen, was uns geprägt hat und wofür wir stehen. Bei Blazed Outfitters treffen dabei zwei Welten aufeinander: kolumbianische Wurzeln und das Leben in Deutschland.</p>
+<p>Genau diese Verbindung ist ein wichtiger Teil unserer Identität. Blazed Outfitters möchte moderne Cannabis-Streetwear schaffen, die unterschiedliche Kulturen miteinander verbindet, ohne dabei die eigenen Wurzeln zu vergessen.</p>
+
+<figure>
+  <img src="/photos/magazin-kolumbien-deutschland.jpg" alt="Blazed Outfitters Wortmarke in den Farben Kolumbiens und Deutschlands" />
+</figure>
+
+<h2>Zwei Länder, zwei Kulturen, eine Identität</h2>
+<p>Kolumbien und Deutschland könnten auf den ersten Blick kaum unterschiedlicher sein.</p>
+<p>Auf der einen Seite Kolumbien: Farben, Musik, Wärme, Kreativität, Lebensfreude und ein starkes Gemeinschaftsgefühl.</p>
+<p>Auf der anderen Seite Deutschland: eine vielseitige urbane Kultur, internationale Städte, unterschiedliche Subkulturen und eine Cannabis-Community, die sich in den vergangenen Jahren stark verändert und weiterentwickelt hat.</p>
+<p>Blazed Outfitters verbindet Einflüsse aus beiden Welten.</p>
+<p>Dabei geht es nicht darum, jedes Design offensichtlich kolumbianisch oder deutsch aussehen zu lassen. Vielmehr fließen Erfahrungen, Mentalitäten und kulturelle Einflüsse in die Entwicklung der Marke ein.</p>
+<p>Unsere Herkunft liegt in Kolumbien. Unsere Marke wächst in Deutschland.</p>
+<p>Und genau dazwischen entsteht Blazed Outfitters.</p>
+
+<h2>Kolumbien als Teil unserer Wurzeln</h2>
+<p>Kolumbien ist für uns mehr als ein Herkunftsland.</p>
+<p>Es steht für Energie, Kreativität, Gemeinschaft und eine Kultur, die von starken Kontrasten geprägt ist. Moderne Großstädte treffen auf Natur, Tradition auf neue Generationen und unterschiedlichste kulturelle Einflüsse aufeinander.</p>
+<p>Diese Energie findet sich auch in der Idee von Blazed Outfitters wieder.</p>
+<p>Ein Beispiel dafür ist „Colombia Airlines: Flying High". Das Design greift unsere Verbindung zu Kolumbien auf und kombiniert sie mit der Cannabis- und Streetwear-Welt von Blazed Outfitters.</p>
+<p>Aber nicht jedes Produkt muss direkt „Colombia" tragen, um diese Wurzeln zu besitzen.</p>
+<p>Manchmal zeigt sich Herkunft viel subtiler: in Farben, Ideen, der Art zu gestalten oder in der Einstellung hinter einer Marke.</p>
+
+<h2>Deutschland als Heimat unserer Streetwear</h2>
+<p>Während unsere Wurzeln nach Kolumbien führen, entwickelt sich Blazed Outfitters in Deutschland.</p>
+<p>Hier ist die Marke entstanden und hier haben wir einen großen Teil unserer Community aufgebaut. Von Frankfurt über Berlin und Düsseldorf bis zu Veranstaltungen und Cannabis-Messen in verschiedenen Teilen Deutschlands begegnen wir immer wieder Menschen, die unsere Leidenschaft teilen.</p>
+<p>Deutschland ist deshalb weit mehr als nur der Standort unseres Unternehmens.</p>
+<p>Die deutsche Cannabis- und Streetwear-Community ist ein wichtiger Teil unserer Entwicklung.</p>
+<p>Events, persönliche Begegnungen, Kooperationen, Künstler, Grower, Content Creator und vor allem die Menschen, die unsere Kleidung tragen, haben Blazed Outfitters mitgeprägt.</p>
+<p>Dadurch entsteht eine interessante Verbindung: Colombian Roots × German Street Culture.</p>
+
+<h2>Cannabis Culture als gemeinsame Sprache</h2>
+<p>Zwischen Kolumbien und Deutschland gibt es trotz aller Unterschiede auch Verbindungen. Eine davon ist die Cannabis-Kultur.</p>
+<p>Cannabis kennt keine Nationalität.</p>
+<p>Menschen aus unterschiedlichen Ländern, Generationen und gesellschaftlichen Bereichen beschäftigen sich mit der Pflanze. Für manche geht es um Genuss, für andere um Medizin, Anbau, Kultur, Kreativität oder einfach um die Community.</p>
+<p>Genau diese Vielfalt möchten wir mit Blazed Outfitters zeigen.</p>
+<p>Unser Verständnis von Cannabis-Streetwear soll deshalb nicht beim klassischen „Kiffer-Look" enden.</p>
+<p>Die moderne Cannabis-Community besteht aus Menschen mit Jobs, Familien, Unternehmen, sportlichen Zielen, kreativen Projekten und völlig unterschiedlichen Lebensgeschichten.</p>
+<p>Cannabis kann ein Teil des Lebens sein, ohne die gesamte Persönlichkeit eines Menschen zu definieren.</p>
+
+<h2>Zwischen Latino Culture und deutscher Streetwear</h2>
+<p>Gerade die Verbindung zwischen lateinamerikanischer Kultur und deutscher Streetwear eröffnet für uns viele kreative Möglichkeiten.</p>
+<p>Kolumbianische und lateinamerikanische Einflüsse können sich mit europäischen Streetwear-Trends verbinden. Auffällige Grafiken können neben minimalistischen Designs existieren. Farben können auf schwarze, reduzierte Pieces treffen.</p>
+<p>Genau mit diesen Gegensätzen möchten wir in Zukunft noch stärker spielen.</p>
+<p>Dabei soll Blazed Outfitters weder eine typisch deutsche noch eine typisch kolumbianische Marke werden.</p>
+<p>Wir wollen unsere eigene Sprache entwickeln.</p>
+<p>Eine Streetwear-Brand, bei der unterschiedliche kulturelle Einflüsse selbstverständlich nebeneinander existieren können.</p>
+
+<h2>Stay Rooted: die eigenen Wurzeln nicht vergessen</h2>
+<p>Einer unserer wichtigsten Gedanken lässt sich mit zwei Worten zusammenfassen: Stay Rooted.</p>
+<p>Für uns bedeutet das mehr als ein Design auf einem T-Shirt.</p>
+<p>Es bedeutet, sich weiterzuentwickeln, ohne zu vergessen, wo man herkommt.</p>
+<p>Blazed Outfitters hat sich seit den ersten Produkten verändert. Neue Designs, Hoodies, Zip-Hoodies, Hosen, Shorts und weitere Streetwear-Pieces sind dazugekommen. Auch unser Anspruch an Design und Qualität entwickelt sich weiter.</p>
+<p>Und genau das soll auch in Zukunft passieren.</p>
+<p>Wir wollen wachsen. Wir wollen neue Menschen erreichen. Wir wollen internationaler werden.</p>
+<p>Aber unsere Geschichte soll dabei sichtbar bleiben.</p>
+
+<h2>Von Kolumbien über Deutschland in die internationale Community</h2>
+<p>Langfristig endet unsere Vorstellung von Blazed Outfitters deshalb weder an der kolumbianischen noch an der deutschen Grenze.</p>
+<p>Die Marke wächst in Deutschland, trägt kolumbianische Wurzeln in sich und ist Teil einer Cannabis-Kultur, die längst international geworden ist.</p>
+<p>Menschen aus unterschiedlichen Ländern treffen auf Messen, Festivals, Social Media und innerhalb der Cannabis-Community aufeinander.</p>
+<p>Streetwear kann dabei verbinden.</p>
+<p>Man muss nicht dieselbe Herkunft haben oder dieselbe Sprache sprechen, um sich mit einer Botschaft, einem Design oder einem Lifestyle identifizieren zu können.</p>
+<p>Genau darin sehen wir die Zukunft von Blazed Outfitters: eine Streetwear-Brand aus Deutschland mit kolumbianischen Wurzeln und einer internationalen Vision.</p>
+<p>Zwei Länder haben unsere Geschichte geprägt.</p>
+<p>Die Community schreibt sie mit uns weiter.</p>
+<p><strong>Colombian Roots. German Streets. Global Cannabis Culture.</strong></p>
+<p><em>Blazed Outfitters: Stay Rooted. 🌱🔥</em></p>
+`,
+
   "mary-jane-messe": `
 <p>Einmal im Jahr passiert in Deutschland etwas Besonderes: Tausende Menschen kommen zusammen, um Cannabis zu feiern – als Kultur, als Business und als Lifestyle. Die Rede ist von der <strong>Mary Jane</strong>, Deutschlands größter Cannabis-Messe. Wer irgendwie mit der Cannabis-Szene verbunden ist oder einfach neugierig ist, kommt an diesem Event nicht vorbei. In diesem Artikel erklären wir dir, was die Messe so besonders macht, was dich erwartet und wie du sie am besten erlebst.</p>
 
