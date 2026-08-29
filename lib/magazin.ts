@@ -30,6 +30,17 @@ export interface WpPost {
 
 export const ARTICLES: Article[] = [
   {
+    slug: "kolumbien-deutschland-wurzeln",
+    wpSlug: "kolumbien-deutschland-wurzeln",
+    category: "Community",
+    title: "Zwischen Kolumbien und Deutschland: Die Wurzeln hinter Blazed Outfitters",
+    teaser: "Kolumbianische Wurzeln, deutsche Streetwear-Szene: Wie zwei Kulturen die Identität von Blazed Outfitters prägen und warum wir unsere Herkunft nicht vergessen.",
+    seoDescription: "Kolumbianische Wurzeln treffen deutsche Streetwear-Kultur: Wie Blazed Outfitters beide Welten verbindet und eine eigene, internationale Sprache entwickelt.",
+    date: "2026-08-29",
+    readingTime: 5,
+    featured: true,
+  },
+  {
     slug: "legalisierung-was-hat-sich-geaendert",
     wpSlug: "legalisierung-was-hat-sich-geaendert",
     category: "Community",
