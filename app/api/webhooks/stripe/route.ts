@@ -59,75 +59,72 @@ function customerEmailHtml(name: string, items: SbItem[], total: string): string
 <html lang="de">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Deine Blazed Outfitters Bestellung</title></head>
-<body style="margin:0;padding:24px 0;background:#d5ccc0;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif">
+<body style="margin:0;padding:24px 0;background:#e4ddce;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif">
 <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
 <tr><td align="center">
 <table width="600" cellpadding="0" cellspacing="0" role="presentation" style="max-width:600px;width:100%">
 
   <!-- Header -->
-  <tr><td style="background:#1C1914;padding:36px 44px 28px">
-    <p style="margin:0 0 10px;color:#c8f030;font-size:10px;letter-spacing:0.45em;text-transform:uppercase;font-weight:600">Stay Blazed. Stay Low.</p>
-    <h1 style="margin:0;color:#f5f0e8;font-size:26px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase">Blazed Outfitters</h1>
+  <tr><td style="background:#F5F3EE;padding:36px 44px 28px;border-bottom:2px solid #1F3D2B">
+    <img src="https://www.blazedoutfitters.com/brand/logo.png" alt="Blazed Outfitters" width="160" style="display:block;width:160px;height:auto">
   </td></tr>
 
   <!-- Confirmation message -->
-  <tr><td style="background:#1C1914;padding:0 44px 40px">
-    <table width="100%" cellpadding="0" cellspacing="0"><tr><td style="border-top:1px solid rgba(245,240,232,0.08);padding-top:28px">
-      <p style="margin:0 0 8px;color:rgba(245,240,232,0.4);font-size:10px;letter-spacing:0.4em;text-transform:uppercase">Bestellbestätigung</p>
-      <h2 style="margin:0 0 14px;color:#f5f0e8;font-size:22px;font-weight:700;line-height:1.35">Danke für deine Bestellung${firstName ? `, ${firstName}` : ""}.</h2>
-      <p style="margin:0;color:rgba(245,240,232,0.55);font-size:14px;line-height:1.75">
-        Deine Bestellung ist eingegangen und wird bearbeitet.<br>
-        Du erhältst eine weitere Nachricht, sobald dein Paket unterwegs ist.
-      </p>
-    </td></tr></table>
+  <tr><td style="background:#0E0E0E;padding:32px 44px 40px">
+    <p style="margin:0 0 8px;color:#F5F3EE;opacity:0.5;font-size:10px;letter-spacing:0.4em;text-transform:uppercase">Bestellbestätigung</p>
+    <h2 style="margin:0 0 14px;color:#F5F3EE;font-size:22px;font-weight:700;line-height:1.35">Danke für deine Bestellung${firstName ? `, ${firstName}` : ""}.</h2>
+    <p style="margin:0;color:rgba(245,243,238,0.65);font-size:14px;line-height:1.75">
+      Deine Bestellung ist eingegangen und wird bearbeitet.<br>
+      Du erhältst eine weitere Nachricht, sobald dein Paket unterwegs ist.
+    </p>
   </td></tr>
 
   <!-- Order items -->
-  <tr><td style="background:#f5f0e8;padding:40px 44px 0">
-    <p style="margin:0 0 20px;font-size:10px;letter-spacing:0.4em;text-transform:uppercase;color:#1C1914;font-weight:700">Deine Bestellung</p>
+  <tr><td style="background:#F5F3EE;padding:40px 44px 0">
+    <p style="margin:0 0 20px;font-size:10px;letter-spacing:0.4em;text-transform:uppercase;color:#1F3D2B;font-weight:700">Deine Bestellung</p>
     <table width="100%" cellpadding="0" cellspacing="0">
       ${rows}
     </table>
-    <table width="100%" cellpadding="0" cellspacing="0" style="margin-top:20px;border-top:2px solid #1C1914">
+    <table width="100%" cellpadding="0" cellspacing="0" style="margin-top:20px;border-top:2px solid #1F3D2B">
       <tr>
-        <td style="padding-top:16px;font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:#888;font-weight:600">Gesamt</td>
-        <td style="padding-top:16px;text-align:right;font-size:26px;font-weight:800;color:#1C1914">&euro;${esc(total)}</td>
+        <td style="padding-top:16px;font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:#6E726F;font-weight:600">Gesamt</td>
+        <td style="padding-top:16px;text-align:right;font-size:26px;font-weight:800;color:#1F3D2B">&euro;${esc(total)}</td>
       </tr>
     </table>
   </td></tr>
 
   <!-- Spacer -->
-  <tr><td style="background:#f5f0e8;padding:0 44px 32px"><div style="height:1px"></div></td></tr>
+  <tr><td style="background:#F5F3EE;padding:0 44px 32px"><div style="height:1px"></div></td></tr>
 
   <!-- Shipping info -->
-  <tr><td style="background:#1C1914;padding:28px 44px">
-    <p style="margin:0 0 10px;color:#c8f030;font-size:10px;letter-spacing:0.4em;text-transform:uppercase;font-weight:600">Versand &amp; Lieferung</p>
-    <p style="margin:0;color:rgba(245,240,232,0.65);font-size:14px;line-height:1.75">
+  <tr><td style="background:#1F3D2B;padding:28px 44px">
+    <p style="margin:0 0 10px;color:#F5F3EE;opacity:0.55;font-size:10px;letter-spacing:0.4em;text-transform:uppercase;font-weight:600">Versand &amp; Lieferung</p>
+    <p style="margin:0;color:#F5F3EE;font-size:14px;line-height:1.75">
       Kostenloser Versand in Deutschland<br>
       Lieferzeit: 4&ndash;7 Werktage
     </p>
   </td></tr>
 
   <!-- Returns -->
-  <tr><td style="background:#f5f0e8;padding:24px 44px;border-bottom:1px solid #e0d9cf">
-    <p style="margin:0;font-size:13px;color:#666;line-height:1.7">
-      <strong style="color:#1C1914">30 Tage Rückgaberecht.</strong>
+  <tr><td style="background:#F5F3EE;padding:24px 44px;border-bottom:1px solid #e0d9cf">
+    <p style="margin:0;font-size:13px;color:#6E726F;line-height:1.7">
+      <strong style="color:#0E0E0E">30 Tage Rückgaberecht.</strong>
       Du kannst deine Bestellung innerhalb von 30 Tagen zurückgeben.
       Die Rücksendekosten trägt der Käufer.
     </p>
   </td></tr>
 
   <!-- Contact -->
-  <tr><td style="background:#f5f0e8;padding:20px 44px">
-    <p style="margin:0;font-size:13px;color:#666">
+  <tr><td style="background:#F5F3EE;padding:20px 44px">
+    <p style="margin:0;font-size:13px;color:#6E726F">
       Fragen? Schreib uns:
-      <a href="mailto:info@blazedoutfitters.com" style="color:#4A6B52;font-weight:600;text-decoration:none">info@blazedoutfitters.com</a>
+      <a href="mailto:info@blazedoutfitters.com" style="color:#1F3D2B;font-weight:600;text-decoration:none">info@blazedoutfitters.com</a>
     </p>
   </td></tr>
 
   <!-- Footer -->
-  <tr><td style="background:#1C1914;padding:28px 44px">
-    <p style="margin:0;color:rgba(245,240,232,0.25);font-size:11px;line-height:1.6;letter-spacing:0.04em">
+  <tr><td style="background:#0E0E0E;padding:28px 44px">
+    <p style="margin:0;color:rgba(245,243,238,0.3);font-size:11px;line-height:1.6;letter-spacing:0.04em">
       &copy; 2026 Blazed Outfitters &middot; R&amp;C Lifestyle UG (haftungsbeschr&auml;nkt) &middot; Frankfurt am Main
     </p>
   </td></tr>
@@ -384,24 +381,26 @@ function paymentFailedEmailHtml(
   });
 
   return `<div style="font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;max-width:600px;margin:0 auto">
-  <div style="background:#8B3A3A;padding:22px 32px">
-    <p style="margin:0 0 6px;color:#f5cfcf;font-size:11px;letter-spacing:0.3em;text-transform:uppercase">Blazed Outfitters</p>
-    <h1 style="margin:0;color:#fff;font-size:18px;font-weight:700">⚠️ Zahlung fehlgeschlagen</h1>
+  <div style="background:#F5F3EE;padding:22px 32px;border-bottom:2px solid #1F3D2B">
+    <img src="https://www.blazedoutfitters.com/brand/logo.png" alt="Blazed Outfitters" width="130" style="display:block;width:130px;height:auto">
+  </div>
+  <div style="background:#8B3A3A;padding:16px 32px">
+    <h1 style="margin:0;color:#fff;font-size:16px;font-weight:700">⚠️ Zahlung fehlgeschlagen</h1>
   </div>
   <div style="background:#f9f9f9;padding:28px 32px">
     <table cellpadding="0" cellspacing="0" style="width:100%;font-size:13px">
-      <tr><td style="padding:5px 0;color:#666;width:130px;vertical-align:top">Käufer</td>
+      <tr><td style="padding:5px 0;color:#6E726F;width:130px;vertical-align:top">Käufer</td>
           <td style="padding:5px 0;font-weight:600">${esc(customerName || "—")}</td></tr>
-      <tr><td style="padding:5px 0;color:#666;vertical-align:top">E-Mail</td>
-          <td style="padding:5px 0"><a href="mailto:${esc(customerEmail)}" style="color:#4A6B52">${esc(customerEmail || "—")}</a></td></tr>
-      <tr><td style="padding:5px 0;color:#666;vertical-align:top">Betrag</td>
-          <td style="padding:5px 0;font-size:16px;font-weight:800;color:#1C1914">${esc(amount)} ${esc(currency.toUpperCase())}</td></tr>
-      <tr><td style="padding:5px 0;color:#666;vertical-align:top">Grund</td>
+      <tr><td style="padding:5px 0;color:#6E726F;vertical-align:top">E-Mail</td>
+          <td style="padding:5px 0"><a href="mailto:${esc(customerEmail)}" style="color:#1F3D2B">${esc(customerEmail || "—")}</a></td></tr>
+      <tr><td style="padding:5px 0;color:#6E726F;vertical-align:top">Betrag</td>
+          <td style="padding:5px 0;font-size:16px;font-weight:800;color:#0E0E0E">${esc(amount)} ${esc(currency.toUpperCase())}</td></tr>
+      <tr><td style="padding:5px 0;color:#6E726F;vertical-align:top">Grund</td>
           <td style="padding:5px 0">${esc(reason)}</td></tr>
-      <tr><td style="padding:5px 0;color:#666;vertical-align:top">Zeitpunkt</td>
+      <tr><td style="padding:5px 0;color:#6E726F;vertical-align:top">Zeitpunkt</td>
           <td style="padding:5px 0">${now}</td></tr>
-      ${wooOrderId ? `<tr><td style="padding:5px 0;color:#666;vertical-align:top">WooCommerce-Order</td><td style="padding:5px 0">#${esc(wooOrderId)} (Status: failed)</td></tr>` : ""}
-      <tr><td style="padding:5px 0;color:#666;vertical-align:top">Stripe PI</td>
+      ${wooOrderId ? `<tr><td style="padding:5px 0;color:#6E726F;vertical-align:top">WooCommerce-Order</td><td style="padding:5px 0">#${esc(wooOrderId)} (Status: failed)</td></tr>` : ""}
+      <tr><td style="padding:5px 0;color:#6E726F;vertical-align:top">Stripe PI</td>
           <td style="padding:5px 0;font-family:monospace;font-size:12px;color:#555">${esc(intentId)}</td></tr>
     </table>
     <p style="margin:18px 0 0;font-size:12px;color:#888;line-height:1.6">
