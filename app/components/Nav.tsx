@@ -1,6 +1,7 @@
 'use client';
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import { useCart } from "@/context/CartContext";
 import shopConfig from "@/shop.config";
@@ -30,9 +31,17 @@ export default function Nav() {
           {/* Logo */}
           <Link
             href="/"
-            className="text-ink font-heading text-xl tracking-widest uppercase whitespace-nowrap absolute left-1/2 -translate-x-1/2 md:static md:translate-x-0"
+            aria-label="Blazed Outfitters — Startseite"
+            className="whitespace-nowrap absolute left-1/2 -translate-x-1/2 md:static md:translate-x-0"
           >
-            Blazed Outfitters
+            <Image
+              src="/brand/logo.png"
+              alt="Blazed Outfitters"
+              width={220}
+              height={61}
+              priority
+              className="h-9 w-auto md:h-10"
+            />
           </Link>
 
           {/* Desktop center links */}
