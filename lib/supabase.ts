@@ -32,6 +32,7 @@ interface SBProduct {
   short_description: string | null;
   description: string | null;
   is_featured: boolean;
+  created_at: string;
   images: { url?: string | null; storage_path?: string | null; alt?: string; sort_order: number }[] | null;
   tags?: { tag: { name: string } | null }[];
 }
@@ -94,6 +95,14 @@ function resolveImageSrc(img: NonNullable<SBProduct["images"]>[number]): string 
   return img.url ?? "";
 }
 
+function tagsToWooTags(tags: SBProduct["tags"]) {
+  return (tags ?? []).filter(t => t.tag).map((t, i) => ({
+    id:   i,
+    name: t.tag!.name,
+    slug: t.tag!.name.toLowerCase().replace(/\s+/g, "-"),
+  }));
+}
+
 function toWooProduct(p: SBProduct, stockQty?: number | null): WooProduct {
   const px = effectivePrice(p);
   return {
@@ -106,16 +115,61 @@ function toWooProduct(p: SBProduct, stockQty?: number | null): WooProduct {
     sale_until:    px.isActive ? p.sale_until : null,
     images:        sortedImages(p.images).map(img => ({ src: resolveImageSrc(img), alt: img.alt ?? p.name })).filter(img => img.src),
     categories:    [],
-    tags:          (p.tags ?? []).filter(t => t.tag).map((t, i) => ({
-                     id:   i,
-                     name: t.tag!.name,
-                     slug: t.tag!.name.toLowerCase().replace(/\s+/g, "-"),
-                   })),
+    tags:          tagsToWooTags(p.tags),
     attributes:    [],
     stock_status:  "instock",
     stock_quantity: stockQty ?? null,
     source:        "supabase",
   };
+}
+
+const PRODUCT_LIST_SELECT = `
+  id, name, slug, sku, price, compare_at_price, sale_price,
+  sale_from, sale_until, short_description, images, is_featured, created_at,
+  tags:product_tag_map(tag:product_tags(name))
+`;
+
+async function attachStock(
+  client: ReturnType<typeof getClient> & {},
+  products: SBProduct[]
+): Promise<Map<string, number>> {
+  const stockByProduct = new Map<string, number>();
+  if (products.length === 0 || !client) return stockByProduct;
+  const { data: variantRows } = await client
+    .from("product_variants")
+    .select("product_id, stock_quantity")
+    .in("product_id", products.map(p => p.id))
+    .eq("is_active", true);
+  for (const v of (variantRows ?? []) as { product_id: string; stock_quantity: number }[]) {
+    stockByProduct.set(v.product_id, (stockByProduct.get(v.product_id) ?? 0) + (v.stock_quantity ?? 0));
+  }
+  return stockByProduct;
+}
+
+/** Resolves a tag slug (as used in URLs/filters, e.g. "t-shirt") back to the
+ * matching product_tags row names for this venture — tag names aren't always
+ * already-slugified (e.g. "SS2026" name vs "ss2026" slug), so this compares
+ * the same slugified form the rest of the codebase derives at read time. */
+async function resolveTagProductIds(
+  client: ReturnType<typeof getClient> & {},
+  tagSlug: string
+): Promise<string[]> {
+  if (!client) return [];
+  const { data: tags } = await client
+    .from("product_tags")
+    .select("id, name")
+    .eq("venture", VENTURE);
+  const slug = tagSlug.toLowerCase();
+  const matchingTagIds = (tags ?? [])
+    .filter((t: { name: string }) => t.name.toLowerCase().replace(/\s+/g, "-") === slug)
+    .map((t: { id: string }) => t.id);
+  if (matchingTagIds.length === 0) return [];
+
+  const { data: maps } = await client
+    .from("product_tag_map")
+    .select("product_id")
+    .in("tag_id", matchingTagIds);
+  return [...new Set((maps ?? []).map((m: { product_id: string }) => m.product_id))];
 }
 
 /* ── Public API ───────────────────────────────────────────────────── */
@@ -129,11 +183,7 @@ export async function getSupabaseProducts(opts?: {
 
   const { data, error } = await client
     .from("products")
-    .select(`
-      id, name, slug, sku, price, compare_at_price, sale_price,
-      sale_from, sale_until, short_description, images, is_featured,
-      tags:product_tag_map(tag:product_tags(name))
-    `)
+    .select(PRODUCT_LIST_SELECT)
     .eq("venture", VENTURE)
     .eq("status", "active")
     .order("is_featured", { ascending: false })
@@ -163,20 +213,70 @@ export async function getSupabaseProducts(opts?: {
     );
   }
 
-  // Aggregate active variant stock per product (used for "nur noch X verfügbar" urgency copy).
-  const stockByProduct = new Map<string, number>();
-  if (products.length > 0) {
-    const { data: variantRows } = await client
-      .from("product_variants")
-      .select("product_id, stock_quantity")
-      .in("product_id", products.map(p => p.id))
-      .eq("is_active", true);
-    for (const v of (variantRows ?? []) as { product_id: string; stock_quantity: number }[]) {
-      stockByProduct.set(v.product_id, (stockByProduct.get(v.product_id) ?? 0) + (v.stock_quantity ?? 0));
-    }
+  const stockByProduct = await attachStock(client, products);
+  return products.map(p => toWooProduct(p, stockByProduct.get(p.id) ?? null));
+}
+
+/** Sorted + paginated product listing — replaces the WooCommerce-backed half
+ * of getProductsFiltered() now that Founder OS is the sole product source. */
+export async function getSupabaseProductsPaged(opts: {
+  page?: number;
+  per_page?: number;
+  tag?: string | null;
+  orderby?: string;
+  order?: string;
+  search?: string;
+}): Promise<{ products: WooProduct[]; total: number }> {
+  const client = getClient();
+  if (!client) return { products: [], total: 0 };
+
+  const page = opts.page ?? 1;
+  const perPage = opts.per_page ?? 12;
+
+  let productIdFilter: string[] | null = null;
+  if (opts.tag) {
+    productIdFilter = await resolveTagProductIds(client, opts.tag);
+    if (productIdFilter.length === 0) return { products: [], total: 0 };
   }
 
-  return products.map(p => toWooProduct(p, stockByProduct.get(p.id) ?? null));
+  let query = client
+    .from("products")
+    .select(PRODUCT_LIST_SELECT, { count: "exact" })
+    .eq("venture", VENTURE)
+    .eq("status", "active");
+
+  if (productIdFilter) query = query.in("id", productIdFilter);
+  if (opts.search) query = query.ilike("name", `%${opts.search}%`);
+
+  const orderby = opts.orderby ?? "popularity";
+  const ascending = opts.order === "asc";
+  if (orderby === "price") {
+    query = query.order("price", { ascending });
+  } else if (orderby === "date") {
+    query = query.order("created_at", { ascending });
+  } else {
+    // "popularity" (default) — no real popularity metric here; featured-first
+    // then newest mirrors the previous WooCommerce-era default ordering closely
+    // enough for a storefront listing.
+    query = query.order("is_featured", { ascending: false }).order("created_at", { ascending: false });
+  }
+
+  const from = (page - 1) * perPage;
+  const to = from + perPage - 1;
+  query = query.range(from, to);
+
+  const { data, error, count } = await query;
+  if (error || !data) {
+    console.error("Supabase getSupabaseProductsPaged:", error?.message);
+    return { products: [], total: 0 };
+  }
+
+  const products = data as unknown as SBProduct[];
+  const stockByProduct = await attachStock(client, products);
+  return {
+    products: products.map(p => toWooProduct(p, stockByProduct.get(p.id) ?? null)),
+    total: count ?? products.length,
+  };
 }
 
 export async function getSupabaseProductBySlug(slug: string): Promise<WooProductDetail | null> {
