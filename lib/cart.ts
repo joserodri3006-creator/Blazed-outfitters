@@ -10,7 +10,8 @@ export interface CartItem {
   quantity: number;
   slug: string;
   variation_id?: number;
-  source?: "supabase"; // undefined = WooCommerce
+  source?: "supabase";
+  isSaleProduct?: boolean; // 3-fuer-2 Aktion gilt nur fuer Sale-Produkte
 }
 
 function itemKey(id: number, size: string, color: string): string {

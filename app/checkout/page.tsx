@@ -109,7 +109,7 @@ function PaymentForm({
 type Step = "details" | "payment";
 
 export default function CheckoutPage() {
-  const { items, total, clearCart } = useCart();
+  const { items, total, clearCart, threeForTwoDiscount } = useCart();
   const router = useRouter();
 
   const [step,         setStep]         = useState<Step>("details");
@@ -175,9 +175,12 @@ export default function CheckoutPage() {
   }
 
   function discountAmount(): number {
-    if (!coupon) return 0;
-    if (coupon.discount_type === "percent") return total * (parseFloat(coupon.amount) / 100);
-    return Math.min(parseFloat(coupon.amount), total); // fixed_cart / fixed_product
+    const couponDiscount = !coupon ? 0
+      : coupon.discount_type === "percent"
+        ? total * (parseFloat(coupon.amount) / 100)
+        : Math.min(parseFloat(coupon.amount), total);
+    // 3-fuer-2: guenstigster Sale-Artikel gratis
+    return couponDiscount + threeForTwoDiscount;
   }
 
   async function handleDetails(e: React.FormEvent) {
@@ -436,6 +439,17 @@ export default function CheckoutPage() {
 
             {/* Coupon input */}
             <div className="border-t border-paper3 pt-4">
+              {/* 3-fuer-2 Banner */}
+              {threeForTwoDiscount > 0 && (
+                <div className="mb-3 flex items-center justify-between text-[#1a5c1a]">
+                  <span className="font-body text-[10px] tracking-widest uppercase">
+                    🎁 3 für 2 — Gratis-Artikel
+                  </span>
+                  <span className="font-body text-[10px] font-semibold">
+                    −€{threeForTwoDiscount.toFixed(2)}
+                  </span>
+                </div>
+              )}
               {coupon ? (
                 <div className="flex items-center justify-between">
                   <div>

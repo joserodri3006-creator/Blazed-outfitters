@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { WooProduct } from "@/lib/woocommerce";
+import ThreeForTwoBanner from "@/app/components/ThreeForTwoBanner";
 
 /* ── countdown to campaign end ───────────────────────────────────────── */
 
@@ -115,6 +116,10 @@ export default function SalePage({
 
   return (
     <main className="flex-1 bg-paper">
+      {/* 3-fuer-2 Sticky Banner */}
+      <div className="sticky top-0 z-40">
+        <ThreeForTwoBanner />
+      </div>
       {/* ── HERO ─────────────────────────────────────────────────────── */}
       <section className="bg-[#0a0a0f] text-paper px-6 py-16 sm:py-20 border-b border-[#c8f030]/20">
         <div className="max-w-7xl mx-auto">

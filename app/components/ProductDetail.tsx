@@ -199,6 +199,7 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
       slug: product.slug,
       variation_id: matchedVariation?.id,
       source: product.source,
+      isSaleProduct: isOnSale, // 3-fuer-2 gilt fuer Sale-Produkte
     });
     trackAddToCart({
       id: product.id,
