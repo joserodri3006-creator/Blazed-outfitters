@@ -144,11 +144,14 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
 
   const effectivePrice       = matchedVariation?.price       || product.price;
   const effectiveRegular     = matchedVariation?.regular_price || product.regular_price;
+  // In Supabase: price = Normalpreis, sale_price = Aktionspreis
+  // regular_price existiert nicht — effectiveRegular faellt auf price zurueck
   const effectiveSale        = matchedVariation?.sale_price   || product.sale_price;
+  const effectiveRegularFallback = matchedVariation?.regular_price || product.regular_price || product.price;
   const isOnSale = !!(
     effectiveSale &&
-    effectiveRegular &&
-    effectiveSale !== effectiveRegular
+    effectiveRegularFallback &&
+    parseFloat(effectiveSale) < parseFloat(effectiveRegularFallback)
   );
 
   const images = product.images.length > 0 ? product.images : [{ src: "", alt: product.name }];
