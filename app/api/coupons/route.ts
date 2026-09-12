@@ -1,51 +1,84 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!
+);
 
 export async function GET(request: NextRequest) {
-  const code = request.nextUrl.searchParams.get("code")?.trim();
+  const code = request.nextUrl.searchParams.get("code")?.trim().toUpperCase();
+  const orderValue = parseFloat(request.nextUrl.searchParams.get("order_value") ?? "0");
+
   if (!code) return NextResponse.json({ error: "Code fehlt" }, { status: 400 });
 
-  const url    = process.env.WOOCOMMERCE_URL;
-  const key    = process.env.WOOCOMMERCE_KEY;
-  const secret = process.env.WOOCOMMERCE_SECRET;
-  if (!url || !key || !secret) return NextResponse.json({ error: "Nicht konfiguriert" }, { status: 500 });
+  const { data: voucher, error } = await supabase
+    .from("vouchers")
+    .select("*")
+    .eq("venture", "blazed_outfitters")
+    .eq("code", code)
+    .single();
 
-  const auth = `Basic ${Buffer.from(`${key}:${secret}`).toString("base64")}`;
-  const res = await fetch(
-    `${url}/wp-json/wc/v3/coupons?code=${encodeURIComponent(code)}`,
-    { headers: { Authorization: auth }, cache: "no-store" }
-  );
+  if (error || !voucher) {
+    return NextResponse.json({ error: "Ungültiger Rabattcode" }, { status: 404 });
+  }
 
-  if (!res.ok) return NextResponse.json({ error: "WooCommerce-Fehler" }, { status: 502 });
+  // Status check
+  if (voucher.status !== "active") {
+    const msgs: Record<string, string> = {
+      redeemed: "Rabattcode wurde bereits vollständig eingelöst",
+      expired:  "Rabattcode ist abgelaufen",
+      disabled: "Rabattcode ist nicht aktiv",
+    };
+    return NextResponse.json(
+      { error: msgs[voucher.status] ?? "Rabattcode nicht gültig" },
+      { status: 400 }
+    );
+  }
 
-  const coupons = await res.json() as {
-    code: string;
-    discount_type: string;
-    amount: string;
-    minimum_amount: string;
-    maximum_amount: string;
-    usage_limit: number | null;
-    usage_count: number;
-    date_expires: string | null;
-  }[];
-
-  if (!coupons.length) return NextResponse.json({ error: "Ungültiger Rabattcode" }, { status: 404 });
-
-  const c = coupons[0];
-
-  // Check expiry
-  if (c.date_expires && new Date(c.date_expires) < new Date()) {
+  // Date window
+  const now = new Date();
+  if (voucher.valid_from && new Date(voucher.valid_from) > now) {
+    return NextResponse.json({ error: "Rabattcode ist noch nicht gültig" }, { status: 400 });
+  }
+  if (voucher.valid_until && new Date(voucher.valid_until) < now) {
     return NextResponse.json({ error: "Rabattcode ist abgelaufen" }, { status: 400 });
   }
 
-  // Check usage limit
-  if (c.usage_limit !== null && c.usage_count >= c.usage_limit) {
-    return NextResponse.json({ error: "Rabattcode wurde bereits zu oft verwendet" }, { status: 400 });
+  // Min order value
+  if (voucher.min_order_value && orderValue > 0 && orderValue < voucher.min_order_value) {
+    return NextResponse.json(
+      { error: `Mindestbestellwert: €${Number(voucher.min_order_value).toFixed(2)}`, minimum_amount: String(voucher.min_order_value) },
+      { status: 400 }
+    );
+  }
+
+  // Max uses
+  if (voucher.max_uses !== null && voucher.uses_count >= voucher.max_uses) {
+    return NextResponse.json({ error: "Rabattcode hat das Einlöselimit erreicht" }, { status: 400 });
+  }
+
+  // Map to existing checkout format (discount_type + amount)
+  let discount_type: string;
+  let amount: string;
+
+  if (voucher.type === "discount_pct") {
+    discount_type = "percent";
+    amount = String(voucher.value);
+  } else if (voucher.type === "gift_card") {
+    discount_type = "fixed_cart";
+    amount = String(voucher.remaining_value ?? voucher.value);
+  } else {
+    // discount_abs
+    discount_type = "fixed_cart";
+    amount = String(voucher.value);
   }
 
   return NextResponse.json({
-    code:          c.code,
-    discount_type: c.discount_type, // "percent" | "fixed_cart" | "fixed_product"
-    amount:        c.amount,
-    minimum_amount: c.minimum_amount,
+    code: voucher.code,
+    discount_type,
+    amount,
+    minimum_amount: String(voucher.min_order_value ?? 0),
+    voucher_id: voucher.id,
   });
 }
