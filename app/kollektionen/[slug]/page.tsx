@@ -7,6 +7,12 @@ import { getProductsByTag } from "@/lib/woocommerce";
 
 type Props = { params: Promise<{ slug: string }> };
 
+// getProductsByTag() fetches from Founder OS on every request — without this,
+// generateStaticParams below would still cause Next.js to statically freeze
+// each collection's product list at build time (see app/shop/page.tsx for
+// the confirmed production case: new products silently missing for days).
+export const dynamic = "force-dynamic";
+
 /* ── Static params ──────────────────────────────────────────────────── */
 export function generateStaticParams() {
   return COLLECTIONS.map((c) => ({ slug: c.slug }));

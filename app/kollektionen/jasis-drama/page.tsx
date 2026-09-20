@@ -6,6 +6,10 @@ import { getProductsByTag, getProductBySlug, type WooProduct } from "@/lib/wooco
 const ACCENT = "#C4956A";
 const FALLBACK_SLUG = "hood-queen-t-shirt-jasis-drama-collab-blazed-outfitters";
 
+// See app/shop/page.tsx: product data is fetched from Founder OS on every
+// request, so this page must not be statically frozen at build time.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: { absolute: "Jasis.drama × Blazed Outfitters — Feature Kollektion" },
   description:

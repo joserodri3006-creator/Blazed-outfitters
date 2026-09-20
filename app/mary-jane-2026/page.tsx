@@ -3,6 +3,13 @@ import MaryJanePage from "./MaryJanePage";
 import { getProductsByTag } from "@/lib/woocommerce";
 import { getSupabaseProducts } from "@/lib/supabase";
 
+// Product data (getSupabaseProducts / getProductsByTag) is fetched live from
+// Founder OS on every request — without this, Next.js would statically
+// generate this page once and Vercel would serve that frozen snapshot
+// indefinitely, hiding any product added/changed after the last deploy.
+// See app/shop/page.tsx for the same fix with a confirmed production case.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: { absolute: "Blazed Outfitters · Mary Jane Berlin 2026 — Stand E36" },
   description:
