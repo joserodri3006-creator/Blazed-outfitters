@@ -30,6 +30,17 @@ export interface WpPost {
 
 export const ARTICLES: Article[] = [
   {
+    slug: "quality-over-hype-faire-produktion",
+    wpSlug: "quality-over-hype-faire-produktion",
+    category: "Community",
+    title: "Quality over Hype: Warum wir auf Biobaumwolle und faire Produktion setzen",
+    teaser: "Billig produzieren bedeutet fast immer, dass irgendwo gespart wird. Warum wir uns bewusst für Biobaumwolle und faire Produktion entschieden haben, auch wenn das nicht die günstigste Wahl ist.",
+    seoDescription: "Faire Produktion und Biobaumwolle bei Blazed Outfitters: Warum Qualität für uns kein Marketingwort ist und was das für nachhaltige Streetwear bedeutet.",
+    date: "2026-10-04",
+    readingTime: 5,
+    featured: true,
+  },
+  {
     slug: "kolumbien-deutschland-wurzeln",
     wpSlug: "kolumbien-deutschland-wurzeln",
     category: "Community",
