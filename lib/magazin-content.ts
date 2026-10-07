@@ -22,6 +22,7 @@ export const ARTICLE_CONTENT: Record<string, string> = {
 <p>Uns war wichtiger, ehrlich zu bleiben, auch wenn das bedeutet, dass wir nicht die schnellste oder günstigste Option sind. Ein Teil, das drei Jahre hält, ist am Ende oft die klügere Entscheidung als drei Teile, die jeweils ein Jahr halten und dann im Müll landen.</p>
 <h2>Was das für euch als Community bedeutet</h2>
 <p>Wer ein Stück von uns trägt, trägt mehr als nur Stoff. Es ist eine kleine, stille Aussage: mir ist es nicht egal, wie meine Kleidung entsteht. Genau das meinen wir, wenn wir sagen, dass unsere Community über Ego steht. Es geht nicht darum, wer am lautesten ist, sondern darum, welche Haltung man mitträgt, ohne sie ständig erklären zu müssen.</p>
+<p>Du willst die Idee hinter unserer <a href="/bio">Bio-Streetwear</a> genauer einordnen? In unserem Beitrag <a href="/magazin/nachhaltige-mode">Nachhaltige Mode: Mehr als ein Trend</a> schauen wir auch auf langlebige Kleidung und bewusste Kaufentscheidungen.</p>
 <p>Wir bauen keine Marke, die mit Nachhaltigkeit wirbt und dann im Kleingedruckten etwas anderes macht. Wir bauen eine Marke, bei der Qualität und faire Produktion einfach selbstverständlich dazugehören, so wie ein gutes Material sich selbstverständlich gut anfühlt.</p>
 <h2>Ein ruhiger Schluss</h2>
 <p>Das alte Hoodie liegt inzwischen wieder im Schrank, bereit für den nächsten Winter. Vielleicht trägt es jemand noch in fünf Jahren. Genau dafür machen wir das, was wir machen. Nicht für den schnellen Hype, sondern für das Stück, das bleibt.</p>
