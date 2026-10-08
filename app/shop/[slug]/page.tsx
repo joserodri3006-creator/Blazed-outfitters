@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getProductBySlug } from "@/lib/woocommerce";
+import { getProductRating } from "@/lib/reviews";
 import ProductDetail from "@/app/components/ProductDetail";
 import RelatedProducts from "@/app/components/RelatedProducts";
 
@@ -46,6 +47,8 @@ export default async function ProductPage({ params }: Props) {
 
   if (!product) notFound();
 
+  const rating = await getProductRating(slug);
+
   const jsonLd = {
     "@context":    "https://schema.org",
     "@type":       "Product",
@@ -54,6 +57,10 @@ export default async function ProductPage({ params }: Props) {
     image:         product.images.map((i) => i.src),
     sku:           String(product.id),
     brand:         { "@type": "Brand", name: "Blazed Outfitters" },
+    // Nur echte, freigegebene Produktbewertungen; ohne Bewertungen entfällt das Feld.
+    ...(rating.count > 0 && rating.average !== null
+      ? { aggregateRating: { "@type": "AggregateRating", ratingValue: rating.average, reviewCount: rating.count, bestRating: 5, worstRating: 1 } }
+      : {}),
     offers: {
       "@type":       "Offer",
       url:           `https://blazedoutfitters.com/shop/${product.slug}`,
