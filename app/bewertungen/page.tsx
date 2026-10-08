@@ -64,9 +64,9 @@ export default async function Bewertungen() {
               <li key={r.id} className="bg-paper2 px-8 py-8 rounded-sm">
                 <div className="flex flex-wrap items-center gap-3">
                   <Stars value={r.rating} />
-                  {r.is_verified && (
-                    <span className="font-body text-[10px] tracking-[0.2em] uppercase text-sage">Verifizierte Bestellung</span>
-                  )}
+                  <span className="font-body text-[10px] tracking-[0.2em] uppercase text-sage">
+                    {r.is_verified ? "Verifizierte Bestellung" : "Kundenbewertung"}
+                  </span>
                 </div>
                 {r.title && <h2 className="font-heading text-xl text-ink mt-3">{r.title}</h2>}
                 <p className="font-body text-sm text-ink3 leading-relaxed mt-2 whitespace-pre-wrap">{r.body}</p>
