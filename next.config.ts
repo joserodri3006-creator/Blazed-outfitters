@@ -24,6 +24,14 @@ const nextConfig: NextConfig = {
         permanent:   false, // 307 — nicht permanent cachen
       },
 
+      // Kunden-Bewertungslink: schöne Blazed-URL aus der Einladungsmail, Formular läuft in Founder OS.
+      // Temporär (307), damit der Einmal-Token nie dauerhaft gecacht wird.
+      {
+        source:      "/bewerten/:token([a-f0-9]{64})",
+        destination: "https://founder-os-theta.vercel.app/bewerten/:token",
+        permanent:   false,
+      },
+
       // WooCommerce product URL migrations
       { source: "/produkt/:slug*",           destination: "/shop/:slug*",     permanent: true },
       { source: "/produkt-kategorie/:slug*", destination: "/shop?tag=:slug*", permanent: true },
