@@ -32,14 +32,18 @@ export default function PromoBanner() {
         className="hidden sm:block text-[11px] font-bold tracking-[0.18em] uppercase leading-none"
         style={{ color: promo.textColor, fontFamily: "var(--font-col-heading)" }}
       >
-        {promo.labelDesktop.replace(promo.code, "").trim().replace(/·.*/, "").trim()}{" "}
-        <span
-          className="inline-block px-2 py-0.5 mx-1"
-          style={{ backgroundColor: promo.textColor, color: promo.bgColor, fontFamily: "var(--font-col-body)", letterSpacing: "0.2em" }}
-        >
-          {promo.code}
-        </span>
-        · Gültig bis {promo.validUntil}
+        {promo.code ? (
+          <>
+            {promo.labelDesktop.replace(promo.code, "").trim().replace(/·.*/, "").trim()}{" "}
+            <span
+              className="inline-block px-2 py-0.5 mx-1"
+              style={{ backgroundColor: promo.textColor, color: promo.bgColor, fontFamily: "var(--font-col-body)", letterSpacing: "0.2em" }}
+            >
+              {promo.code}
+            </span>
+            · Gültig bis {promo.validUntil}
+          </>
+        ) : promo.labelDesktop}
       </p>
 
       {/* Mobile */}
@@ -47,14 +51,18 @@ export default function PromoBanner() {
         className="sm:hidden text-[10px] font-bold tracking-[0.1em] uppercase leading-none"
         style={{ color: promo.textColor, fontFamily: "var(--font-col-heading)" }}
       >
-        🌿 420 SPECIAL — Code{" "}
-        <span
-          className="inline-block px-1.5 py-0.5 mx-0.5"
-          style={{ backgroundColor: promo.textColor, color: promo.bgColor, fontFamily: "var(--font-col-body)", letterSpacing: "0.15em" }}
-        >
-          {promo.code}
-        </span>
-        · -{promo.discountPercent}%
+        {promo.code ? (
+          <>
+            🌿 420 SPECIAL — Code{" "}
+            <span
+              className="inline-block px-1.5 py-0.5 mx-0.5"
+              style={{ backgroundColor: promo.textColor, color: promo.bgColor, fontFamily: "var(--font-col-body)", letterSpacing: "0.15em" }}
+            >
+              {promo.code}
+            </span>
+            · -{promo.discountPercent}%
+          </>
+        ) : promo.labelMobile}
       </p>
 
       <button

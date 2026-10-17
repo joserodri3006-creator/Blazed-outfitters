@@ -378,7 +378,7 @@ const blazedConfig: ShopConfig = {
     aiStylist:       false,  // hidden until account feature is built
     newsletter:      true,
     cookieBanner:    true,
-    promoBanner:     false,
+    promoBanner:   true,
     wishlist:        false,
     reviews:         false,
     search:          true,
@@ -388,14 +388,14 @@ const blazedConfig: ShopConfig = {
 
   /* ── Promo Banner ──────────────────────────────────────────────────────── */
   promo: {
-    storageKey:      "promo-blazed420-dismissed",
-    code:            "BLAZED420",
+    storageKey:      "promo-hoodies-20-dismissed",
+    code:            "",
     discountPercent: 20,
-    labelMobile:     "🌿 420 SPECIAL — Code BLAZED420 · -20%",
-    labelDesktop:    "🌿 420 LAUNCH SPECIAL — 20% auf alles mit Code BLAZED420 · Gültig bis 30.04.",
-    validUntil:      "30.04.",
-    bgColor:         "#c8f030",
-    textColor:       "#0a0a0f",
+    labelMobile:     "HOODIE WEEK · -20% auf alle Hoodies",
+    labelDesktop:    "HOODIE WEEK — 20% auf alle Hoodies · Gültig bis 24.10.",
+    validUntil:      "24.10.",
+    bgColor:         "#4A6B52",
+    textColor:       "#F5F3EE",
   },
 
   /* ── AI Stylist ────────────────────────────────────────────────────────── */
