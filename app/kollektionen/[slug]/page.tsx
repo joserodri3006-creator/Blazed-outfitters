@@ -56,7 +56,7 @@ export default async function CollectionPage({ params }: Props) {
   }
 
   // Fetch products by tag
-  let products = col.wcTag ? await getProductsByTag(col.wcTag).catch(() => []) : [];
+  const products = col.wcTag ? await getProductsByTag(col.wcTag).catch(() => []) : [];
 
   return (
     <main className="flex-1 bg-ink text-paper">
