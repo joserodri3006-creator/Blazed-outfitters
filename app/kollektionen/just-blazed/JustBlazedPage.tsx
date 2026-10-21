@@ -1,0 +1,172 @@
+'use client';
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import type { WooProduct } from "@/lib/woocommerce";
+
+const SUPA = "https://bshuqljbanmphmjyicdc.supabase.co/storage/v1/object/public/product-images/blazed_outfitters";
+
+const CHAPTERS = [
+  {
+    id: "signal",
+    number: "01",
+    eyebrow: "The signal",
+    title: "Du musst nichts erklären.",
+    text: "JUST BLAZED. nimmt die Kultur aus dem Klischee. Kein Kostüm, kein Codewort für andere — nur ein klares Zeichen für dich selbst.",
+    image: `${SUPA}/f720a0db-feac-4dc6-a815-222f018a6540/JB_Back_mit_Model.jpg`,
+    label: "NO EXPLANATION HOODIE",
+    match: "No Explanation",
+  },
+  {
+    id: "identity",
+    number: "02",
+    eyebrow: "The identity",
+    title: "Dein Look spricht zuerst.",
+    text: "Reduzierte Farben. Ein Detail, das bleibt. Ein Piece, das nicht um Aufmerksamkeit bittet — und sie trotzdem bekommt.",
+    image: `${SUPA}/36d11c03-d4dd-445f-af17-824f194e62a0/Just_Blazed_Green_Front.jpg`,
+    label: "SIGNATURE CREWNECK",
+    match: "Signature",
+  },
+  {
+    id: "everyday",
+    number: "03",
+    eyebrow: "The everyday",
+    title: "Für jeden Weg, den du gehst.",
+    text: "Die Haltung bleibt. Der Schnitt macht sie tragbar: Layering, Alltag, Nacht — dein Essential bewegt sich mit dir.",
+    image: `${SUPA}/1f44d7f5-070f-4282-b14f-614d76503ec4/Marine_blue_Zip_hoodie_mit_Mode.jpg`,
+    label: "ESSENTIAL ZIP HOODIE",
+    match: "Essential",
+  },
+  {
+    id: "focus",
+    number: "04",
+    eyebrow: "The focus",
+    title: "Stay highly focused.",
+    text: "Nicht alles muss gleichzeitig passieren. Dieses Piece ist für den Moment, in dem du deinen eigenen Takt wieder hörst.",
+    image: `${SUPA}/36d11c03-d4dd-445f-af17-824f194e62a0/Just_Blazed_Front.jpg`,
+    label: "FOCUS OVERSIZED TEE",
+    match: "Focus",
+  },
+];
+
+function findProduct(products: WooProduct[], match: string) {
+  return products.find((p) => p.name.toLowerCase().includes(match.toLowerCase()));
+}
+
+export default function JustBlazedPage({ products }: { products: WooProduct[] }) {
+  const [active, setActive] = useState(0);
+  const [entered, setEntered] = useState(false);
+
+  useEffect(() => {
+    const observers = CHAPTERS.map((chapter, index) => {
+      const element = document.getElementById(chapter.id);
+      if (!element) return null;
+      const observer = new IntersectionObserver(
+        ([entry]) => entry.isIntersecting && setActive(index),
+        { rootMargin: "-35% 0px -55% 0px" },
+      );
+      observer.observe(element);
+      return observer;
+    });
+    return () => observers.forEach((observer) => observer?.disconnect());
+  }, []);
+
+  const jumpTo = (index: number) => {
+    document.getElementById(CHAPTERS[index].id)?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  return (
+    <main className="bg-[#090a09] text-[#f1eee6] overflow-hidden">
+      {/* Opening scene */}
+      <section className="relative min-h-[92svh] flex items-end border-b border-white/10">
+        <Image
+          src={`${SUPA}/1-qM-el16xb2SMKAyPbU7VO4Yphhv8Nxn/Just_Blazed_Collage.jpg`}
+          alt="JUST BLAZED. Kollektion"
+          fill
+          priority
+          unoptimized
+          sizes="100vw"
+          className="object-cover opacity-75"
+        />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,10,9,.08)_15%,rgba(9,10,9,.35)_45%,#090a09_94%)]" />
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-6 pb-16 md:pb-24">
+          <p className="text-[10px] tracking-[.55em] uppercase text-[#c8f030] mb-7">Blazed Outfitters / Chapter 01</p>
+          <h1 className="font-heading text-[clamp(4.5rem,14vw,12rem)] leading-[.78] tracking-[-.07em] max-w-5xl">
+            JUST<br /><span className="text-[#c8f030]">BLAZED.</span>
+          </h1>
+          <div className="mt-10 flex flex-col md:flex-row md:items-end md:justify-between gap-8 max-w-5xl">
+            <p className="font-body text-lg md:text-xl text-white/65 max-w-md leading-relaxed">
+              Eine Kollektion für Menschen, die ihren eigenen Weg gehen. Klarer Look. Eigene Haltung. Keine Erklärung.
+            </p>
+            <button
+              onClick={() => { setEntered(true); jumpTo(0); }}
+              className="group inline-flex items-center gap-4 text-[10px] tracking-[.32em] uppercase border-b border-[#c8f030]/60 pb-3 w-fit hover:text-[#c8f030] transition-colors"
+            >
+              {entered ? "Kollektion erkunden" : "In die Kollektion"}
+              <span className="text-xl leading-none group-hover:translate-y-1 transition-transform">↓</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Guided route */}
+      <div className="sticky top-0 z-30 bg-[#090a09]/90 backdrop-blur border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-6">
+          <span className="hidden sm:block text-[9px] tracking-[.35em] uppercase text-white/35">The collection / {String(active + 1).padStart(2, "0")}</span>
+          <nav className="flex items-center gap-3 sm:gap-6 overflow-x-auto" aria-label="Kollektion Kapitel">
+            {CHAPTERS.map((chapter, index) => (
+              <button
+                key={chapter.id}
+                onClick={() => { setEntered(true); jumpTo(index); }}
+                className={`shrink-0 text-[9px] tracking-[.25em] uppercase transition-colors ${active === index ? "text-[#c8f030]" : "text-white/35 hover:text-white/75"}`}
+              >
+                {chapter.number} <span className="hidden md:inline">— {chapter.eyebrow}</span>
+              </button>
+            ))}
+          </nav>
+          <span className="hidden lg:block text-[9px] tracking-[.25em] uppercase text-white/35">Scroll to enter</span>
+        </div>
+        <div className="h-px bg-[#c8f030] transition-all duration-500" style={{ width: `${((active + 1) / CHAPTERS.length) * 100}%` }} />
+      </div>
+
+      {/* Chapters */}
+      <section className="max-w-7xl mx-auto px-6">
+        {CHAPTERS.map((chapter, index) => {
+          const product = findProduct(products, chapter.match);
+          const reverse = index % 2 === 1;
+          return (
+            <article id={chapter.id} key={chapter.id} className="min-h-[90svh] py-20 md:py-32 grid md:grid-cols-2 gap-10 md:gap-24 items-center scroll-mt-16">
+              <div className={`${reverse ? "md:order-2" : ""} relative aspect-[4/5] overflow-hidden bg-white/[.04] group`}>
+                <Image src={chapter.image} alt={chapter.label} fill unoptimized sizes="(min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-1000 group-hover:scale-[1.04]" />
+                <div className="absolute inset-0 ring-1 ring-inset ring-white/10" />
+                <span className="absolute top-5 left-5 text-[9px] tracking-[.3em] uppercase bg-[#090a09]/75 px-3 py-2 text-white/70">{chapter.number} / 04</span>
+                <span className="absolute bottom-5 left-5 text-[9px] tracking-[.25em] uppercase text-[#c8f030]">{chapter.label}</span>
+              </div>
+              <div className={`${reverse ? "md:order-1" : ""} max-w-md`}>
+                <p className="text-[10px] tracking-[.45em] uppercase text-[#c8f030] mb-7">{chapter.eyebrow}</p>
+                <h2 className="font-heading text-[clamp(2.8rem,6vw,6rem)] leading-[.9] tracking-[-.05em] mb-8">{chapter.title}</h2>
+                <p className="font-body text-base md:text-lg text-white/55 leading-relaxed mb-10">{chapter.text}</p>
+                {product ? (
+                  <Link href={`/shop/${product.slug}`} className="inline-flex items-center gap-4 text-[10px] tracking-[.25em] uppercase border-b border-white/30 pb-3 hover:text-[#c8f030] hover:border-[#c8f030] transition-colors">
+                    Piece entdecken <span>↗</span>
+                  </Link>
+                ) : (
+                  <span className="inline-flex items-center gap-3 text-[10px] tracking-[.25em] uppercase text-white/30 border-b border-white/15 pb-3">Drop wird vorbereitet <span>·</span> bald verfügbar</span>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </section>
+
+      {/* Closing / exclusivity */}
+      <section className="relative border-t border-white/10 py-28 md:py-40 px-6 text-center bg-[#10150d]">
+        <p className="text-[10px] tracking-[.5em] uppercase text-[#c8f030] mb-8">The first chapter</p>
+        <h2 className="font-heading text-[clamp(3rem,8vw,8rem)] leading-[.82] tracking-[-.06em] max-w-4xl mx-auto mb-10">Nicht für alle.<br /><span className="text-[#c8f030]">Für dich.</span></h2>
+        <p className="font-body text-white/55 max-w-md mx-auto leading-relaxed mb-12">Die Kollektion wird Schritt für Schritt freigeschaltet. Trag kein Statement, das dir gehört — trag eines, das du selbst setzt.</p>
+        <Link href="/shop" className="inline-flex items-center justify-center h-12 px-9 bg-[#c8f030] text-[#10150d] text-[10px] tracking-[.3em] uppercase font-bold hover:bg-white transition-colors">Zum Shop</Link>
+      </section>
+    </main>
+  );
+}
