@@ -137,11 +137,35 @@ export default function JustBlazedPage({ products }: { products: WooProduct[] })
           const reverse = index % 2 === 1;
           return (
             <article id={chapter.id} key={chapter.id} className="min-h-[90svh] py-20 md:py-32 grid md:grid-cols-2 gap-10 md:gap-24 items-center scroll-mt-16">
-              <div className={`${reverse ? "md:order-2" : ""} relative aspect-[4/5] overflow-hidden bg-white/[.04] group`}>
-                <Image src={chapter.image} alt={chapter.label} fill unoptimized sizes="(min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-1000 group-hover:scale-[1.04]" />
-                <div className="absolute inset-0 ring-1 ring-inset ring-white/10" />
-                <span className="absolute top-5 left-5 text-[9px] tracking-[.3em] uppercase bg-[#090a09]/75 px-3 py-2 text-white/70">{chapter.number} / 04</span>
-                <span className="absolute bottom-5 left-5 text-[9px] tracking-[.25em] uppercase text-[#c8f030]">{chapter.label}</span>
+              <div
+                className={`${reverse ? "md:order-2" : ""} relative aspect-[4/5] overflow-visible group ${reverse ? "md:-rotate-[0.7deg]" : "md:rotate-[0.7deg]"}`}
+              >
+                {/* Offset editorial frame — deliberately imperfect, like a printed lookbook spread. */}
+                <div
+                  className={`absolute -inset-2 border border-[#c8f030]/35 transition-transform duration-700 group-hover:translate-x-2 group-hover:-translate-y-2 ${reverse ? "-rotate-2" : "rotate-2"}`}
+                  aria-hidden="true"
+                />
+                <div
+                  className="absolute -inset-4 border border-white/10 transition-transform duration-700 group-hover:-translate-x-1 group-hover:translate-y-1"
+                  aria-hidden="true"
+                />
+                <div
+                  className="absolute inset-0 overflow-hidden bg-white/[.04]"
+                  style={{ clipPath: "polygon(0 0, 94% 0, 100% 6%, 100% 100%, 6% 100%, 0 94%)" }}
+                >
+                  <Image src={chapter.image} alt={chapter.label} fill unoptimized sizes="(min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-1000 group-hover:scale-[1.07]" />
+                  <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(200,240,48,.12),transparent_32%,transparent_68%,rgba(0,0,0,.42))] mix-blend-screen" />
+                  <div className="absolute inset-0 ring-1 ring-inset ring-white/20" />
+                </div>
+                <div className="absolute -top-7 right-0 flex items-center gap-2 text-[8px] tracking-[.3em] uppercase text-white/30" aria-hidden="true">
+                  <span className="w-8 h-px bg-[#c8f030]/60" />
+                  JB / 2026
+                </div>
+                <div className="absolute -bottom-7 left-1 text-[8px] tracking-[.25em] uppercase text-white/30" aria-hidden="true">
+                  Frankfurt / 50°06′N
+                </div>
+                <span className="absolute top-5 left-5 text-[9px] tracking-[.3em] uppercase bg-[#090a09]/80 px-3 py-2 text-white/75">{chapter.number} / 04</span>
+                <span className="absolute bottom-5 left-5 text-[9px] tracking-[.25em] uppercase text-[#c8f030] drop-shadow-[0_1px_8px_rgba(0,0,0,.8)]">{chapter.label}</span>
               </div>
               <div className={`${reverse ? "md:order-1" : ""} max-w-md`}>
                 <p className="text-[10px] tracking-[.45em] uppercase text-[#c8f030] mb-7">{chapter.eyebrow}</p>
