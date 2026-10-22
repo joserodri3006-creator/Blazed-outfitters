@@ -5,7 +5,7 @@ import JustBlazedPage from "./JustBlazedPage";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "JUST BLAZED. – Blazed Outfitters | No explanation needed" },
+  title: { absolute: "JUST BLAZED. | Blazed Outfitters | No explanation needed" },
   description:
     "JUST BLAZED. ist eine Streetwear-Kollektion über Haltung, Identität und den Mut, nichts erklären zu müssen.",
   alternates: { canonical: "https://blazedoutfitters.com/kollektionen/just-blazed" },
