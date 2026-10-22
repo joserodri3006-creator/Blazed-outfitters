@@ -78,37 +78,86 @@ export default function JustBlazedPage({ products }: { products: WooProduct[] })
 
   return (
     <main className="bg-[#090a09] text-[#f1eee6] overflow-hidden">
-      {/* Opening scene */}
-      <section className="relative min-h-[92svh] flex items-end border-b border-white/10">
-        <Image
-          src={`${SUPA}/1-qM-el16xb2SMKAyPbU7VO4Yphhv8Nxn/Just_Blazed_Collage.jpg`}
-          alt="JUST BLAZED. Kollektion"
-          fill
-          priority
-          unoptimized
-          sizes="100vw"
-          className="object-cover opacity-75"
-        />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,10,9,.08)_15%,rgba(9,10,9,.35)_45%,#090a09_94%)]" />
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-6 pb-16 md:pb-24">
-          <p className="text-[10px] tracking-[.55em] uppercase text-[#c8f030] mb-7">Blazed Outfitters / Chapter 01</p>
-          <h1 className="font-heading text-[clamp(4.5rem,14vw,12rem)] leading-[.78] tracking-[-.07em] max-w-5xl">
-            JUST<br /><span className="text-[#c8f030]">BLAZED.</span>
-          </h1>
-          <div className="mt-10 flex flex-col md:flex-row md:items-end md:justify-between gap-8 max-w-5xl">
-            <p className="font-body text-lg md:text-xl text-white/65 max-w-md leading-relaxed">
-              Eine Kollektion für Menschen, die ihren eigenen Weg gehen. Klarer Look. Eigene Haltung. Keine Erklärung.
-            </p>
-            <button
-              onClick={() => { setEntered(true); jumpTo(0); }}
-              className="group inline-flex items-center gap-4 text-[10px] tracking-[.32em] uppercase border-b border-[#c8f030]/60 pb-3 w-fit hover:text-[#c8f030] transition-colors"
-            >
-              {entered ? "Kollektion erkunden" : "In die Kollektion"}
-              <span className="text-xl leading-none group-hover:translate-y-1 transition-transform">↓</span>
-            </button>
+      {/* Opening scene — editorial typographic hero */}
+      <section className="relative min-h-[100svh] flex flex-col border-b border-white/10 bg-[#121a0e] isolate">
+        {/* Top bar: wordmark + eyebrow */}
+        <div className="relative z-20 flex items-center justify-between px-6 md:px-10 pt-7">
+          <span className="text-[10px] tracking-[.35em] uppercase text-white/55" style={{ fontFamily: "var(--font-col-body)" }}>
+            Built for attitude,<br className="hidden md:block" /> made to stay.
+          </span>
+          <span className="text-[11px] tracking-[.4em] uppercase text-[#f1eee6]" style={{ fontFamily: "var(--font-col-heading)" }}>
+            BLAZED
+          </span>
+        </div>
+
+        {/* Stacked background wordmark — JUST / BLAZED. */}
+        <div
+          className="absolute inset-0 z-0 flex flex-col items-center justify-center select-none pointer-events-none"
+          aria-hidden="true"
+        >
+          <span
+            className="font-heading leading-[.78] tracking-[-.04em] text-[#2e3a1f]"
+            style={{ fontFamily: "var(--font-col-heading)", fontSize: "clamp(5.5rem,19vw,15rem)" }}
+          >
+            JUST
+          </span>
+          <span
+            className="font-heading leading-[.78] tracking-[-.04em] text-[#2e3a1f]"
+            style={{ fontFamily: "var(--font-col-heading)", fontSize: "clamp(5.5rem,19vw,15rem)" }}
+          >
+            BLAZED.
+          </span>
+        </div>
+
+        {/* Model card — hoodie back print as a framed editorial poster card,
+            centered in front of the stacked wordmark (visible left/right/
+            top/bottom around it, same composition idea as the reference). */}
+        <div className="relative z-10 flex-1 flex items-end justify-center px-6">
+          <div className="relative h-[54svh] md:h-[62svh] aspect-[3/5] rounded-t-[2.5rem] overflow-hidden ring-1 ring-[#c8f030]/40 shadow-[0_30px_80px_-20px_rgba(0,0,0,.75)]">
+            <Image
+              src={`${SUPA}/f720a0db-feac-4dc6-a815-222f018a6540/JB_Back_mit_Model.jpg`}
+              alt="JUST BLAZED. No Explanation Hoodie am Model, Rückenansicht"
+              fill
+              priority
+              unoptimized
+              sizes="(min-width: 768px) 34vw, 68vw"
+              className="object-cover object-top"
+            />
+            <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(9,10,9,.15)_0%,transparent_22%)]" />
           </div>
         </div>
+
+        {/* Product callout — mid-right, Zara-style label */}
+        <div className="hidden md:block absolute right-10 top-1/2 -translate-y-1/2 z-20 text-right">
+          <p className="text-[9px] tracking-[.3em] uppercase text-white/70 mb-1" style={{ fontFamily: "var(--font-col-body)" }}>
+            Hoodie with
+          </p>
+          <p className="text-[9px] tracking-[.3em] uppercase text-white/70" style={{ fontFamily: "var(--font-col-body)" }}>
+            backprint
+          </p>
+          <div className="w-8 h-px bg-[#c8f030]/70 ml-auto mt-3" />
+        </div>
+
+        {/* Bottom bar: caption + CTA */}
+        <div className="relative z-20 flex flex-col md:flex-row md:items-end md:justify-between gap-6 px-6 md:px-10 pb-10 md:pb-14">
+          <div>
+            <p className="text-[9px] tracking-[.4em] uppercase text-[#c8f030] mb-2" style={{ fontFamily: "var(--font-col-body)" }}>
+              A. Streetwear
+            </p>
+            <p className="text-[10px] tracking-[.25em] uppercase text-white/50 max-w-xs" style={{ fontFamily: "var(--font-col-body)" }}>
+              Boxy. Relaxed. No explanation.
+            </p>
+          </div>
+          <button
+            onClick={() => { setEntered(true); jumpTo(0); }}
+            className="group inline-flex items-center justify-center gap-3 h-11 px-7 bg-[#c8f030] text-[#10150d] text-[10px] tracking-[.3em] uppercase font-bold hover:bg-white transition-colors w-fit"
+          >
+            {entered ? "Kollektion erkunden" : "Shop now"}
+            <span className="leading-none group-hover:translate-x-1 transition-transform">→</span>
+          </button>
+        </div>
       </section>
+
 
       {/* Guided route */}
       <div className="sticky top-0 z-30 bg-[#090a09]/90 backdrop-blur border-b border-white/10">
