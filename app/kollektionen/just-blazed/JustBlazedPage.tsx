@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { WooProduct } from "@/lib/woocommerce";
+import TrustStrip from "@/app/components/TrustStrip";
+import { trackEvent } from "@/lib/analytics";
 
 const SUPA = "https://bshuqljbanmphmjyicdc.supabase.co/storage/v1/object/public/product-images/blazed_outfitters";
 
@@ -54,9 +56,90 @@ function findProduct(products: WooProduct[], match: string) {
   return products.find((p) => p.name.toLowerCase().includes(match.toLowerCase()));
 }
 
+function priceLabel(product: WooProduct) {
+  const price = product.sale_price || product.price || product.regular_price;
+  return price ? `€${price}` : "Preis ansehen";
+}
+
+function productImage(product: WooProduct) {
+  return product.images[0]?.src || "";
+}
+
+function ProductRail({ products }: { products: WooProduct[] }) {
+  if (products.length === 0) return null;
+
+  return (
+    <section className="border-y border-[#20261d]/15 bg-[#f7f5ef] px-6 py-16 md:py-20" aria-labelledby="just-blazed-shop-heading">
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="mb-3 text-[10px] tracking-[.45em] uppercase text-[#68755b]">Shop the collection</p>
+            <h2 id="just-blazed-shop-heading" className="font-heading text-[clamp(2.6rem,6vw,5rem)] leading-[.88] tracking-[-.05em] text-[#20261d]">
+              Die ersten Pieces.
+            </h2>
+          </div>
+          <Link
+            href="/shop"
+            data-track="just-blazed-rail-all-products"
+            data-track-type="collection_cta"
+            className="inline-flex w-fit items-center gap-3 border-b border-[#20261d]/35 pb-2 text-[10px] tracking-[.25em] uppercase text-[#20261d] hover:border-[#68755b] hover:text-[#68755b]"
+          >
+            Alle Pieces <span>↗</span>
+          </Link>
+        </div>
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-6">
+          {products.slice(0, 4).map((product, index) => (
+            <li key={product.slug}>
+              <Link
+                href={`/shop/${product.slug}`}
+                data-track={`just-blazed-product-${product.slug}`}
+                data-track-type="collection_product"
+                className="group block"
+              >
+                <div className="relative mb-4 aspect-[4/5] overflow-hidden bg-[#e2dbcf]">
+                  {productImage(product) ? (
+                    <Image
+                      src={productImage(product)}
+                      alt={product.images[0]?.alt || product.name}
+                      fill
+                      unoptimized
+                      loading={index === 0 ? "eager" : "lazy"}
+                      sizes="(min-width: 768px) 25vw, 50vw"
+                      className="object-contain p-6 transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    <div className="h-full w-full bg-[#e2dbcf]" />
+                  )}
+                </div>
+                <p className="mb-1 text-[9px] tracking-[.24em] uppercase text-[#68755b]">JUST BLAZED.</p>
+                <p className="font-heading text-base leading-tight text-[#20261d] group-hover:text-[#68755b]">{product.name}</p>
+                <p className="mt-2 text-sm text-[#20261d]/70">{priceLabel(product)}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 export default function JustBlazedPage({ products }: { products: WooProduct[] }) {
   const [active, setActive] = useState(0);
-  const [entered, setEntered] = useState(false);
+
+  useEffect(() => {
+    trackEvent("view_collection", {
+      collection_name: "JUST BLAZED.",
+      collection_slug: "just-blazed",
+      item_list_name: "JUST BLAZED.",
+      item_list_id: "just-blazed",
+      items: products.slice(0, 4).map((product, index) => ({
+        item_id: product.slug,
+        item_name: product.name,
+        index,
+        price: Number(product.sale_price || product.price || product.regular_price || 0),
+      })),
+    });
+  }, [products]);
 
   useEffect(() => {
     const observers = CHAPTERS.map((chapter, index) => {
@@ -97,10 +180,12 @@ export default function JustBlazedPage({ products }: { products: WooProduct[] })
               Klare Formen. Starke Statements. Eine Streetwear Kollektion für Menschen, die ihren eigenen Weg gehen.
             </p>
             <button
-              onClick={() => { setEntered(true); jumpTo(0); }}
+              onClick={() => jumpTo(0)}
+              data-track="just-blazed-hero-cta"
+              data-track-type="collection_cta"
               className="group inline-flex w-fit items-center gap-4 border-b border-[#20261d]/45 pb-3 text-[10px] tracking-[.3em] uppercase text-[#20261d] transition-colors hover:border-[#68755b] hover:text-[#68755b]"
             >
-              Kollektion entdecken
+              Pieces entdecken
               <span className="text-lg leading-none transition-transform group-hover:translate-y-1">↓</span>
             </button>
           </div>
@@ -112,16 +197,29 @@ export default function JustBlazedPage({ products }: { products: WooProduct[] })
         </div>
       </section>
 
+      <TrustStrip />
+
+      <ProductRail products={products} />
 
       {/* Guided route */}
       <div className="sticky top-0 z-30 border-b border-[#20261d]/15 bg-[#eee9df]/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-6">
           <span className="hidden text-[9px] tracking-[.35em] uppercase text-[#20261d]/45 sm:block">The collection / {String(active + 1).padStart(2, "0")}</span>
+          <Link
+            href="/shop"
+            data-track="just-blazed-sticky-shop"
+            data-track-type="collection_cta"
+            className="shrink-0 text-[9px] tracking-[.25em] uppercase text-[#68755b] sm:hidden"
+          >
+            Shoppen →
+          </Link>
           <nav className="flex items-center gap-3 overflow-x-auto sm:gap-6" aria-label="Kollektion Kapitel">
             {CHAPTERS.map((chapter, index) => (
               <button
                 key={chapter.id}
-                onClick={() => { setEntered(true); jumpTo(index); }}
+                onClick={() => jumpTo(index)}
+                data-track={`just-blazed-chapter-${chapter.id}`}
+                data-track-type="collection_chapter"
                 className={`shrink-0 text-[9px] tracking-[.25em] uppercase transition-colors ${active === index ? "text-[#68755b]" : "text-[#20261d]/40 hover:text-[#20261d]"}`}
               >
                 {chapter.number} <span className="hidden md:inline">  {chapter.eyebrow}</span>
@@ -164,12 +262,22 @@ export default function JustBlazedPage({ products }: { products: WooProduct[] })
                 <h2 className="mb-8 font-heading text-[clamp(2.8rem,6vw,6rem)] leading-[.9] tracking-[-.05em] text-[#20261d]">{chapter.title}</h2>
                 <p className="mb-10 font-body text-base leading-relaxed text-[#20261d]/62 md:text-lg">{chapter.text}</p>
                 {product ? (
-                  <Link href={`/shop/${product.slug}`} className="inline-flex items-center gap-4 border-b border-[#20261d]/35 pb-3 text-[10px] tracking-[.25em] uppercase text-[#20261d] transition-colors hover:border-[#68755b] hover:text-[#68755b]">
-                    Piece ansehen <span>↗</span>
+                  <Link
+                    href={`/shop/${product.slug}`}
+                    data-track={`just-blazed-chapter-product-${chapter.id}`}
+                    data-track-type="collection_product"
+                    className="inline-flex items-center gap-4 border-b border-[#20261d]/35 pb-3 text-[10px] tracking-[.25em] uppercase text-[#20261d] transition-colors hover:border-[#68755b] hover:text-[#68755b]"
+                  >
+                    {product.name} · {priceLabel(product)} <span>↗</span>
                   </Link>
                 ) : (
-                  <Link href="/shop" className="inline-flex items-center gap-4 border-b border-[#20261d]/35 pb-3 text-[10px] tracking-[.25em] uppercase text-[#20261d] transition-colors hover:border-[#68755b] hover:text-[#68755b]">
-                    Kollektion ansehen <span>↗</span>
+                  <Link
+                    href="/shop"
+                    data-track={`just-blazed-chapter-fallback-${chapter.id}`}
+                    data-track-type="collection_cta"
+                    className="inline-flex items-center gap-4 border-b border-[#20261d]/35 pb-3 text-[10px] tracking-[.25em] uppercase text-[#20261d] transition-colors hover:border-[#68755b] hover:text-[#68755b]"
+                  >
+                    Alle Pieces ansehen <span>↗</span>
                   </Link>
                 )}
               </div>
@@ -183,7 +291,14 @@ export default function JustBlazedPage({ products }: { products: WooProduct[] })
         <p className="mb-8 text-[10px] tracking-[.5em] uppercase text-[#68755b]">The collection</p>
         <h2 className="mx-auto mb-10 max-w-4xl font-heading text-[clamp(3rem,8vw,8rem)] leading-[.82] tracking-[-.06em] text-[#20261d]">Nicht für alle.<br /><span className="text-[#68755b]">Für dich.</span></h2>
         <p className="mx-auto mb-12 max-w-md font-body leading-relaxed text-[#20261d]/62">Eine Kollektion mit klarer Sprache und eigenem Charakter. Entdecke deinen Look bei Blazed Outfitters.</p>
-        <Link href="/shop" className="inline-flex h-12 items-center justify-center bg-[#20261d] px-9 text-[10px] tracking-[.3em] uppercase text-[#eee9df] transition-colors hover:bg-[#68755b]">Zum Shop</Link>
+        <Link
+          href="/shop"
+          data-track="just-blazed-final-cta"
+          data-track-type="collection_cta"
+          className="inline-flex h-12 items-center justify-center bg-[#20261d] px-9 text-[10px] tracking-[.3em] uppercase text-[#eee9df] transition-colors hover:bg-[#68755b]"
+        >
+          Alle JUST-BLAZED-Pieces shoppen
+        </Link>
       </section>
     </main>
   );

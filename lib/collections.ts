@@ -15,22 +15,6 @@ export interface Collection {
 
 export const COLLECTIONS: Collection[] = [
   {
-    slug: "just-blazed",
-    name: "JUST BLAZED.",
-    tagline: "No explanation needed.",
-    teaser:
-      "Cleanes Design. Klare Statements. Eine Streetwear-Kollektion für deinen eigenen Weg.",
-    story: [
-      "JUST BLAZED. steht für die Freiheit, deinen eigenen Style zu leben — ohne dich erklären zu müssen.",
-      "Minimalistische Pieces, starke Statements und urbane Attitude. Deine Regeln. Deine Haltung.",
-      "No explanation. Just attitude.",
-    ],
-    badge: "Newest",
-    wcTag: "just-blazed",
-    photo: "https://bshuqljbanmphmjyicdc.supabase.co/storage/v1/object/public/product-images/blazed_outfitters/f720a0db-feac-4dc6-a815-222f018a6540/JB_Back_mit_Model.jpg",
-    accentColor: "#c8f030",
-  },
-  {
     slug: "redefined",
     name: "REDEFINED.",
     tagline: "A shift in context.",
