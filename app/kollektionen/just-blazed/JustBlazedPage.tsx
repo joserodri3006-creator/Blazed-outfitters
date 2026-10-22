@@ -144,9 +144,9 @@ export default function JustBlazedPage({ products }: { products: WooProduct[] })
                 className={`${reverse ? "md:order-2" : ""} group relative aspect-[4/5] overflow-visible ${reverse ? "md:-rotate-[0.7deg]" : "md:rotate-[0.7deg]"}`}
               >
                 <div className="absolute -inset-3 border border-[#68755b]/35 transition-transform duration-700 group-hover:translate-x-2 group-hover:-translate-y-2" aria-hidden="true" />
-                <div className="absolute inset-0 overflow-hidden bg-[#e2dbcf] p-5 md:p-9" style={{ clipPath: "polygon(0 0, 96% 0, 100% 4%, 100% 100%, 4% 100%, 0 96%)" }}>
-                  <div className="relative h-full w-full overflow-hidden bg-[#d8d0c3]">
-                    <Image src={chapter.image} alt={chapter.label} fill unoptimized sizes="(min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-1000 group-hover:scale-[1.04]" />
+                <div className="absolute inset-0 overflow-hidden bg-[#e2dbcf] p-8 md:p-14" style={{ clipPath: "polygon(0 0, 96% 0, 100% 4%, 100% 100%, 4% 100%, 0 96%)" }}>
+                  <div className="relative h-full w-full overflow-hidden bg-[#f7f5ef]">
+                    <Image src={chapter.image} alt={chapter.label} fill unoptimized sizes="(min-width: 768px) 50vw, 100vw" className="object-contain object-center transition-transform duration-1000 group-hover:scale-[1.02]" />
                   </div>
                 </div>
                 <div className="absolute -top-7 right-0 flex items-center gap-2 text-[8px] tracking-[.3em] uppercase text-[#20261d]/45" aria-hidden="true">
