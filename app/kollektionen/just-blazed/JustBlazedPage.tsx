@@ -90,6 +90,34 @@ function ProductCard({ product, index }: { product: WooProduct; index: number })
   );
 }
 
+function CollectionOverview({ onSelect }: { onSelect: (index: number) => void }) {
+  return (
+    <section className="bg-[#f7f5ef] px-6 py-10 md:py-14" aria-label="JUST BLAZED Produktübersicht">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 border border-[#20261d]/15 md:grid-cols-4">
+        {CHAPTERS.map((chapter, index) => (
+          <button
+            key={chapter.id}
+            type="button"
+            onClick={() => onSelect(index)}
+            data-track={`just-blazed-overview-${chapter.id}`}
+            data-track-type="collection_chapter"
+            className="group border-[#20261d]/15 p-3 text-left transition-colors hover:bg-[#e2dbcf] md:p-5"
+          >
+            <div className="mb-4 flex items-center gap-3 border-b border-[#20261d]/15 pb-3">
+              <span className="font-heading text-2xl text-[#20261d]">{chapter.number}</span>
+              <span className="text-[9px] tracking-[.18em] uppercase text-[#68755b]">{chapter.label}</span>
+            </div>
+            <div className="relative aspect-[4/5] overflow-hidden bg-[#e2dbcf] p-3 md:p-5">
+              <Image src={chapter.image} alt={chapter.label} fill unoptimized sizes="(min-width: 768px) 25vw, 50vw" className="object-contain object-center transition-transform duration-500 group-hover:scale-[1.03]" />
+            </div>
+            <p className="mt-4 font-heading text-sm leading-tight text-[#20261d] group-hover:text-[#68755b] md:text-base">{chapter.title}</p>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function ProductRail({ products }: { products: WooProduct[] }) {
   if (products.length === 0) return null;
 
@@ -197,39 +225,40 @@ export default function JustBlazedPage({ products }: { products: WooProduct[] })
   return (
     <main className="bg-[#eee9df] text-[#20261d] overflow-hidden">
       {/* Typographic opening */}
-      <section className="relative flex min-h-[92svh] flex-col justify-between overflow-hidden border-b border-[#20261d]/15 bg-[#eee9df] px-6 py-7 md:px-12 md:py-10">
+      <section className="relative flex min-h-[88svh] flex-col justify-between overflow-hidden bg-[#11140f] px-6 py-7 text-white md:px-12 md:py-10">
         <Image
-          src={`${SUPA}/f720a0db-feac-4dc6-a815-222f018a6540/JB_collage.jpg`}
+          src={`${SUPA}/f720a0db-feac-4dc6-a815-222f018a6540/JB_Back_mit_Model.jpg`}
           alt="JUST BLAZED Kollektion Editorial"
           fill
           priority
           unoptimized
           sizes="100vw"
-          className="object-cover object-center opacity-35"
+          className="object-cover object-center opacity-80"
         />
-        <div className="absolute inset-0 bg-[#eee9df]/65" aria-hidden="true" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#eee9df]/45 via-transparent to-[#eee9df]/80" aria-hidden="true" />
-        <div className="relative z-10 flex items-start justify-between text-[10px] tracking-[.32em] uppercase text-[#20261d]/55" style={{ fontFamily: "var(--font-col-body)" }}>
+        <div className="absolute inset-0 bg-[#11140f]/55" aria-hidden="true" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#11140f]/90 via-[#11140f]/35 to-transparent" aria-hidden="true" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#11140f]/30 via-transparent to-[#11140f]/75" aria-hidden="true" />
+        <div className="relative z-10 flex items-start justify-between text-[10px] tracking-[.32em] uppercase text-white/70" style={{ fontFamily: "var(--font-col-body)" }}>
           <span>Blazed Outfitters<br />Frankfurt</span>
           <span className="text-right">Collection 01<br />2026</span>
         </div>
 
         <div className="relative z-10 flex flex-1 flex-col justify-center py-16 md:py-20">
-          <p className="mb-8 text-[10px] tracking-[.48em] uppercase text-[#68755b]" style={{ fontFamily: "var(--font-col-body)" }}>
+          <p className="mb-8 text-[10px] tracking-[.48em] uppercase text-[#d9e2be]" style={{ fontFamily: "var(--font-col-body)" }}>
             A collection about attitude
           </p>
-          <h1 className="select-none text-[clamp(4.2rem,15vw,14rem)] leading-[.76] tracking-[-.09em] uppercase text-[#20261d]" style={{ fontFamily: "var(--font-col-heading)" }}>
+          <h1 className="select-none text-[clamp(4.2rem,15vw,14rem)] leading-[.76] tracking-[-.09em] uppercase text-white" style={{ fontFamily: "var(--font-col-heading)" }}>
             JUST<br />BLAZED.
           </h1>
           <div className="mt-12 flex max-w-3xl flex-col gap-8 md:flex-row md:items-end md:justify-between">
-            <p className="max-w-md text-base leading-relaxed text-[#20261d]/65 md:text-lg" style={{ fontFamily: "var(--font-col-body)" }}>
+            <p className="max-w-md text-base leading-relaxed text-white/75 md:text-lg" style={{ fontFamily: "var(--font-col-body)" }}>
               Klare Formen. Starke Statements. Eine Streetwear Kollektion für Menschen, die ihren eigenen Weg gehen.
             </p>
             <button
               onClick={() => jumpTo(0)}
               data-track="just-blazed-hero-cta"
               data-track-type="collection_cta"
-              className="group inline-flex w-fit items-center gap-4 border-b border-[#20261d]/45 pb-3 text-[10px] tracking-[.3em] uppercase text-[#20261d] transition-colors hover:border-[#68755b] hover:text-[#68755b]"
+              className="group inline-flex w-fit items-center gap-4 border-b border-white/60 pb-3 text-[10px] tracking-[.3em] uppercase text-white transition-colors hover:border-[#d9e2be] hover:text-[#d9e2be]"
             >
               Pieces entdecken
               <span className="text-lg leading-none transition-transform group-hover:translate-y-1">↓</span>
@@ -237,12 +266,13 @@ export default function JustBlazedPage({ products }: { products: WooProduct[] })
           </div>
         </div>
 
-        <div className="relative z-10 flex items-end justify-between border-t border-[#20261d]/15 pt-5 text-[9px] tracking-[.3em] uppercase text-[#20261d]/50" style={{ fontFamily: "var(--font-col-body)" }}>
+        <div className="relative z-10 flex items-end justify-between border-t border-white/30 pt-5 text-[9px] tracking-[.3em] uppercase text-white/70" style={{ fontFamily: "var(--font-col-body)" }}>
           <span>No explanation<br />Just attitude</span>
           <span className="text-right">Your style<br />Your rules</span>
         </div>
       </section>
 
+      <CollectionOverview onSelect={jumpTo} />
       <TrustStrip />
 
       <ProductRail products={products} />
