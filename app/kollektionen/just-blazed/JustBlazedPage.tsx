@@ -68,7 +68,7 @@ function productImage(product: WooProduct) {
 function ProductCard({ product, index }: { product: WooProduct; index: number }) {
   return (
     <>
-      <div className="relative mb-4 aspect-[4/5] overflow-hidden bg-[#e2dbcf]">
+      <div className="relative mb-4 aspect-[4/5] overflow-hidden rounded-2xl bg-white shadow-[0_8px_24px_rgba(32,38,29,0.10)]">
         {productImage(product) ? (
           <Image
             src={productImage(product)}
@@ -93,7 +93,7 @@ function ProductCard({ product, index }: { product: WooProduct; index: number })
 function CollectionOverview({ onSelect }: { onSelect: (index: number) => void }) {
   return (
     <section className="bg-[#f7f5ef] px-6 py-10 md:py-14" aria-label="JUST BLAZED Produktübersicht">
-      <div className="mx-auto grid max-w-7xl grid-cols-2 border border-[#20261d]/15 md:grid-cols-4">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 md:grid-cols-4">
         {CHAPTERS.map((chapter, index) => (
           <button
             key={chapter.id}
@@ -101,13 +101,13 @@ function CollectionOverview({ onSelect }: { onSelect: (index: number) => void })
             onClick={() => onSelect(index)}
             data-track={`just-blazed-overview-${chapter.id}`}
             data-track-type="collection_chapter"
-            className="group border-[#20261d]/15 p-3 text-left transition-colors hover:bg-[#e2dbcf] md:p-5"
+            className="group p-3 text-left transition-colors hover:bg-white/70 md:p-5"
           >
             <div className="mb-4 flex items-center gap-3 border-b border-[#20261d]/15 pb-3">
               <span className="font-heading text-2xl text-[#20261d]">{chapter.number}</span>
               <span className="text-[9px] tracking-[.18em] uppercase text-[#68755b]">{chapter.label}</span>
             </div>
-            <div className="relative aspect-[4/5] overflow-hidden bg-[#e2dbcf] p-3 md:p-5">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-white shadow-[0_8px_24px_rgba(32,38,29,0.10)]">
               <Image src={chapter.image} alt={chapter.label} fill unoptimized sizes="(min-width: 768px) 25vw, 50vw" className="object-contain object-center transition-transform duration-500 group-hover:scale-[1.03]" />
             </div>
             <p className="mt-4 font-heading text-sm leading-tight text-[#20261d] group-hover:text-[#68755b] md:text-base">{chapter.title}</p>
@@ -227,8 +227,8 @@ export default function JustBlazedPage({ products }: { products: WooProduct[] })
       {/* Typographic opening */}
       <section className="relative flex min-h-[88svh] flex-col justify-between overflow-hidden bg-[#11140f] px-6 py-7 text-white md:px-12 md:py-10">
         <Image
-          src={`${SUPA}/f720a0db-feac-4dc6-a815-222f018a6540/JB_Back_mit_Model.jpg`}
-          alt="JUST BLAZED Kollektion Editorial"
+          src="/images/just-blazed-frankfurt-hero.jpg"
+          alt="JUST BLAZED Hoodie vor der Skyline von Frankfurt"
           fill
           priority
           unoptimized
@@ -240,7 +240,7 @@ export default function JustBlazedPage({ products }: { products: WooProduct[] })
         <div className="absolute inset-0 bg-gradient-to-b from-[#11140f]/30 via-transparent to-[#11140f]/75" aria-hidden="true" />
         <div className="relative z-10 flex items-start justify-between text-[10px] tracking-[.32em] uppercase text-white/70" style={{ fontFamily: "var(--font-col-body)" }}>
           <span>Blazed Outfitters<br />Frankfurt</span>
-          <span className="text-right">Collection 01<br />2026</span>
+          <span className="text-right">Autumn 2026<br />Frankfurt</span>
         </div>
 
         <div className="relative z-10 flex flex-1 flex-col justify-center py-16 md:py-20">
@@ -317,20 +317,9 @@ export default function JustBlazedPage({ products }: { products: WooProduct[] })
               <div
                 className={`${reverse ? "md:order-2" : ""} group relative aspect-[4/5] overflow-visible`}
               >
-                <div className="absolute inset-0 overflow-hidden bg-[#e2dbcf] p-10 md:p-16">
-                  <div className="relative h-full w-full overflow-hidden bg-[#f7f5ef]">
-                    <Image src={chapter.image} alt={chapter.label} fill unoptimized sizes="(min-width: 768px) 50vw, 100vw" className="object-contain object-center transition-transform duration-1000 group-hover:scale-[1.01]" />
-                  </div>
+                <div className="absolute inset-0 overflow-hidden rounded-2xl bg-white shadow-[0_10px_28px_rgba(32,38,29,0.11)]">
+                  <Image src={chapter.image} alt={chapter.label} fill unoptimized sizes="(min-width: 768px) 50vw, 100vw" className="object-contain object-center transition-transform duration-1000 group-hover:scale-[1.01]" />
                 </div>
-                <div className="absolute -top-7 right-0 flex items-center gap-2 text-[8px] tracking-[.3em] uppercase text-[#20261d]/45" aria-hidden="true">
-                  <span className="h-px w-8 bg-[#68755b]/60" />
-                  JB / 2026
-                </div>
-                <div className="absolute -bottom-7 left-1 text-[8px] tracking-[.25em] uppercase text-[#20261d]/45" aria-hidden="true">
-                  Frankfurt / 50°06′N
-                </div>
-                <span className="absolute left-8 top-8 bg-[#eee9df]/90 px-3 py-2 text-[9px] tracking-[.3em] uppercase text-[#20261d]/70">{chapter.number} / 04</span>
-                <span className="absolute bottom-8 left-8 text-[9px] tracking-[.25em] uppercase text-[#68755b]">{chapter.label}</span>
               </div>
               <div className={`${reverse ? "md:order-1" : ""} max-w-md`}>
                 <p className="mb-7 text-[10px] tracking-[.45em] uppercase text-[#68755b]">{chapter.eyebrow}</p>
