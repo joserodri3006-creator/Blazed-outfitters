@@ -58,7 +58,7 @@ export default function Kollektionen() {
             fill
             priority
             sizes="100vw"
-            className="object-cover transition-transform duration-700 group-hover:scale-105"
+            className="object-contain bg-paper transition-transform duration-700 group-hover:scale-[1.02]"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-ink/80 via-ink/40 to-transparent" />
 
@@ -119,7 +119,7 @@ export default function Kollektionen() {
               alt={col.name}
               fill
               sizes="(min-width: 768px) 50vw, 100vw"
-              className="object-cover transition-transform duration-700 group-hover:scale-105"
+              className="object-contain bg-paper transition-transform duration-700 group-hover:scale-[1.02]"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/30 to-transparent group-hover:from-ink/90 transition-all duration-500" />
 

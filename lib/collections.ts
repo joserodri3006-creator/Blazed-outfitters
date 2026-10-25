@@ -15,6 +15,29 @@ export interface Collection {
 
 export const COLLECTIONS: Collection[] = [
   {
+    slug: "just-blazed",
+    name: "JUST BLAZED.",
+    tagline: "No explanation needed.",
+    teaser:
+      "Eine Kollektion für Menschen, die ihren eigenen Weg gehen — klare Pieces, ruhige Haltung und Statements ohne Rechtfertigung.",
+    story: [
+      "JUST BLAZED. ist kein Kostüm und keine Erklärung. Die Kollektion nimmt Cannabis-Kultur aus dem Klischee und übersetzt sie in tragbare Streetwear mit Haltung.",
+      "Vom cleanen JB.-Brustlogo bis zum markanten Backprint: Jedes Piece funktioniert im Alltag, bleibt aber dort hängen, wo es zählt. Nicht laut um jeden Preis — sondern klar, wenn du gesehen werden willst.",
+      "Die ersten Pieces verbinden Oversized-Silhouetten, reduzierte Farben und wiedererkennbare Details. Für alle, die nicht fragen müssen, ob sie dazugehören.",
+    ],
+    badge: "Newest",
+    wcTag: "just-blazed",
+    photo: "https://bshuqljbanmphmjyicdc.supabase.co/storage/v1/object/public/product-images/blazed_outfitters/f720a0db-feac-4dc6-a815-222f018a6540/JB_collage.jpg",
+    accentColor: "#2D7A3A",
+    subCategories: ["Hoodies", "Crewnecks", "Essentials", "Jogginghosen"],
+    lookbookPhotos: [
+      "https://bshuqljbanmphmjyicdc.supabase.co/storage/v1/object/public/product-images/blazed_outfitters/f720a0db-feac-4dc6-a815-222f018a6540/JB_Front_mit_Model.jpg",
+      "https://bshuqljbanmphmjyicdc.supabase.co/storage/v1/object/public/product-images/blazed_outfitters/f720a0db-feac-4dc6-a815-222f018a6540/JB_Back_mit_Model.jpg",
+      "https://bshuqljbanmphmjyicdc.supabase.co/storage/v1/object/public/product-images/blazed_outfitters/36d11c03-d4dd-445f-af17-824f194e62a0/Just_Blazed_Green_Front.jpg",
+      "https://bshuqljbanmphmjyicdc.supabase.co/storage/v1/object/public/product-images/blazed_outfitters/1f44d7f5-070f-4282-b14f-614d76503ec4/Marine_blue_Zip_hoodie_mit_Mode.jpg",
+    ],
+  },
+  {
     slug: "redefined",
     name: "REDEFINED.",
     tagline: "A shift in context.",
@@ -106,29 +129,7 @@ export const COLLECTIONS: Collection[] = [
     photo: "/photos/lb1.jpg",
     accentColor: "#4A6B52",
   },
-  {
-    slug: "just-blazed",
-    name: "JUST BLAZED.",
-    tagline: "No explanation needed.",
-    teaser:
-      "Eine Kollektion für Menschen, die ihren eigenen Weg gehen — klare Pieces, ruhige Haltung und Statements ohne Rechtfertigung.",
-    story: [
-      "JUST BLAZED. ist kein Kostüm und keine Erklärung. Die Kollektion nimmt Cannabis-Kultur aus dem Klischee und übersetzt sie in tragbare Streetwear mit Haltung.",
-      "Vom cleanen JB.-Brustlogo bis zum markanten Backprint: Jedes Piece funktioniert im Alltag, bleibt aber dort hängen, wo es zählt. Nicht laut um jeden Preis — sondern klar, wenn du gesehen werden willst.",
-      "Die ersten Pieces verbinden Oversized-Silhouetten, reduzierte Farben und wiedererkennbare Details. Für alle, die nicht fragen müssen, ob sie dazugehören.",
-    ],
-    badge: "Newest",
-    wcTag: "just-blazed",
-    photo: "https://bshuqljbanmphmjyicdc.supabase.co/storage/v1/object/public/product-images/blazed_outfitters/f720a0db-feac-4dc6-a815-222f018a6540/JB_collage.jpg",
-    accentColor: "#2D7A3A",
-    subCategories: ["Hoodies", "Crewnecks", "Essentials"],
-    lookbookPhotos: [
-      "https://bshuqljbanmphmjyicdc.supabase.co/storage/v1/object/public/product-images/blazed_outfitters/f720a0db-feac-4dc6-a815-222f018a6540/JB_Front_mit_Model.jpg",
-      "https://bshuqljbanmphmjyicdc.supabase.co/storage/v1/object/public/product-images/blazed_outfitters/f720a0db-feac-4dc6-a815-222f018a6540/JB_Back_mit_Model.jpg",
-      "https://bshuqljbanmphmjyicdc.supabase.co/storage/v1/object/public/product-images/blazed_outfitters/36d11c03-d4dd-445f-af17-824f194e62a0/Just_Blazed_Green_Front.jpg",
-      "https://bshuqljbanmphmjyicdc.supabase.co/storage/v1/object/public/product-images/blazed_outfitters/1f44d7f5-070f-4282-b14f-614d76503ec4/Marine_blue_Zip_hoodie_mit_Mode.jpg",
-    ],
-  },
+
   {
     slug: "jasis-drama",
     name: "JASIS.DRAMA",

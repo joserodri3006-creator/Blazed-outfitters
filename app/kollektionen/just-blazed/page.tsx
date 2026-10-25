@@ -13,10 +13,10 @@ export const metadata: Metadata = {
     type: "website",
     url: "https://blazedoutfitters.com/kollektionen/just-blazed",
     title: "JUST BLAZED. – No explanation needed.",
-    description: "Eine Kollektion in vier Kapiteln. Klarer Look. Eigene Haltung.",
+    description: "Eine Kollektion mit fünf Kapiteln. Klarer Look. Eigene Haltung.",
     images: [
       {
-        url: "https://bshuqljbanmphmjyicdc.supabase.co/storage/v1/object/public/product-images/blazed_outfitters/f720a0db-feac-4dc6-a815-222f018a6540/JB_collage.jpg",
+        url: "https://blazedoutfitters.com/images/just-blazed-frankfurt-night-hero.jpg",
         alt: "JUST BLAZED. Kollektion",
       },
     ],

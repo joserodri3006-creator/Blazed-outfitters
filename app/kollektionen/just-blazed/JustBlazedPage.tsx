@@ -43,12 +43,12 @@ const CHAPTERS = [
   {
     id: "focus",
     number: "04",
-    eyebrow: "The focus",
-    title: "Stay highly focused.",
-    text: "Nicht alles muss gleichzeitig passieren. Dieses Piece ist für den Moment, in dem du deinen eigenen Takt wieder hörst.",
-    image: `${SUPA}/36d11c03-d4dd-445f-af17-824f194e62a0/Just_Blazed_Front.jpg`,
-    label: "FOCUS OVERSIZED TEE",
-    match: "Focus",
+    eyebrow: "The everyday set",
+    title: "Dein Alltag. Dein Set.",
+    text: "Die Jogginghose bringt die Haltung in Bewegung: weich, klar und gemacht für die Wege zwischen Zuhause, Stadt und Nacht.",
+    image: `${SUPA}/just-blazed-jogginghose-main-1792689572938.jpg`,
+    label: "JUST BLAZED JOGGINGHOSE",
+    match: "Jogginghose",
   },
 ];
 
@@ -227,7 +227,7 @@ export default function JustBlazedPage({ products }: { products: WooProduct[] })
       {/* Typographic opening */}
       <section className="relative flex min-h-[88svh] flex-col justify-between overflow-hidden bg-[#11140f] px-6 py-7 text-white md:px-12 md:py-10">
         <Image
-          src="/images/just-blazed-frankfurt-hero.jpg"
+          src="/images/just-blazed-frankfurt-night-hero.jpg"
           alt="JUST BLAZED Hoodie vor der Skyline von Frankfurt"
           fill
           priority
@@ -235,9 +235,9 @@ export default function JustBlazedPage({ products }: { products: WooProduct[] })
           sizes="100vw"
           className="object-cover object-center opacity-80"
         />
-        <div className="absolute inset-0 bg-[#11140f]/55" aria-hidden="true" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#11140f]/90 via-[#11140f]/35 to-transparent" aria-hidden="true" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#11140f]/30 via-transparent to-[#11140f]/75" aria-hidden="true" />
+        <div className="absolute inset-0 bg-[#11140f]/20" aria-hidden="true" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#11140f]/55 via-[#11140f]/15 to-transparent" aria-hidden="true" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#11140f]/15 via-transparent to-[#11140f]/45" aria-hidden="true" />
         <div className="relative z-10 flex items-start justify-between text-[10px] tracking-[.32em] uppercase text-white/70" style={{ fontFamily: "var(--font-col-body)" }}>
           <span>Blazed Outfitters<br />Frankfurt</span>
           <span className="text-right">Autumn 2026<br />Frankfurt</span>

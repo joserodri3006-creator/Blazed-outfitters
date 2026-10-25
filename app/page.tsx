@@ -243,7 +243,7 @@ export default async function Home() {
               alt={hero.name}
               fill
               sizes="100vw"
-              className="object-cover transition-transform duration-700 group-hover:scale-105"
+              className="object-contain bg-paper transition-transform duration-700 group-hover:scale-[1.02]"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-ink/80 via-ink/30 to-transparent" />
             {hero.badge && (
@@ -290,7 +290,7 @@ export default async function Home() {
                   alt={col.name}
                   fill
                   sizes="(min-width: 768px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  className="object-contain bg-paper transition-transform duration-700 group-hover:scale-[1.02]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/30 to-transparent" />
                 {col.badge && (
@@ -340,7 +340,7 @@ export default async function Home() {
                   alt={col.name}
                   fill
                   sizes="(min-width: 768px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  className="object-contain bg-paper transition-transform duration-700 group-hover:scale-[1.02]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/30 to-transparent" />
                 {col.badge && (
@@ -442,7 +442,7 @@ export default async function Home() {
                   alt={col6.name}
                   fill
                   sizes="(min-width: 640px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  className="object-contain bg-paper transition-transform duration-700 group-hover:scale-[1.02]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-l from-transparent via-transparent to-[#0f0d0a]/60 sm:to-transparent" />
               </div>
@@ -473,7 +473,7 @@ export default async function Home() {
                 alt="Blazed Outfitters Hoodies"
                 fill
                 sizes="(min-width: 768px) 50vw, 100vw"
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
+                className="object-contain bg-paper transition-transform duration-700 group-hover:scale-[1.02]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/20 to-transparent" />
               <div className="absolute inset-0 flex flex-col justify-end p-8">
@@ -511,7 +511,7 @@ export default async function Home() {
                 alt="Blazed Outfitters T-Shirts"
                 fill
                 sizes="(min-width: 768px) 50vw, 100vw"
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
+                className="object-contain bg-paper transition-transform duration-700 group-hover:scale-[1.02]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/20 to-transparent" />
               <div className="absolute inset-0 flex flex-col justify-end p-8">
