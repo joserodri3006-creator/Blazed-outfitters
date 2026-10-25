@@ -232,7 +232,7 @@ export async function getSupabaseProductsByCollection(
       .from("products")
       .select(PRODUCT_LIST_SELECT)
       .eq("venture", VENTURE)
-      .eq("metadata->>collection", collection)
+      .filter("metadata->>collection", "eq", collection)
       .order("created_at", { ascending: true }),
     client
       .from("products")
