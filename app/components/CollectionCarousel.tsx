@@ -26,8 +26,9 @@ export default function CollectionCarousel({ collections }: { collections: Colle
     const track = trackRef.current;
     if (!track) return;
     const onScroll = () => {
-      const width = track.clientWidth;
-      if (width) setActive(Math.round(track.scrollLeft / width));
+      const firstSlide = track.children[0] as HTMLElement | undefined;
+      const slideWidth = firstSlide ? firstSlide.offsetWidth + 16 : 0;
+      if (slideWidth) setActive(Math.round(track.scrollLeft / slideWidth));
     };
     track.addEventListener("scroll", onScroll, { passive: true });
     return () => track.removeEventListener("scroll", onScroll);
@@ -55,16 +56,16 @@ export default function CollectionCarousel({ collections }: { collections: Colle
             if (event.key === "ArrowRight") goTo(active + 1);
             if (event.key === "ArrowLeft") goTo(active - 1);
           }}
-          className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-sage [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain scroll-smooth rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-sage [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           aria-live="polite"
         >
           {collections.map((collection, index) => {
             const href = collection.externalUrl ?? `/kollektionen/${collection.slug}`;
             return (
-              <article key={collection.slug} className="min-w-full snap-start">
+              <article key={collection.slug} className="min-w-[calc(50%-0.5rem)] snap-start">
                 <div className="overflow-hidden rounded-2xl bg-paper shadow-[0_10px_28px_rgba(0,0,0,0.22)]">
                   <Link href={href} {...(collection.externalUrl ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="group block">
-                    <div className="relative aspect-[4/3] max-h-[520px] w-full bg-paper md:aspect-[16/7]">
+                    <div className="relative aspect-[4/3] w-full bg-paper">
                       <Image
                         src={collection.photo}
                         alt={collection.name}
@@ -74,18 +75,18 @@ export default function CollectionCarousel({ collections }: { collections: Colle
                         className="object-contain transition-transform duration-700 group-hover:scale-[1.02]"
                       />
                     </div>
-                    <div className="p-6 md:p-10">
-                      <div className="mb-4 flex items-center justify-between gap-4">
-                        <p className="text-[9px] tracking-[0.35em] uppercase text-ink/40" style={{ fontFamily: "var(--font-col-body)" }}>
+                    <div className="p-4 md:p-7">
+                      <div className="mb-3 flex items-center justify-between gap-2">
+                        <p className="text-[8px] tracking-[0.25em] uppercase text-ink/40" style={{ fontFamily: "var(--font-col-body)" }}>
                           {String(index + 1).padStart(2, "0")} — Kollektion
                         </p>
-                        {collection.badge && <span className={`px-3 py-1 text-[9px] tracking-[0.25em] uppercase font-bold ${BADGE_STYLES[collection.badge] ?? "bg-ink text-paper"}`}>{collection.badge}</span>}
+                        {collection.badge && <span className={`px-2 py-1 text-[8px] tracking-[0.18em] uppercase font-bold ${BADGE_STYLES[collection.badge] ?? "bg-ink text-paper"}`}>{collection.badge}</span>}
                       </div>
-                      <h2 className="text-[clamp(2.4rem,7vw,6rem)] font-extrabold leading-none text-ink" style={{ fontFamily: "var(--font-col-heading)" }}>
+                      <h2 className="text-[clamp(1.35rem,3.5vw,3rem)] font-extrabold leading-[0.92] text-ink" style={{ fontFamily: "var(--font-col-heading)" }}>
                         {collection.name}
                       </h2>
-                      <p className="mt-3 text-sm italic text-ink/55" style={{ fontFamily: "var(--font-col-body)" }}>{collection.tagline}</p>
-                      <span className="mt-6 inline-flex items-center gap-2 border-b border-ink/25 pb-1 text-[10px] tracking-[0.3em] uppercase text-ink/70 group-hover:border-ink group-hover:text-ink" style={{ fontFamily: "var(--font-col-body)" }}>
+                      <p className="mt-2 line-clamp-1 text-xs italic text-ink/55" style={{ fontFamily: "var(--font-col-body)" }}>{collection.tagline}</p>
+                      <span className="mt-4 inline-flex items-center gap-2 border-b border-ink/25 pb-1 text-[8px] tracking-[0.22em] uppercase text-ink/70 group-hover:border-ink group-hover:text-ink" style={{ fontFamily: "var(--font-col-body)" }}>
                         {collection.externalUrl ? "Auf Droplane →" : "Entdecken →"}
                       </span>
                     </div>

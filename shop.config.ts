@@ -377,7 +377,7 @@ const blazedConfig: ShopConfig = {
     aiStylist:       false,  // hidden until account feature is built
     newsletter:      true,
     cookieBanner:    true,
-    promoBanner:   true,
+    promoBanner:   false,
     wishlist:        false,
     reviews:         false,
     search:          true,
