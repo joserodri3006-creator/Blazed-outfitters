@@ -227,19 +227,36 @@ export async function getSupabaseProductsByCollection(
   const client = getClient();
   if (!client) return [];
 
-  const { data, error } = await client
-    .from("products")
-    .select(PRODUCT_LIST_SELECT)
-    .eq("venture", VENTURE)
-    .or(`metadata->>collection.eq.${collection},slug.eq.just-blazed-jogginghose`)
-    .order("created_at", { ascending: true });
+  const [collectionResult, jogginghoseResult] = await Promise.all([
+    client
+      .from("products")
+      .select(PRODUCT_LIST_SELECT)
+      .eq("venture", VENTURE)
+      .eq("metadata->>collection", collection)
+      .order("created_at", { ascending: true }),
+    client
+      .from("products")
+      .select(PRODUCT_LIST_SELECT)
+      .eq("venture", VENTURE)
+      .eq("slug", "just-blazed-jogginghose"),
+  ]);
 
-  if (error || !data) {
-    console.error("Supabase getSupabaseProductsByCollection:", error?.message);
+  const error = collectionResult.error ?? jogginghoseResult.error;
+  if (error) {
+    console.error("Supabase getSupabaseProductsByCollection:", error.message);
     return [];
   }
 
-  const products = (data as unknown as SBProduct[]).filter((p) => includeDrafts || p.status === "active");
+  const byId = new Map<string, SBProduct>();
+  for (const product of [
+    ...(collectionResult.data ?? []),
+    ...(jogginghoseResult.data ?? []),
+  ] as unknown as SBProduct[]) {
+    byId.set(product.id, product);
+  }
+  const products = [...byId.values()]
+    .filter((p) => includeDrafts || p.status === "active")
+    .sort((a, b) => a.created_at.localeCompare(b.created_at));
   const stockByProduct = await attachStock(client, products);
   return products.map((p) => toWooProduct(p, stockByProduct.get(p.id) ?? null));
 }
