@@ -387,13 +387,13 @@ const blazedConfig: ShopConfig = {
 
   /* ── Promo Banner ──────────────────────────────────────────────────────── */
   promo: {
-    storageKey:      "promo-hoodies-20-dismissed",
+    storageKey:      "promo-just-blazed-autumn-2026-dismissed",
     code:            "",
-    discountPercent: 20,
-    labelMobile:     "HOODIE WEEK · -20% auf alle Hoodies",
-    labelDesktop:    "HOODIE WEEK — 20% auf alle Hoodies · Gültig bis 24.10.",
-    validUntil:      "24.10.",
-    bgColor:         "#4A6B52",
+    discountPercent: 0,
+    labelMobile:     "JUST BLAZED. · Neue Kollektion · Autumn 2026",
+    labelDesktop:    "JUST BLAZED. — Neue Kollektion · Autumn 2026 · Frankfurt",
+    validUntil:      "Autumn 2026",
+    bgColor:         "#0A0A0F",
     textColor:       "#F5F3EE",
   },
 

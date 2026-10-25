@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import shopConfig from "@/shop.config";
 
 const promo = shopConfig.promo!;
@@ -27,11 +28,12 @@ export default function PromoBanner() {
       style={{ backgroundColor: promo.bgColor, minHeight: "40px" }}
       role="banner"
     >
-      {/* Desktop */}
-      <p
-        className="hidden sm:block text-[11px] font-bold tracking-[0.18em] uppercase leading-none"
-        style={{ color: promo.textColor, fontFamily: "var(--font-col-heading)" }}
-      >
+      <Link href="/kollektionen/just-blazed" className="block transition-opacity hover:opacity-80">
+        {/* Desktop */}
+        <p
+          className="hidden sm:block text-[11px] font-bold tracking-[0.18em] uppercase leading-none"
+          style={{ color: promo.textColor, fontFamily: "var(--font-col-heading)" }}
+        >
         {promo.code ? (
           <>
             {promo.labelDesktop.replace(promo.code, "").trim().replace(/·.*/, "").trim()}{" "}
@@ -43,14 +45,14 @@ export default function PromoBanner() {
             </span>
             · Gültig bis {promo.validUntil}
           </>
-        ) : promo.labelDesktop}
-      </p>
+          ) : promo.labelDesktop}
+        </p>
 
-      {/* Mobile */}
-      <p
-        className="sm:hidden text-[10px] font-bold tracking-[0.1em] uppercase leading-none"
-        style={{ color: promo.textColor, fontFamily: "var(--font-col-heading)" }}
-      >
+        {/* Mobile */}
+        <p
+          className="sm:hidden text-[10px] font-bold tracking-[0.1em] uppercase leading-none"
+          style={{ color: promo.textColor, fontFamily: "var(--font-col-heading)" }}
+        >
         {promo.code ? (
           <>
             🌿 420 SPECIAL — Code{" "}
@@ -62,8 +64,9 @@ export default function PromoBanner() {
             </span>
             · -{promo.discountPercent}%
           </>
-        ) : promo.labelMobile}
-      </p>
+          ) : promo.labelMobile}
+        </p>
+      </Link>
 
       <button
         onClick={dismiss}

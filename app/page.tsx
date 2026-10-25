@@ -5,6 +5,7 @@ import NewsletterForm from "./components/NewsletterForm";
 import LookbookGrid from "./components/LookbookGrid";
 import TrustStrip from "./components/TrustStrip";
 import MaryJaneHome from "./components/MaryJaneHome";
+import CollectionCarousel from "./components/CollectionCarousel";
 import { COLLECTIONS } from "@/lib/collections";
 import { getProductsFiltered, getProductBySlug } from "@/lib/woocommerce";
 import type { WooProduct, WooProductDetail } from "@/lib/woocommerce";
@@ -253,12 +254,7 @@ export default async function Home() {
             </Link>
           </div>
 
-          <CollectionPreviewCard collection={hero} wide />
-          <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
-            {[col2, col3, col4, col5, col6].filter(Boolean).map((collection) => (
-              <CollectionPreviewCard key={collection.slug} collection={collection} />
-            ))}
-          </div>
+          <CollectionCarousel collections={COLLECTIONS} />
 
           {/* Legacy collection layout retained for easy rollback */}
           <Link
