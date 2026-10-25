@@ -6,8 +6,9 @@ import LookbookGrid from "./components/LookbookGrid";
 import TrustStrip from "./components/TrustStrip";
 import MaryJaneHome from "./components/MaryJaneHome";
 import { COLLECTIONS } from "@/lib/collections";
-import { getProductsFiltered, getProductBySlug, getSaleProducts, maxDiscountPercent } from "@/lib/woocommerce";
+import { getProductsFiltered, getProductBySlug } from "@/lib/woocommerce";
 import type { WooProduct, WooProductDetail } from "@/lib/woocommerce";
+import type { Collection } from "@/lib/collections";
 import shopConfig from "@/shop.config";
 
 export const dynamic = "force-dynamic";
@@ -42,12 +43,50 @@ const BADGE_STYLES: Record<string, string> = {
   Droplane:"bg-paper text-ink",
 };
 
+function CollectionPreviewCard({ collection, wide = false }: { collection: Collection; wide?: boolean }) {
+  const href = collection.externalUrl ?? `/kollektionen/${collection.slug}`;
+  return (
+    <Link
+      href={href}
+      {...(collection.externalUrl ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className={`group block overflow-hidden rounded-2xl bg-paper shadow-[0_10px_28px_rgba(0,0,0,0.18)] transition-shadow hover:shadow-[0_14px_34px_rgba(0,0,0,0.24)] ${wide ? "" : "h-full"}`}
+    >
+      <div className={`relative w-full ${wide ? "aspect-[16/7]" : "aspect-[4/3]"}`}>
+        <Image
+          src={collection.photo}
+          alt={collection.name}
+          fill
+          sizes={wide ? "100vw" : "(min-width: 768px) 50vw, 100vw"}
+          className="object-contain bg-paper transition-transform duration-700 group-hover:scale-[1.02]"
+        />
+      </div>
+      <div className="p-6 md:p-8">
+        <div className="mb-4 flex items-center justify-between gap-4">
+          <p className="text-[9px] tracking-[0.35em] uppercase text-ink/40" style={{ fontFamily: "var(--font-col-body)" }}>
+            {wide ? "01 — Kollektion" : "Kollektion"}
+          </p>
+          {collection.badge && (
+            <span className={`px-3 py-1 text-[9px] tracking-[0.25em] uppercase font-bold ${BADGE_STYLES[collection.badge] ?? "bg-ink text-paper"}`} style={{ fontFamily: "var(--font-col-body)" }}>
+              {collection.badge}
+            </span>
+          )}
+        </div>
+        <h2 className={`${wide ? "text-[clamp(2.5rem,7vw,6rem)]" : "text-[clamp(1.75rem,3.5vw,2.5rem)]"} font-extrabold leading-none text-ink mb-3`} style={{ fontFamily: "var(--font-col-heading)" }}>
+          {collection.name}
+        </h2>
+        <p className="text-ink/55 text-sm italic mb-4" style={{ fontFamily: "var(--font-col-body)" }}>
+          {collection.tagline}
+        </p>
+        <span className="inline-flex items-center gap-2 text-[9px] tracking-[0.3em] uppercase text-ink/65 border-b border-ink/25 pb-0.5 group-hover:text-ink group-hover:border-ink transition-colors" style={{ fontFamily: "var(--font-col-body)" }}>
+          {collection.externalUrl ? "Auf Droplane →" : "Entdecken →"}
+        </span>
+      </div>
+    </Link>
+  );
+}
+
 export default async function Home() {
   if (isMaryJaneActive()) return <MaryJaneHome />;
-
-  const saleProducts = await getSaleProducts().catch(() => []);
-  const maxDiscount = maxDiscountPercent(saleProducts);
-  const hasSale = saleProducts.length > 0;
 
   let featuredProducts: (WooProduct | WooProductDetail)[];
 
@@ -71,35 +110,17 @@ export default async function Home() {
   return (
     <main className="flex-1 bg-ink">
 
-      {/* ── SALE BANNER — "Platz für Neues" ─────────────────────────────── */}
-      {hasSale && (
-        <Link
-          href="/sale"
-          className="block bg-[#0a0a0f] border-b border-[#c8f030]/20 hover:border-[#c8f030]/50 transition-colors group"
-        >
-          <div className="max-w-7xl mx-auto px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2">
-            <div className="flex items-center gap-3 flex-wrap justify-center sm:justify-start">
-              <span className="font-body text-[9px] tracking-[0.35em] uppercase text-[#c8f030]">
-                🔥 Platz für Neues
-              </span>
-              <span className="hidden sm:block w-px h-3 bg-[#c8f030]/20" />
-              <span className="font-body text-xs text-[#f0f0e8]/80">
-                {maxDiscount > 0 ? (
-                  <>
-                    <span className="text-[#c8f030] font-semibold">Bis zu {maxDiscount}%</span>
-                    {" "}reduziert · nur bis 13.09 oder solange der Vorrat reicht
-                  </>
-                ) : (
-                  <>Ausgewählte Styles reduziert · nur bis 13.09 oder solange der Vorrat reicht</>
-                )}
-              </span>
-            </div>
-            <span className="font-body text-[9px] tracking-[0.25em] uppercase text-[#c8f030] group-hover:underline underline-offset-2 whitespace-nowrap">
-              Jetzt sichern →
-            </span>
+      {/* ── JUST BLAZED BANNER ───────────────────────────────────────────── */}
+      <Link href="/kollektionen/just-blazed" className="group block border-b border-[#c8f030]/25 bg-[#0a0a0f] transition-colors hover:border-[#c8f030]/60">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-6 py-4 sm:flex-row">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
+            <span className="font-body text-[9px] tracking-[0.35em] uppercase text-[#c8f030]">JUST BLAZED.</span>
+            <span className="hidden h-3 w-px bg-[#c8f030]/25 sm:block" />
+            <span className="font-body text-xs text-[#f0f0e8]/75">Neue Kollektion · Autumn 2026 · Frankfurt</span>
           </div>
-        </Link>
-      )}
+          <span className="font-body text-[9px] tracking-[0.25em] uppercase text-[#c8f030] group-hover:underline underline-offset-2">Jetzt entdecken →</span>
+        </div>
+      </Link>
 
       {/* ── 01 HERO ──────────────────────────────────────────────────────── */}
       <section className="relative min-h-screen flex items-center overflow-hidden bg-ink">
@@ -232,10 +253,17 @@ export default async function Home() {
             </Link>
           </div>
 
-          {/* Row 1: REDEFINED. full width */}
+          <CollectionPreviewCard collection={hero} wide />
+          <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+            {[col2, col3, col4, col5, col6].filter(Boolean).map((collection) => (
+              <CollectionPreviewCard key={collection.slug} collection={collection} />
+            ))}
+          </div>
+
+          {/* Legacy collection layout retained for easy rollback */}
           <Link
             href={`/kollektionen/${hero.slug}`}
-            className="group relative block w-full overflow-hidden mb-3"
+            className="hidden group relative block w-full overflow-hidden mb-3"
             style={{ aspectRatio: "16/7" }}
           >
             <Image
@@ -277,7 +305,7 @@ export default async function Home() {
           </Link>
 
           {/* Row 2: Timeless + Blazed Ritual */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+          <div className="hidden grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
             {[col2, col3].map((col) => (
               <Link
                 key={col.slug}
@@ -326,7 +354,7 @@ export default async function Home() {
           </div>
 
           {/* Row 3: Crank Work Tattoo + Community */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="hidden grid grid-cols-1 md:grid-cols-2 gap-3">
             {[col4, col5].map((col) => (
               <Link
                 key={col.slug}
@@ -379,7 +407,7 @@ export default async function Home() {
           {col6 && (
             <Link
               href={`/kollektionen/${col6.slug}`}
-              className="group relative mt-3 flex flex-col sm:flex-row overflow-hidden bg-[#0f0d0a] border border-[#C4956A]/15 hover:border-[#C4956A]/40 transition-colors duration-300"
+              className="hidden group relative mt-3 flex flex-col sm:flex-row overflow-hidden bg-[#0f0d0a] border border-[#C4956A]/15 hover:border-[#C4956A]/40 transition-colors duration-300"
             >
               {/* Left: text */}
               <div className="flex flex-col justify-center p-8 md:p-10 sm:w-1/2">
