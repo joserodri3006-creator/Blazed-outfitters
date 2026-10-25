@@ -44,6 +44,8 @@ export default function GoogleAnalytics() {
           function gtag(){dataLayer.push(arguments);}
           gtag('js', new Date());
           gtag('config', '${gaId}', { anonymize_ip: true });
+          (window.__blazedPendingGaEvents || []).forEach(([name, params]) => gtag('event', name, params));
+          window.__blazedPendingGaEvents = [];
         `}
       </Script>
     </>

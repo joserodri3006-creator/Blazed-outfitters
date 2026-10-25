@@ -11,8 +11,8 @@ Google Analytics 4 via `lib/analytics.ts`. All helpers are safe to call without 
 | `view_item` | Product page mount | `ProductDetail.tsx` — `trackViewItem()` |
 | `add_to_cart` | Add to cart button click | `ProductDetail.tsx` — `trackAddToCart()` |
 | `begin_checkout` | "Zur Kasse" click in cart | `app/cart/page.tsx` — `trackBeginCheckout()` |
-| `purchase` | Stripe webhook success | Server-side only — not yet in GA4, see TODO |
-| `purchase` | Stripe/PaymentIntent success → `/checkout/danke` | Client-side, `app/checkout/danke/page.tsx` — `trackPurchase()`. Deduped via `blazed_purchase_fired` in localStorage so a page refresh doesn't double-count. Order data is stashed in `blazed_pending_order` right before payment (survives redirect-based methods like Klarna). |
+| `purchase` | Stripe webhook success | Server-side only for order fulfillment; GA4 fires client-side after successful payment. |
+| `purchase` | Stripe/PaymentIntent success → `/checkout/danke` | Client-side, `app/checkout/danke/page.tsx` — `trackPurchase()`. Deduped via `blazed_purchase_fired` in localStorage. Order data is stashed in `blazed_pending_order` before payment and uses the Stripe PaymentIntent ID as a stable transaction ID for Founder OS only orders. If GA4 has not finished loading, events wait in `__blazedPendingGaEvents` and flush after `gtag('config')`. |
 | `sign_up` | Newsletter form submit | `NewsletterForm.tsx` + `NewsletterPopup.tsx` — `trackNewsletterSignup()` |
 | `search` | Search submit | `lib/analytics.ts` — `trackSearch()` (wired up when search is implemented) |
 | `cross_sell_click` | Related product card click | `RelatedProductLink.tsx` — `trackEvent()` |

@@ -22,7 +22,12 @@ export default function CartPage() {
 
   function handleCheckout() {
     setCheckingOut(true);
-    trackBeginCheckout(total);
+    trackBeginCheckout(total, items.map((item) => ({
+      id: item.id,
+      name: item.name,
+      price: item.price,
+      quantity: item.quantity,
+    })));
     router.push("/checkout");
   }
 

@@ -200,6 +200,7 @@ export async function POST(request: NextRequest) {
 
   return NextResponse.json({
     clientSecret: paymentIntent.client_secret,
+    transactionId: paymentIntent.id,
     orderId:      wcOrderId ?? 0,
   });
 }

@@ -194,7 +194,7 @@ export default function CheckoutPage() {
       body: JSON.stringify({ items, billing: form, couponCode: coupon?.code }),
     });
 
-    const data = await res.json() as { clientSecret?: string; free?: boolean; error?: string; detail?: string; woo_status?: number; orderId?: number; insufficient?: { name: string; size: string; available: number }[] };
+    const data = await res.json() as { clientSecret?: string; free?: boolean; error?: string; detail?: string; woo_status?: number; orderId?: number; transactionId?: string; insufficient?: { name: string; size: string; available: number }[] };
 
     if (!res.ok) {
       if (data.insufficient && data.insufficient.length > 0) {
@@ -216,7 +216,7 @@ export default function CheckoutPage() {
     // reliable place to hand order data over for the GA4 `purchase` event.
     // orderId can be 0 (Supabase-only orders) — fall back to a client
     // generated id so the GA4 transaction_id stays unique for dedupe.
-    const gaOrderId = data.orderId && data.orderId !== 0 ? data.orderId : crypto.randomUUID();
+    const gaOrderId = data.transactionId ?? (data.orderId && data.orderId !== 0 ? String(data.orderId) : crypto.randomUUID());
     localStorage.setItem(
       "blazed_pending_order",
       JSON.stringify({

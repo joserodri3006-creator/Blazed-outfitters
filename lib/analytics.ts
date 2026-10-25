@@ -2,12 +2,21 @@ declare global {
   interface Window {
     gtag?: (...args: unknown[]) => void;
     dataLayer?: unknown[];
+    __blazedPendingGaEvents?: [string, Record<string, unknown>][];
   }
 }
 
 function push(name: string, params: Record<string, unknown>) {
-  if (typeof window === 'undefined' || typeof window.gtag !== 'function') return;
-  window.gtag('event', name, params);
+  if (typeof window === 'undefined') return;
+  if (typeof window.gtag === 'function') {
+    window.gtag('event', name, params);
+    return;
+  }
+  // Client navigation can reach the thank-you page before the afterInteractive
+  // GA script has finished loading. Keep the event until GoogleAnalytics has
+  // initialized and can send it after the config command.
+  window.__blazedPendingGaEvents = window.__blazedPendingGaEvents || [];
+  window.__blazedPendingGaEvents.push([name, params]);
 }
 
 export function trackViewItem(product: {
@@ -52,8 +61,24 @@ export function trackAddToCart(item: {
   });
 }
 
-export function trackBeginCheckout(total: number) {
-  push('begin_checkout', { currency: 'EUR', value: total });
+export function trackBeginCheckout(total: number, items?: {
+  id: number;
+  name: string;
+  price: string;
+  quantity: number;
+  category?: string;
+}[]) {
+  push('begin_checkout', {
+    currency: 'EUR',
+    value: total,
+    ...(items ? { items: items.map((i) => ({
+      item_id: String(i.id),
+      item_name: i.name,
+      price: Number.parseFloat(i.price || '0'),
+      quantity: i.quantity,
+      item_category: i.category,
+    })) } : {}),
+  });
 }
 
 export function trackNewsletterSignup() {
@@ -93,7 +118,7 @@ export function trackPurchase(order: {
     items: order.items.map((i) => ({
       item_id: String(i.id),
       item_name: i.name,
-      price: i.price,
+      price: Number.parseFloat(i.price || '0'),
       quantity: i.quantity,
       item_category: i.category,
     })),
