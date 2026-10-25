@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getProductsByTag, type WooProduct } from "@/lib/woocommerce";
+import { getProductsByCollection, type WooProduct } from "@/lib/woocommerce";
 import JustBlazedPage from "./JustBlazedPage";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +24,7 @@ export const metadata: Metadata = {
 };
 
 export default async function JustBlazedCollectionPage() {
-  const products = await getProductsByTag("just-blazed").catch(() => [] as WooProduct[]);
+  const includeDrafts = process.env.VERCEL_ENV !== "production";
+  const products = await getProductsByCollection("just_blazed", includeDrafts).catch(() => [] as WooProduct[]);
   return <JustBlazedPage products={products} />;
 }

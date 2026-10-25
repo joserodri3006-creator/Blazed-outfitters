@@ -23,6 +23,7 @@ export interface WooProduct {
   attributes: { id: number; name: string; options: string[] }[];
   stock_status: "instock" | "outofstock" | "onbackorder";
   stock_quantity: number | null;
+  status?: "active" | "draft";
   source?: "supabase";
 }
 
@@ -71,6 +72,7 @@ export interface ProductFilterParams {
 import {
   getSupabaseProducts,
   getSupabaseProductsPaged,
+  getSupabaseProductsByCollection,
   getSupabaseProductBySlug,
 } from "./supabase";
 
@@ -91,6 +93,10 @@ export async function getProductsFiltered(
 export async function getProductsByTag(slug: string): Promise<WooProduct[]> {
   const { products } = await getSupabaseProductsPaged({ tag: slug, per_page: 100, page: 1 });
   return products;
+}
+
+export async function getProductsByCollection(collection: string, includeDrafts = false): Promise<WooProduct[]> {
+  return getSupabaseProductsByCollection(collection, includeDrafts);
 }
 
 export async function getProductVariations(_productId: number): Promise<WooVariation[]> {

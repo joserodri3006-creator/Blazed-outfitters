@@ -65,6 +65,31 @@ function productImage(product: WooProduct) {
   return product.images[0]?.src || "";
 }
 
+function ProductCard({ product, index }: { product: WooProduct; index: number }) {
+  return (
+    <>
+      <div className="relative mb-4 aspect-[4/5] overflow-hidden bg-[#e2dbcf]">
+        {productImage(product) ? (
+          <Image
+            src={productImage(product)}
+            alt={product.images[0]?.alt || product.name}
+            fill
+            unoptimized
+            loading={index === 0 ? "eager" : "lazy"}
+            sizes="(min-width: 768px) 25vw, 50vw"
+            className="object-contain p-6 transition-transform duration-500 group-hover:scale-[1.03]"
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center px-6 text-center text-xs text-[#68755b]">JUST BLAZED.</div>
+        )}
+      </div>
+      <p className="mb-1 text-[9px] tracking-[.24em] uppercase text-[#68755b]">JUST BLAZED.</p>
+      <p className="font-heading text-base leading-tight text-[#20261d] group-hover:text-[#68755b]">{product.name}</p>
+      <p className="mt-2 text-sm text-[#20261d]/70">{priceLabel(product)}</p>
+    </>
+  );
+}
+
 function ProductRail({ products }: { products: WooProduct[] }) {
   if (products.length === 0) return null;
 
@@ -75,7 +100,7 @@ function ProductRail({ products }: { products: WooProduct[] }) {
           <div>
             <p className="mb-3 text-[10px] tracking-[.45em] uppercase text-[#68755b]">Shop the collection</p>
             <h2 id="just-blazed-shop-heading" className="font-heading text-[clamp(2.6rem,6vw,5rem)] leading-[.88] tracking-[-.05em] text-[#20261d]">
-              Die ersten Pieces.
+              Alle Pieces
             </h2>
           </div>
           <Link
@@ -88,33 +113,22 @@ function ProductRail({ products }: { products: WooProduct[] }) {
           </Link>
         </div>
         <ul className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-6">
-          {products.slice(0, 4).map((product, index) => (
+          {products.map((product, index) => (
             <li key={product.slug}>
-              <Link
-                href={`/shop/${product.slug}`}
-                data-track={`just-blazed-product-${product.slug}`}
-                data-track-type="collection_product"
-                className="group block"
-              >
-                <div className="relative mb-4 aspect-[4/5] overflow-hidden bg-[#e2dbcf]">
-                  {productImage(product) ? (
-                    <Image
-                      src={productImage(product)}
-                      alt={product.images[0]?.alt || product.name}
-                      fill
-                      unoptimized
-                      loading={index === 0 ? "eager" : "lazy"}
-                      sizes="(min-width: 768px) 25vw, 50vw"
-                      className="object-contain p-6 transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
-                  ) : (
-                    <div className="h-full w-full bg-[#e2dbcf]" />
-                  )}
+              {product.status === "active" ? (
+                <Link
+                  href={`/shop/${product.slug}`}
+                  data-track={`just-blazed-product-${product.slug}`}
+                  data-track-type="collection_product"
+                  className="group block"
+                >
+                  <ProductCard product={product} index={index} />
+                </Link>
+              ) : (
+                <div className="group block" aria-label={`${product.name} wird vorbereitet`}>
+                  <ProductCard product={product} index={index} />
                 </div>
-                <p className="mb-1 text-[9px] tracking-[.24em] uppercase text-[#68755b]">JUST BLAZED.</p>
-                <p className="font-heading text-base leading-tight text-[#20261d] group-hover:text-[#68755b]">{product.name}</p>
-                <p className="mt-2 text-sm text-[#20261d]/70">{priceLabel(product)}</p>
-              </Link>
+              )}
             </li>
           ))}
         </ul>
@@ -125,6 +139,7 @@ function ProductRail({ products }: { products: WooProduct[] }) {
 
 export default function JustBlazedPage({ products }: { products: WooProduct[] }) {
   const [active, setActive] = useState(0);
+  const [shareNotice, setShareNotice] = useState("");
 
   useEffect(() => {
     trackEvent("view_collection", {
@@ -132,7 +147,7 @@ export default function JustBlazedPage({ products }: { products: WooProduct[] })
       collection_slug: "just-blazed",
       item_list_name: "JUST BLAZED.",
       item_list_id: "just-blazed",
-      items: products.slice(0, 4).map((product, index) => ({
+      items: products.map((product, index) => ({
         item_id: product.slug,
         item_name: product.name,
         index,
@@ -159,16 +174,47 @@ export default function JustBlazedPage({ products }: { products: WooProduct[] })
     document.getElementById(CHAPTERS[index].id)?.scrollIntoView({ behavior: "smooth" });
   };
 
+  const shareCollection = async () => {
+    const shareData = {
+      title: "JUST BLAZED. | Blazed Outfitters",
+      text: "JUST BLAZED. No explanation. Just attitude.",
+      url: window.location.href,
+    };
+    trackEvent("share", { method: "collection", content_type: "just_blazed" });
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+        setShareNotice("Geteilt");
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+        setShareNotice("Link kopiert");
+      }
+    } catch {
+      setShareNotice("");
+    }
+  };
+
   return (
     <main className="bg-[#eee9df] text-[#20261d] overflow-hidden">
       {/* Typographic opening */}
-      <section className="relative min-h-[92svh] flex flex-col justify-between border-b border-[#20261d]/15 bg-[#eee9df] px-6 md:px-12 py-7 md:py-10">
-        <div className="flex items-start justify-between text-[10px] tracking-[.32em] uppercase text-[#20261d]/55" style={{ fontFamily: "var(--font-col-body)" }}>
+      <section className="relative flex min-h-[92svh] flex-col justify-between overflow-hidden border-b border-[#20261d]/15 bg-[#eee9df] px-6 py-7 md:px-12 md:py-10">
+        <Image
+          src={`${SUPA}/f720a0db-feac-4dc6-a815-222f018a6540/JB_collage.jpg`}
+          alt="JUST BLAZED Kollektion Editorial"
+          fill
+          priority
+          unoptimized
+          sizes="100vw"
+          className="object-cover object-center opacity-35"
+        />
+        <div className="absolute inset-0 bg-[#eee9df]/65" aria-hidden="true" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#eee9df]/45 via-transparent to-[#eee9df]/80" aria-hidden="true" />
+        <div className="relative z-10 flex items-start justify-between text-[10px] tracking-[.32em] uppercase text-[#20261d]/55" style={{ fontFamily: "var(--font-col-body)" }}>
           <span>Blazed Outfitters<br />Frankfurt</span>
           <span className="text-right">Collection 01<br />2026</span>
         </div>
 
-        <div className="relative flex flex-1 flex-col justify-center py-16 md:py-20">
+        <div className="relative z-10 flex flex-1 flex-col justify-center py-16 md:py-20">
           <p className="mb-8 text-[10px] tracking-[.48em] uppercase text-[#68755b]" style={{ fontFamily: "var(--font-col-body)" }}>
             A collection about attitude
           </p>
@@ -191,7 +237,7 @@ export default function JustBlazedPage({ products }: { products: WooProduct[] })
           </div>
         </div>
 
-        <div className="flex items-end justify-between border-t border-[#20261d]/15 pt-5 text-[9px] tracking-[.3em] uppercase text-[#20261d]/50" style={{ fontFamily: "var(--font-col-body)" }}>
+        <div className="relative z-10 flex items-end justify-between border-t border-[#20261d]/15 pt-5 text-[9px] tracking-[.3em] uppercase text-[#20261d]/50" style={{ fontFamily: "var(--font-col-body)" }}>
           <span>No explanation<br />Just attitude</span>
           <span className="text-right">Your style<br />Your rules</span>
         </div>
@@ -239,10 +285,9 @@ export default function JustBlazedPage({ products }: { products: WooProduct[] })
           return (
             <article id={chapter.id} key={chapter.id} className="grid min-h-[90svh] scroll-mt-16 items-center gap-10 border-b border-[#20261d]/12 py-20 md:grid-cols-2 md:gap-24 md:py-32">
               <div
-                className={`${reverse ? "md:order-2" : ""} group relative aspect-[4/5] overflow-visible ${reverse ? "md:-rotate-[0.7deg]" : "md:rotate-[0.7deg]"}`}
+                className={`${reverse ? "md:order-2" : ""} group relative aspect-[4/5] overflow-visible`}
               >
-                <div className="absolute -inset-3 border border-[#68755b]/35 transition-transform duration-700 group-hover:translate-x-2 group-hover:-translate-y-2" aria-hidden="true" />
-                <div className="absolute inset-0 overflow-hidden bg-[#e2dbcf] p-12 md:p-20" style={{ clipPath: "polygon(0 0, 96% 0, 100% 4%, 100% 100%, 4% 100%, 0 96%)" }}>
+                <div className="absolute inset-0 overflow-hidden bg-[#e2dbcf] p-10 md:p-16">
                   <div className="relative h-full w-full overflow-hidden bg-[#f7f5ef]">
                     <Image src={chapter.image} alt={chapter.label} fill unoptimized sizes="(min-width: 768px) 50vw, 100vw" className="object-contain object-center transition-transform duration-1000 group-hover:scale-[1.01]" />
                   </div>
@@ -297,8 +342,23 @@ export default function JustBlazedPage({ products }: { products: WooProduct[] })
           data-track-type="collection_cta"
           className="inline-flex h-12 items-center justify-center bg-[#20261d] px-9 text-[10px] tracking-[.3em] uppercase text-[#eee9df] transition-colors hover:bg-[#68755b]"
         >
-          Alle JUST-BLAZED-Pieces shoppen
+          Alle JUST BLAZED Pieces shoppen
         </Link>
+      </section>
+
+      <section className="border-t border-[#20261d]/15 bg-[#eee9df] px-6 py-16 text-center">
+        <p className="mb-5 text-[10px] tracking-[.45em] uppercase text-[#68755b]">Teile die Kollektion</p>
+        <p className="mx-auto mb-6 max-w-md text-sm leading-relaxed text-[#20261d]/65">Wenn JUST BLAZED. zu dir passt, teile die Kollektion mit jemandem, der seinen eigenen Style lebt.</p>
+        <button
+          type="button"
+          onClick={shareCollection}
+          data-track="just-blazed-share"
+          data-track-type="collection_share"
+          className="inline-flex h-12 items-center justify-center border border-[#20261d]/35 px-8 text-[10px] tracking-[.3em] uppercase text-[#20261d] transition-colors hover:border-[#68755b] hover:text-[#68755b]"
+        >
+          Kollektion teilen
+        </button>
+        {shareNotice && <p className="mt-4 text-xs text-[#68755b]">{shareNotice}</p>}
       </section>
     </main>
   );

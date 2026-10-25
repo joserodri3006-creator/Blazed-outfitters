@@ -31,6 +31,8 @@ interface SBProduct {
   sale_until: string | null;
   short_description: string | null;
   description: string | null;
+  status: "active" | "draft";
+  metadata?: Record<string, unknown> | null;
   is_featured: boolean;
   created_at: string;
   images: { url?: string | null; storage_path?: string | null; alt?: string; sort_order: number }[] | null;
@@ -119,13 +121,14 @@ function toWooProduct(p: SBProduct, stockQty?: number | null): WooProduct {
     attributes:    [],
     stock_status:  "instock",
     stock_quantity: stockQty ?? null,
+    status:        p.status,
     source:        "supabase",
   };
 }
 
 const PRODUCT_LIST_SELECT = `
   id, name, slug, sku, price, compare_at_price, sale_price,
-  sale_from, sale_until, short_description, images, is_featured, created_at,
+  sale_from, sale_until, short_description, images, status, metadata, is_featured, created_at,
   tags:product_tag_map(tag:product_tags(name))
 `;
 
@@ -215,6 +218,30 @@ export async function getSupabaseProducts(opts?: {
 
   const stockByProduct = await attachStock(client, products);
   return products.map(p => toWooProduct(p, stockByProduct.get(p.id) ?? null));
+}
+
+export async function getSupabaseProductsByCollection(
+  collection: string,
+  includeDrafts = false,
+): Promise<WooProduct[]> {
+  const client = getClient();
+  if (!client) return [];
+
+  const { data, error } = await client
+    .from("products")
+    .select(PRODUCT_LIST_SELECT)
+    .eq("venture", VENTURE)
+    .or(`metadata->>collection.eq.${collection},slug.eq.just-blazed-jogginghose`)
+    .order("created_at", { ascending: true });
+
+  if (error || !data) {
+    console.error("Supabase getSupabaseProductsByCollection:", error?.message);
+    return [];
+  }
+
+  const products = (data as unknown as SBProduct[]).filter((p) => includeDrafts || p.status === "active");
+  const stockByProduct = await attachStock(client, products);
+  return products.map((p) => toWooProduct(p, stockByProduct.get(p.id) ?? null));
 }
 
 /** Sorted + paginated product listing — replaces the WooCommerce-backed half
