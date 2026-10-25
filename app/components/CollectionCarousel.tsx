@@ -5,13 +5,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Collection } from "@/lib/collections";
 
-const BADGE_STYLES: Record<string, string> = {
-  Newest: "bg-sage text-paper",
-  Limited: "bg-[#B8A040] text-ink",
-  Collab: "bg-ink text-paper",
-  Droplane: "bg-paper text-ink",
-};
-
 export default function CollectionCarousel({ collections }: { collections: Collection[] }) {
   const [active, setActive] = useState(0);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -63,24 +56,24 @@ export default function CollectionCarousel({ collections }: { collections: Colle
             const href = collection.externalUrl ?? `/kollektionen/${collection.slug}`;
             return (
               <article key={collection.slug} className="min-w-[calc(50%-0.5rem)] snap-start">
-                <div className="overflow-hidden rounded-2xl bg-paper shadow-[0_10px_28px_rgba(0,0,0,0.22)]">
+                <div className="overflow-hidden rounded-xl bg-[#f7f5ef] shadow-[0_6px_20px_rgba(0,0,0,0.14)]">
                   <Link href={href} {...(collection.externalUrl ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="group block">
-                    <div className="relative aspect-[4/3] w-full bg-paper">
+                    <div className="relative aspect-[4/3] w-full bg-[#f7f5ef] p-3 md:p-5">
                       <Image
                         src={collection.photo}
                         alt={collection.name}
                         fill
                         priority={index === 0}
                         sizes="(min-width: 768px) 100vw, 100vw"
-                        className="object-contain transition-transform duration-700 group-hover:scale-[1.02]"
+                        className="object-contain mix-blend-multiply transition-transform duration-700 group-hover:scale-[1.02]"
                       />
                     </div>
-                    <div className="p-4 md:p-7">
+                    <div className="bg-[#f7f5ef] p-4 md:p-6">
                       <div className="mb-3 flex items-center justify-between gap-2">
                         <p className="text-[8px] tracking-[0.25em] uppercase text-ink/40" style={{ fontFamily: "var(--font-col-body)" }}>
                           {String(index + 1).padStart(2, "0")} — Kollektion
                         </p>
-                        {collection.badge && <span className={`px-2 py-1 text-[8px] tracking-[0.18em] uppercase font-bold ${BADGE_STYLES[collection.badge] ?? "bg-ink text-paper"}`}>{collection.badge}</span>}
+                        {collection.badge && <span className="text-[8px] tracking-[0.18em] uppercase font-bold text-sage">{collection.badge}</span>}
                       </div>
                       <h2 className="text-[clamp(1.35rem,3.5vw,3rem)] font-extrabold leading-[0.92] text-ink" style={{ fontFamily: "var(--font-col-heading)" }}>
                         {collection.name}
