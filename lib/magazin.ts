@@ -30,6 +30,17 @@ export interface WpPost {
 
 export const ARTICLES: Article[] = [
   {
+    slug: "black-week-cannabis-szene-angebote-vergleichen",
+    wpSlug: "black-week-cannabis-szene-angebote-vergleichen",
+    category: "Community",
+    title: "Black Week in der Cannabis-Szene: Angebote richtig vergleichen",
+    teaser: "Black Week bringt viele Angebote aus Grow, CBD, Zubehör und Lifestyle. Worauf es beim Vergleichen wirklich ankommt.",
+    seoDescription: "Black Week in der Cannabis-Szene: Angebote aus Grow, CBD, Zubehör und Lifestyle sinnvoll vergleichen und bewusste Kaufentscheidungen treffen.",
+    date: "2026-11-11",
+    readingTime: 5,
+    featured: true,
+  },
+  {
     slug: "quality-over-hype-faire-produktion",
     wpSlug: "quality-over-hype-faire-produktion",
     category: "Community",
