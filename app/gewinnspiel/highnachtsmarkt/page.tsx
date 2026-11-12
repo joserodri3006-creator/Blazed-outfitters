@@ -9,24 +9,24 @@ export const metadata: Metadata = {
 
 export default function HighnachtsmarktGiveawayPage() {
   return (
-    <main className="min-h-screen bg-[#0b0b0b] text-[#f5f0e8]">
+    <main className="min-h-screen overflow-x-hidden bg-[#0b0b0b] text-[#f5f0e8]">
       <section className="relative overflow-hidden border-b border-white/10 px-5 pb-12 pt-6 sm:px-8 sm:pb-20 sm:pt-12">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(80,110,42,0.34),transparent_42%),radial-gradient(circle_at_bottom_left,rgba(134,44,55,0.28),transparent_38%)]" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-8 sm:gap-12 lg:grid-cols-[1fr_0.9fr]">
-          <div>
+        <div className="relative mx-auto grid min-w-0 max-w-6xl items-center gap-8 sm:gap-12 lg:grid-cols-[1fr_0.9fr]">
+          <div className="min-w-0">
             <p className="mb-5 text-xs font-semibold uppercase tracking-[0.3em] text-[#c8f030]">Blazed Outfitters · Weihnachtsgewinnspiel</p>
-            <h1 className="max-w-2xl text-[3.4rem] font-black uppercase leading-[0.88] tracking-[-0.04em] sm:text-7xl">
+            <h1 className="max-w-full break-words text-[clamp(2.65rem,13vw,5rem)] font-black uppercase leading-[0.88] tracking-[-0.04em] [overflow-wrap:anywhere] sm:max-w-2xl sm:text-7xl">
               Dein Highnachtsmarkt Ticket.
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-7 text-white/70 sm:text-xl">
+            <p className="mt-6 max-w-full break-words text-base leading-7 text-white/70 sm:max-w-xl sm:text-xl">
               Gewinne ein Ticket für den Highnachtsmarkt. Du entscheidest, ob du am 5. oder 6. Dezember hingehst. Dazu gibt es das Blazed T-Shirt aus der Christmas Edition.
             </p>
             <div className="mt-8 flex flex-wrap gap-3 text-sm font-semibold">
-              <span className="rounded-full bg-[#c8f030] px-4 py-2 text-[#0b0b0b]">1 Ticket · ein Tag deiner Wahl</span>
-              <span className="rounded-full border border-white/20 px-4 py-2 text-white/80">+ Blazed T-Shirt</span>
+              <span className="flex w-full items-center justify-center rounded-full bg-[#c8f030] px-4 py-3 text-center text-[#0b0b0b] sm:w-auto">1 Ticket · ein Tag deiner Wahl</span>
+              <span className="flex w-full items-center justify-center rounded-full border border-white/20 px-4 py-3 text-center text-white/80 sm:w-auto">+ Blazed T-Shirt</span>
             </div>
           </div>
-          <div className="relative mx-auto w-full max-w-[280px] sm:max-w-md">
+          <div className="relative mx-auto min-w-0 w-full max-w-[280px] sm:max-w-md">
             <div className="absolute -inset-4 rotate-2 rounded-[2rem] bg-[#c8f030]/20 blur-2xl" />
             <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-[#f5f0e8] p-4 shadow-2xl">
               <img src="/images/campaigns/highnachtsmarkt-giveaway-shirt.jpg" alt="Blazed T-Shirt für das Highnachtsmarkt-Gewinnspiel" className="w-full rounded-2xl object-contain" />
