@@ -1,0 +1,56 @@
+import type { Metadata } from "next";
+import ContestForm from "@/app/components/HighnachtsmarktContestForm";
+
+export const metadata: Metadata = {
+  title: "Highnachtsmarkt Gewinnspiel | Blazed Outfitters",
+  description: "Gewinne ein Ticket für den Highnachtsmarkt am 5. und 6. Dezember plus ein Blazed T-Shirt.",
+  robots: { index: false, follow: false },
+};
+
+export default function HighnachtsmarktGiveawayPage() {
+  return (
+    <main className="min-h-screen bg-[#0b0b0b] text-[#f5f0e8]">
+      <section className="relative overflow-hidden border-b border-white/10 px-5 pb-14 pt-8 sm:px-8 sm:pb-20 sm:pt-12">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(80,110,42,0.34),transparent_42%),radial-gradient(circle_at_bottom_left,rgba(134,44,55,0.28),transparent_38%)]" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1fr_0.9fr]">
+          <div>
+            <p className="mb-5 text-xs font-semibold uppercase tracking-[0.3em] text-[#c8f030]">Blazed Outfitters · Weihnachtsgewinnspiel</p>
+            <h1 className="max-w-2xl text-5xl font-black uppercase leading-[0.86] tracking-[-0.04em] sm:text-7xl">
+              Dein Highnachtsmarkt-Wochenende.
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-7 text-white/70 sm:text-xl">
+              Gewinne ein Ticket für den Highnachtsmarkt am 5. und 6. Dezember — plus das passende Blazed T-Shirt.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3 text-sm font-semibold">
+              <span className="rounded-full bg-[#c8f030] px-4 py-2 text-[#0b0b0b]">1 Ticket · beide Tage</span>
+              <span className="rounded-full border border-white/20 px-4 py-2 text-white/80">+ Blazed T-Shirt</span>
+            </div>
+          </div>
+          <div className="relative mx-auto w-full max-w-md">
+            <div className="absolute -inset-4 rotate-2 rounded-[2rem] bg-[#c8f030]/20 blur-2xl" />
+            <div className="relative overflow-hidden rounded-3xl border border-white/15 bg-[#f5f0e8] p-4 shadow-2xl">
+              <img src="/images/campaigns/highnachtsmarkt-giveaway-shirt.jpg" alt="Blazed T-Shirt für das Highnachtsmarkt-Gewinnspiel" className="w-full rounded-2xl object-contain" />
+              <p className="px-2 pb-2 pt-4 text-center text-xs font-semibold uppercase tracking-[0.18em] text-[#5b514a]">Christmas Edition 2026</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="px-5 py-14 sm:px-8 sm:py-20">
+        <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#c8f030]">So funktioniert’s</p>
+            <h2 className="mt-4 text-3xl font-bold uppercase tracking-tight sm:text-4xl">Eintragen. Mitfiebern. Feiern.</h2>
+            <ol className="mt-8 space-y-5 text-white/70">
+              <li className="flex gap-4"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#c8f030] font-bold text-[#0b0b0b]">1</span><span>E-Mail-Adresse eintragen und Teilnahmebedingungen bestätigen.</span></li>
+              <li className="flex gap-4"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#c8f030] font-bold text-[#0b0b0b]">2</span><span>Teilnahme per E-Mail bestätigen.</span></li>
+              <li className="flex gap-4"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#c8f030] font-bold text-[#0b0b0b]">3</span><span>Am 29. November wird der Gewinner ausgelost.</span></li>
+            </ol>
+            <p className="mt-8 text-sm leading-6 text-white/45">Teilnahmeschluss ist der 28. November. Das Ticket gilt am 5. und 6. Dezember. Der Newsletter ist optional und wird separat abgefragt.</p>
+          </div>
+          <ContestForm />
+        </div>
+      </section>
+    </main>
+  );
+}
