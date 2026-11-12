@@ -28,7 +28,8 @@ export default function PromoBanner() {
       role="banner"
     >
       {/* Desktop */}
-      <p
+      <a
+        href={promo.href}
         className="hidden sm:block text-[11px] font-bold tracking-[0.18em] uppercase leading-none"
         style={{ color: promo.textColor, fontFamily: "var(--font-col-heading)" }}
       >
@@ -44,10 +45,9 @@ export default function PromoBanner() {
             · Gültig bis {promo.validUntil}
           </>
         ) : promo.labelDesktop}
-      </p>
-
-      {/* Mobile */}
-      <p
+      </a>
+      <a
+        href={promo.href}
         className="sm:hidden text-[10px] font-bold tracking-[0.1em] uppercase leading-none"
         style={{ color: promo.textColor, fontFamily: "var(--font-col-heading)" }}
       >
@@ -63,7 +63,7 @@ export default function PromoBanner() {
             · -{promo.discountPercent}%
           </>
         ) : promo.labelMobile}
-      </p>
+      </a>
 
       <button
         onClick={dismiss}

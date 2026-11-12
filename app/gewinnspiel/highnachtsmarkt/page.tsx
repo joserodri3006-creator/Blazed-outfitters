@@ -16,13 +16,13 @@ export default function HighnachtsmarktGiveawayPage() {
           <div>
             <p className="mb-5 text-xs font-semibold uppercase tracking-[0.3em] text-[#c8f030]">Blazed Outfitters · Weihnachtsgewinnspiel</p>
             <h1 className="max-w-2xl text-5xl font-black uppercase leading-[0.86] tracking-[-0.04em] sm:text-7xl">
-              Dein Highnachtsmarkt-Wochenende.
+              Dein Highnachtsmarkt Ticket.
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-7 text-white/70 sm:text-xl">
-              Gewinne ein Ticket für den Highnachtsmarkt am 5. und 6. Dezember — plus das passende Blazed T-Shirt.
+              Gewinne ein Ticket für den Highnachtsmarkt. Du entscheidest, ob du am 5. oder 6. Dezember hingehst. Dazu gibt es das Blazed T-Shirt aus der Christmas Edition.
             </p>
             <div className="mt-8 flex flex-wrap gap-3 text-sm font-semibold">
-              <span className="rounded-full bg-[#c8f030] px-4 py-2 text-[#0b0b0b]">1 Ticket · beide Tage</span>
+              <span className="rounded-full bg-[#c8f030] px-4 py-2 text-[#0b0b0b]">1 Ticket · ein Tag deiner Wahl</span>
               <span className="rounded-full border border-white/20 px-4 py-2 text-white/80">+ Blazed T-Shirt</span>
             </div>
           </div>
@@ -44,6 +44,15 @@ export default function HighnachtsmarktGiveawayPage() {
         </div>
       </section>
 
+      <section className="border-y border-white/10 bg-[#151515] px-5 py-12 sm:px-8 sm:py-16">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#c8f030]">Über Blazed Outfitters</p>
+          <h2 className="mt-4 text-3xl font-black uppercase tracking-tight sm:text-4xl">Streetwear für Cannabis Culture und Lifestyle.</h2>
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-white/65">Blazed Outfitters ist ein Streetwear Label aus Frankfurt. Wir machen eigene Motive, kleine Editionen und Kleidung für Leute, die ihren Stil nicht erklären müssen.</p>
+          <a href="/shop" className="mt-7 inline-flex rounded-xl bg-[#c8f030] px-5 py-3 text-sm font-bold uppercase tracking-[0.12em] text-[#0b0b0b] transition hover:bg-white">Zum Shop</a>
+        </div>
+      </section>
+
       <section className="px-5 py-14 sm:px-8 sm:py-20">
         <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
@@ -54,7 +63,7 @@ export default function HighnachtsmarktGiveawayPage() {
               <li className="flex gap-4"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#c8f030] font-bold text-[#0b0b0b]">2</span><span>Teilnahme per E-Mail bestätigen.</span></li>
               <li className="flex gap-4"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#c8f030] font-bold text-[#0b0b0b]">3</span><span>Am 29. November wird der Gewinner ausgelost.</span></li>
             </ol>
-            <p className="mt-8 text-sm leading-6 text-white/45">Teilnahmeschluss ist der 28. November. Das Ticket gilt am 5. und 6. Dezember. Der Newsletter ist optional und wird separat abgefragt.</p>
+            <p className="mt-8 text-sm leading-6 text-white/45">Teilnahmeschluss ist der 28. November. Das Ticket gilt an einem Tag deiner Wahl, am 5. oder 6. Dezember. Der Newsletter ist optional und wird separat abgefragt.</p>
           </div>
           <ContestForm />
         </div>
