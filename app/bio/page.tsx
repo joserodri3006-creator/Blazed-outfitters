@@ -104,6 +104,15 @@ export default function BioPage() {
           </div>
         </Link>
 
+        <Link
+          href="/gewinnspiel/highnachtsmarkt"
+          className="group mb-5 block border-l-[3px] border-[#c8f030] bg-[#1C1914] px-5 py-4 text-paper shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
+        >
+          <span className="font-body text-[8px] uppercase tracking-[0.28em] text-[#c8f030]">Gewinnspiel</span>
+          <span className="mt-1 block font-heading text-[1.2rem] leading-tight">Highnachtsmarkt Ticket + T-Shirt</span>
+          <span className="mt-1 block font-body text-[10px] text-paper/55">Ein Ticket für den 5. oder 6. Dezember</span>
+        </Link>
+
         {/* ── Main links ───────────────────────────────────────────── */}
         <nav aria-label="Hauptlinks" className="space-y-2.5 mb-8">
           {MAIN_LINKS.map(({ label, sub, href, icon }) => (
