@@ -1,23 +1,11 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { Anton, DM_Sans } from 'next/font/google';
 import { getEvent } from '@/lib/events';
 import CopyButton from './CopyButton';
 
-const anton = Anton({
-  weight: '400',
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-lp-heading',
-});
-
-const dmSans = DM_Sans({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-lp-body',
-  weight: ['400', '500'],
-});
+const LP_HEADING_FONT = '"Arial Narrow", Arial, sans-serif';
+const LP_BODY_FONT = 'Arial, sans-serif';
 
 type Props = { params: Promise<{ event: string }> };
 
@@ -53,8 +41,8 @@ export default async function EventLandingPage({ params }: Props) {
 
   return (
     <div
-      className={`${anton.variable} ${dmSans.variable}`}
-      style={{ background: '#0a0a0a', color: '#f0ede8', fontFamily: 'var(--font-lp-body)', minHeight: '100vh' }}
+      className="highnachtsmarkt-lp"
+      style={{ background: '#0a0a0a', color: '#f0ede8', fontFamily: LP_BODY_FONT, minHeight: '100vh' }}
     >
       {/* Fixed left green accent border — visual anchor from the flyer */}
       <div
@@ -99,13 +87,13 @@ export default async function EventLandingPage({ params }: Props) {
           <div className="mb-auto">
             <p
               className="text-[9px] uppercase mb-2"
-              style={{ letterSpacing: '0.4em', color: 'rgba(240,237,232,0.35)', fontFamily: 'var(--font-lp-body)' }}
+              style={{ letterSpacing: '0.4em', color: 'rgba(240,237,232,0.35)', fontFamily: LP_BODY_FONT }}
             >
               Streetwear for Cannabis Culture &amp; Lifestyle
             </p>
             <p
               className="text-[13px] uppercase"
-              style={{ fontFamily: 'var(--font-lp-heading)', letterSpacing: '0.22em', color: '#2d7a3a' }}
+              style={{ fontFamily: LP_HEADING_FONT, letterSpacing: '0.22em', color: '#2d7a3a' }}
             >
               Blazed&nbsp;Outfitters
             </p>
@@ -117,7 +105,7 @@ export default async function EventLandingPage({ params }: Props) {
               <div style={{ width: '24px', height: '1px', background: '#2d7a3a' }} />
               <p
                 className="text-[10px] uppercase"
-                style={{ letterSpacing: '0.35em', color: 'rgba(240,237,232,0.4)', fontFamily: 'var(--font-lp-body)' }}
+                style={{ letterSpacing: '0.35em', color: 'rgba(240,237,232,0.4)', fontFamily: LP_BODY_FONT }}
               >
                 {ev.name}
               </p>
@@ -126,7 +114,7 @@ export default async function EventLandingPage({ params }: Props) {
             <h1
               aria-label={ev.headline}
               className="uppercase leading-[0.87] mb-6 select-none"
-              style={{ fontFamily: 'var(--font-lp-heading)', letterSpacing: '-0.01em' }}
+              style={{ fontFamily: LP_HEADING_FONT, letterSpacing: '-0.01em' }}
             >
               {words.map((word, i) => (
                 <span key={i} className="block" style={{ fontSize: 'clamp(3.8rem, 20vw, 8rem)', color: '#f0ede8' }}>
@@ -142,7 +130,7 @@ export default async function EventLandingPage({ params }: Props) {
 
             <p
               className="text-[15px] leading-relaxed max-w-[300px]"
-              style={{ color: 'rgba(240,237,232,0.6)', fontFamily: 'var(--font-lp-body)' }}
+              style={{ color: 'rgba(240,237,232,0.6)', fontFamily: LP_BODY_FONT }}
             >
               {ev.subline}
             </p>
@@ -166,7 +154,7 @@ export default async function EventLandingPage({ params }: Props) {
           {/* Label */}
           <p
             className="uppercase mb-8"
-            style={{ fontFamily: 'var(--font-lp-body)', fontSize: '10px', letterSpacing: '0.3em', color: '#2d7a3a' }}
+            style={{ fontFamily: LP_BODY_FONT, fontSize: '10px', letterSpacing: '0.3em', color: '#2d7a3a' }}
           >
             Dein Exklusiv-Code
           </p>
@@ -180,7 +168,7 @@ export default async function EventLandingPage({ params }: Props) {
             <p
               className="mb-6"
               style={{
-                fontFamily: 'var(--font-lp-heading)',
+                fontFamily: LP_HEADING_FONT,
                 fontSize: 'clamp(2.25rem, 11vw, 3.25rem)',
                 letterSpacing: '0.08em',
                 color: '#f0ede8',
@@ -195,7 +183,7 @@ export default async function EventLandingPage({ params }: Props) {
           </div>
 
           <p
-            style={{ fontFamily: 'var(--font-lp-body)', fontSize: '13px', color: 'rgba(240,237,232,0.4)', lineHeight: 1.6 }}
+            style={{ fontFamily: LP_BODY_FONT, fontSize: '13px', color: 'rgba(240,237,232,0.4)', lineHeight: 1.6 }}
           >
             {ev.discount} Rabatt auf alles im Shop — nur für dich.
           </p>
@@ -214,7 +202,7 @@ export default async function EventLandingPage({ params }: Props) {
             style={{
               background: '#2d7a3a',
               color: '#f0ede8',
-              fontFamily: 'var(--font-lp-heading)',
+              fontFamily: LP_HEADING_FONT,
               fontSize: '1.2rem',
               letterSpacing: '0.1em',
               textTransform: 'uppercase',
@@ -227,7 +215,7 @@ export default async function EventLandingPage({ params }: Props) {
           <a
             href="https://www.blazedoutfitters.com"
             className="block text-center mt-5 transition-opacity hover:opacity-60"
-            style={{ fontFamily: 'var(--font-lp-body)', fontSize: '11px', letterSpacing: '0.22em', textTransform: 'uppercase', color: 'rgba(240,237,232,0.25)' }}
+            style={{ fontFamily: LP_BODY_FONT, fontSize: '11px', letterSpacing: '0.22em', textTransform: 'uppercase', color: 'rgba(240,237,232,0.25)' }}
           >
             www.blazedoutfitters.com
           </a>
@@ -242,7 +230,7 @@ export default async function EventLandingPage({ params }: Props) {
       >
         <div
           className="max-w-xs mx-auto flex flex-wrap items-center justify-between gap-y-2"
-          style={{ fontFamily: 'var(--font-lp-body)', fontSize: '10px', letterSpacing: '0.2em', textTransform: 'uppercase' }}
+          style={{ fontFamily: LP_BODY_FONT, fontSize: '10px', letterSpacing: '0.2em', textTransform: 'uppercase' }}
         >
           <span style={{ color: '#2a2a2a' }}>🌐 blazedoutfitters.com</span>
           <span style={{ color: '#2a2a2a' }}>📸 {ev.instagramHandle}</span>
