@@ -6,7 +6,7 @@ function isEmail(value: unknown): value is string {
 
 async function saveLead(email: string, firstName: string) {
   const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_KEY ?? process.env.SUPABASE_ANON_KEY;
+  const key = process.env.SUPABASE_SERVICE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_ANON_KEY;
   if (!url || !key) throw new Error("Lead-Speicher nicht konfiguriert");
 
   const res = await fetch(`${url}/rest/v1/leads`, {
