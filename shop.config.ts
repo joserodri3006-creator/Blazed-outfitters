@@ -163,6 +163,8 @@ export interface PromoConfig {
   labelMobile: string;
   /** Full text shown in desktop banner */
   labelDesktop: string;
+  /** Optional campaign link */
+  href?: string;
   /** Validity date string shown in UI */
   validUntil: string;
   /** Banner background color */
@@ -388,12 +390,13 @@ const blazedConfig: ShopConfig = {
 
   /* ── Promo Banner ──────────────────────────────────────────────────────── */
   promo: {
-    storageKey:      "promo-hoodies-20-dismissed",
+    storageKey:      "promo-highnachtsmarkt-giveaway-dismissed",
     code:            "",
-    discountPercent: 20,
-    labelMobile:     "HOODIE WEEK · -20% auf alle Hoodies",
-    labelDesktop:    "HOODIE WEEK — 20% auf alle Hoodies · Gültig bis 24.10.",
-    validUntil:      "24.10.",
+    discountPercent: 0,
+    labelMobile:     "HIGHNACHTSMARKT · TICKET + T-SHIRT",
+    labelDesktop:    "HIGHNACHTSMARKT GEWINNSPIEL · 1 TICKET + BLAZED T-SHIRT · 5. ODER 6.12.",
+    href:            "/gewinnspiel/highnachtsmarkt",
+    validUntil:      "28.11.",
     bgColor:         "#4A6B52",
     textColor:       "#F5F3EE",
   },

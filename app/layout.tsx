@@ -7,7 +7,6 @@ import MicrosoftClarity from "@/app/components/MicrosoftClarity";
 import ClickTracker from "@/app/components/ClickTracker";
 import PromoBanner from "@/app/components/PromoBanner";
 import { CartProvider } from "@/context/CartContext";
-import NewsletterPopup from "@/app/components/NewsletterPopup";
 import shopConfig from "@/shop.config";
 import "./globals.css";
 
@@ -216,7 +215,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <GoogleAnalytics />
           <MicrosoftClarity />
           <ClickTracker />
-          <NewsletterPopup />
         </CartProvider>
       </body>
     </html>
