@@ -19,11 +19,13 @@ async function saveLead(email: string, firstName: string) {
     },
     body: JSON.stringify({
       venture: "blazed_outfitters",
-      name: firstName || "Highnachtsmarkt-Gewinnspiel",
+      first_name: firstName || "Highnachtsmarkt",
+      last_name: "Gewinnspiel",
       email,
-      source: "zusammenarbeit",
+      company_name: null,
+      source: "website",
       status: "neu",
-      notes: "Kampagne: Highnachtsmarkt-Gewinnspiel 2026 | Gewinn: ein Ticket gültig am 5. und 6. Dezember plus Blazed T-Shirt.",
+      notes: "Kampagne: Highnachtsmarkt-Gewinnspiel 2026 | Gewinn: ein Ticket für den 5. oder 6. Dezember plus Blazed T-Shirt.",
     }),
   });
   if (!res.ok) {
