@@ -51,7 +51,7 @@ export default function HighnachtsmarktContestForm() {
   return (
     <form onSubmit={submit} className="rounded-3xl bg-[#f5f0e8] p-6 text-[#0b0b0b] shadow-2xl sm:p-9">
       <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#58732d]">Jetzt teilnehmen</p>
-      <h2 className="mt-3 text-3xl font-black uppercase leading-none tracking-tight">Hol dir dein Wochenende.</h2>
+      <h2 className="mt-3 text-3xl font-black uppercase leading-none tracking-tight">Hol dir dein Ticket + T-Shirt</h2>
       <div className="mt-7 space-y-4">
         <label className="block text-sm font-semibold">Vorname (optional)<input value={firstName} onChange={(event) => setFirstName(event.target.value)} className="mt-2 h-12 w-full rounded-xl border border-black/15 bg-white px-4 outline-none focus:border-[#58732d]" autoComplete="given-name" /></label>
         <label className="block text-sm font-semibold">E-Mail-Adresse<input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} className="mt-2 h-12 w-full rounded-xl border border-black/15 bg-white px-4 outline-none focus:border-[#58732d]" placeholder="deine@email.de" autoComplete="email" /></label>

@@ -48,7 +48,7 @@ export default function PromoBanner() {
       </a>
       <a
         href={promo.href}
-        className="sm:hidden text-[10px] font-bold tracking-[0.1em] uppercase leading-none"
+        className="sm:hidden whitespace-nowrap text-[9px] font-bold tracking-[0.06em] uppercase leading-none"
         style={{ color: promo.textColor, fontFamily: "var(--font-col-heading)" }}
       >
         {promo.code ? (

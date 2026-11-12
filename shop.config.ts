@@ -393,7 +393,7 @@ const blazedConfig: ShopConfig = {
     storageKey:      "promo-highnachtsmarkt-giveaway-dismissed",
     code:            "",
     discountPercent: 0,
-    labelMobile:     "HIGHNACHTSMARKT GEWINNSPIEL · TICKET + T-SHIRT",
+    labelMobile:     "HIGHNACHTSMARKT · TICKET + T-SHIRT",
     labelDesktop:    "HIGHNACHTSMARKT GEWINNSPIEL · 1 TICKET + BLAZED T-SHIRT · 5. ODER 6.12.",
     href:            "/gewinnspiel/highnachtsmarkt",
     validUntil:      "28.11.",
