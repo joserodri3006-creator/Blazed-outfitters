@@ -17,7 +17,6 @@ export const metadata: Metadata = {
 
 const SAGE   = '#4A6B52';
 const LIME   = '#c8f030';
-const MJ_BG  = '#243020'; // dark forest green — not black
 
 const MAIN_LINKS = [
   { label: 'Online Shop',      sub: 'Hoodies, T-Shirts, Accessoires',    href: '/shop',            icon: '🛍️' },
@@ -68,41 +67,6 @@ export default function BioPage() {
           </div>
           <p className="font-body text-[11px] text-ink3/60">Frankfurt am Main · Cannabis-Streetwear</p>
         </header>
-
-        {/* ── Mary Jane Berlin 2026 — featured ─────────────────────── */}
-        <Link
-          href="/mary-jane-2026"
-          className="group block mb-5 relative overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
-          style={{ backgroundColor: MJ_BG }}
-          aria-label="Mary Jane Berlin 2026 — Stand E36"
-        >
-          {/* lime left bar */}
-          <div className="absolute left-0 top-0 bottom-0 w-1" style={{ background: LIME }} aria-hidden="true" />
-
-          <div className="pl-5 pr-5 py-5 flex items-center justify-between">
-            <div>
-              <span
-                className="font-body text-[8px] tracking-[0.4em] uppercase block mb-1.5"
-                style={{ color: LIME }}
-              >
-                11.–14. Juni 2026 · Messe Berlin
-              </span>
-              <span className="font-heading text-[1.3rem] text-paper leading-tight block">
-                Mary Jane Berlin 2026
-              </span>
-              <span className="font-body text-[11px] mt-1 block" style={{ color: 'rgba(237,232,223,0.45)' }}>
-                Stand E36 · Limitierte Drops · Live-Printing
-              </span>
-            </div>
-            <span
-              className="font-body text-lg ml-4 flex-shrink-0 transition-transform duration-300 group-hover:translate-x-1.5"
-              style={{ color: LIME }}
-              aria-hidden="true"
-            >
-              →
-            </span>
-          </div>
-        </Link>
 
         <Link
           href="/gewinnspiel/highnachtsmarkt"
