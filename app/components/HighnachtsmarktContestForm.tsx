@@ -1,11 +1,13 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { trackEvent } from "@/lib/analytics";
 
 type Status = "idle" | "loading" | "success" | "error";
 
 export default function HighnachtsmarktContestForm() {
+  const router = useRouter();
   const [firstName, setFirstName] = useState("");
   const [email, setEmail] = useState("");
   const [terms, setTerms] = useState(false);
@@ -31,7 +33,7 @@ export default function HighnachtsmarktContestForm() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Die Teilnahme konnte nicht gespeichert werden.");
       trackEvent("highnachtsmarkt_giveaway_entry", { newsletter_opt_in: newsletter });
-      setStatus("success");
+      router.push("/gewinnspiel/highnachtsmarkt/danke");
     } catch (error) {
       setStatus("error");
       setMessage(error instanceof Error ? error.message : "Bitte versuche es erneut.");
