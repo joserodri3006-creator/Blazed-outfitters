@@ -38,6 +38,7 @@ text((858, 151), 'TICKET', font(BODY_BOLD, 16), PAPER)
 text((858, 181), '5 / 6', font(SYNE, 27, 'Bold'), LIME)
 
 # Headline in the open upper area
+text((82, 166), 'GEWINNSPIEL', font(BODY_BOLD, 18), '#6B6358')
 text((82, 268), 'HIGHNACHTS\nMARKT', font(SYNE, 64, 'ExtraBold'), INK, spacing=-2)
 d.rectangle((84, 388, 282, 393), fill=LIME)
 text((84, 416), '1 TICKET + 1 SHIRT\n5 OR 6 DECEMBER', font(BODY_BOLD, 21), '#6B6358', spacing=7)
