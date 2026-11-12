@@ -36,6 +36,14 @@ export default function HighnachtsmarktGiveawayPage() {
         </div>
       </section>
 
+      <section className="relative overflow-hidden border-b border-white/10 bg-[#121212]" aria-label="Highnachtsmarkt Flyer">
+        <img src="/images/campaigns/highnachtsmarkt-flyer.jpg" alt="Highnachtsmarkt Frankfurt 2026 am 5. und 6. Dezember" className="block h-auto w-full object-contain opacity-65" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0b0b0b]/35 via-transparent to-[#0b0b0b]/45" />
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b0b0b]/75 to-transparent px-5 pb-4 pt-12 sm:px-8 sm:pb-5">
+          <p className="mx-auto max-w-6xl text-xs font-semibold uppercase tracking-[0.22em] text-white/75">Highnachtsmarkt Frankfurt · 5. &amp; 6. Dezember</p>
+        </div>
+      </section>
+
       <section className="px-5 py-14 sm:px-8 sm:py-20">
         <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
