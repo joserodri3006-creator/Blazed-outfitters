@@ -89,8 +89,10 @@ function ShopCard({
   const lowStock  = typeof product.stock_quantity === "number" && product.stock_quantity > 0 && product.stock_quantity <= 4;
   const isNew     = product.tags.some((t) => /^(neu|new)$/i.test(t.slug));
   const isLimited = product.tags.some((t) => /limited|limitiert/i.test(t.slug));
+  const isEarlyOffer = product.tags.some((t) => /frühangebot|fruehangebot/i.test(t.slug));
 
   const badge = soldOut     ? { label: "Ausverkauft", cls: "bg-ink3 text-paper" } :
+                isEarlyOffer? { label: "Frühangebot",  cls: "bg-sage text-paper" } :
                 isOnSale    ? { label: "Sale",         cls: "bg-sage text-paper" } :
                 isBestseller? { label: "🔥 Bestseller",cls: "bg-tan text-ink"   } :
                 isNew       ? { label: "Neu",          cls: "bg-ink text-paper"  } :
