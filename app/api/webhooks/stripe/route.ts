@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
+import { randomBytes } from "node:crypto";
 import { decrementStock } from "@/lib/supabaseStock";
 
 /* ── Types ────────────────────────────────────────────────────────────── */
@@ -10,6 +11,11 @@ interface SbItem {
   price: string;
   size?: string;
   slug?: string;
+  giftCard?: {
+    value: number;
+    recipientEmail: string;
+    recipientName?: string;
+  };
 }
 
 interface BillingAddress {
@@ -455,6 +461,46 @@ async function createSupabaseOrder(
   }
 }
 
+/* ── Gift card fulfilment ─────────────────────────────────────────────── */
+
+function generateGiftCardCode(): string {
+  const raw = randomBytes(8).toString("hex").toUpperCase();
+  return `BLAZED-${raw.slice(0, 4)}-${raw.slice(4, 8)}`;
+}
+
+function giftCardEmailHtml(recipientName: string | undefined, code: string, value: number, buyerName: string): string {
+  const greeting = recipientName ? `Hallo ${esc(recipientName)},` : "Hallo,";
+  return `<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dein Blazed Outfitters Gutschein</title></head><body style="margin:0;padding:24px 0;background:#e4ddce;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif"><table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center"><table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#F5F3EE"><tr><td style="padding:40px 44px 28px;text-align:center;border-bottom:2px solid #1F3D2B"><img src="https://www.blazedoutfitters.com/brand/logo.png" alt="Blazed Outfitters" width="160" style="display:inline-block;width:160px;height:auto"></td></tr><tr><td style="padding:34px 44px 12px"><p style="margin:0 0 10px;color:#1F3D2B;font-size:10px;letter-spacing:.4em;text-transform:uppercase;font-weight:700">Digitaler Gutschein</p><h1 style="margin:0 0 18px;color:#0E0E0E;font-size:26px;line-height:1.3">Ein bisschen Blazed für dich.</h1><p style="margin:0;color:#6E726F;font-size:14px;line-height:1.75">${greeting}<br><br>${esc(buyerName || "Jemand") || "Jemand"} hat dir einen Gutschein für Blazed Outfitters geschenkt.</p></td></tr><tr><td style="padding:22px 44px"><div style="background:#1F3D2B;padding:26px;text-align:center"><p style="margin:0 0 8px;color:#c8f030;font-size:11px;letter-spacing:.25em;text-transform:uppercase">Gutscheinwert</p><p style="margin:0 0 18px;color:#F5F3EE;font-size:34px;font-weight:800">€${value.toFixed(2)}</p><p style="margin:0;color:#F5F3EE;font-family:monospace;font-size:20px;letter-spacing:.12em">${esc(code)}</p></div></td></tr><tr><td style="padding:12px 44px 34px"><p style="margin:0;color:#6E726F;font-size:13px;line-height:1.7">Gib den Code beim Checkout im Feld „Gutschein“ ein. Der Gutschein ist 3 Jahre ab Kaufdatum gültig. Restguthaben bleibt erhalten.</p></td></tr><tr><td style="padding:20px 44px;border-top:1px solid #e0d9cf;color:#6E726F;font-size:11px">Fragen? info@blazedoutfitters.com</td></tr></table></td></tr></table></body></html>`;
+}
+
+async function createGiftCard(item: SbItem, buyerEmail: string, buyerName: string, intentId: string) {
+  if (!item.giftCard) return;
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_KEY;
+  if (!url || !key) throw new Error("Supabase not configured for gift card creation");
+  const validUntil = new Date();
+  validUntil.setFullYear(validUntil.getFullYear() + 3);
+  let voucher: { code: string; id: string } | null = null;
+  for (let attempt = 0; attempt < 3 && !voucher; attempt++) {
+    const code = generateGiftCardCode();
+    const res = await fetch(`${url}/rest/v1/vouchers`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${key}`, Prefer: "return=representation" },
+      body: JSON.stringify({ code, type: "gift_card", value: item.giftCard.value, remaining_value: item.giftCard.value, venture: "blazed_outfitters", status: "active", uses_count: 0, currency: "EUR", valid_until: validUntil.toISOString(), customer_email: item.giftCard.recipientEmail, notes: `Digitaler Gutschein nach Stripe-Zahlung ${intentId}` }),
+    });
+    if (res.ok) {
+      const rows = await res.json() as { id: string; code: string }[];
+      voucher = rows[0] ?? null;
+    } else if (res.status !== 409) {
+      throw new Error(`Gift card voucher insert failed: ${res.status}`);
+    }
+  }
+  if (!voucher) throw new Error("Gift card code could not be generated uniquely");
+  await sendBrevoEmail({ to: { email: item.giftCard.recipientEmail, name: item.giftCard.recipientName || undefined }, subject: `Dein Blazed Outfitters Gutschein über €${item.giftCard.value.toFixed(2)}`, html: giftCardEmailHtml(item.giftCard.recipientName, voucher.code, item.giftCard.value, buyerName) });
+  await sendBrevoEmail({ to: { email: "info@blazedoutfitters.com", name: "Blazed Outfitters" }, subject: `Giftcard erstellt — ${voucher.code} — €${item.giftCard.value.toFixed(2)}`, html: internalEmailHtml(buyerEmail, buyerName, [item], item.giftCard.value.toFixed(2), intentId) });
+  console.log(`[webhook] Gift card ${voucher.code} created for ${item.giftCard.recipientEmail}`);
+}
+
 /* ── Webhook handler ──────────────────────────────────────────────────── */
 
 export async function POST(request: NextRequest) {
@@ -522,32 +568,30 @@ export async function POST(request: NextRequest) {
           console.log(`[webhook] PI ${intent.id} already fulfilled — skipping duplicate Supabase fulfilment`);
         } else {
         const sbTotal = euroTotal(sbItems);
+        const giftCardItems = sbItems.filter((item) => Boolean(item.giftCard));
+        const normalItems = sbItems.filter((item) => !item.giftCard);
+        const fulfillmentTasks: Promise<unknown>[] = [];
 
-        // Fire all tasks in parallel; never let one failure abort the others
-        const results = await Promise.allSettled([
-          sendBrevoEmail({
-            to: { email: customerEmail, name: customerName || undefined },
-            subject: "Deine Blazed Outfitters Bestellung ✓",
-            html: customerEmailHtml(customerName, sbItems, sbTotal),
-          }),
-          sendBrevoEmail({
-            to: { email: "info@blazedoutfitters.com", name: "Blazed Outfitters" },
-            subject: `Neue Bestellung — ${customerName || customerEmail} — €${sbTotal}`,
-            html: internalEmailHtml(customerEmail, customerName, sbItems, sbTotal, intent.id, billingAddress, customerPhone),
-          }),
+        if (normalItems.length > 0) {
+          fulfillmentTasks.push(
+            sendBrevoEmail({ to: { email: customerEmail, name: customerName || undefined }, subject: "Deine Blazed Outfitters Bestellung ✓", html: customerEmailHtml(customerName, normalItems, euroTotal(normalItems)) }),
+            sendBrevoEmail({ to: { email: "info@blazedoutfitters.com", name: "Blazed Outfitters" }, subject: `Neue Bestellung — ${customerName || customerEmail} — €${euroTotal(normalItems)}`, html: internalEmailHtml(customerEmail, customerName, normalItems, euroTotal(normalItems), intent.id, billingAddress, customerPhone) })
+          );
+        }
+        for (const giftCardItem of giftCardItems) {
+          fulfillmentTasks.push(createGiftCard(giftCardItem, customerEmail, customerName, intent.id));
+        }
+        fulfillmentTasks.push(
           createSupabaseOrder(customerEmail, customerName, sbItems, sbTotal, intent.id, billingAddress),
           markCartRecovered(customerEmail),
           removeFromBrevoAbandonedList(customerEmail),
           addToBrevoCustomersList(customerEmail, customerName),
           removeFromBrevoNewsletterList(customerEmail),
-          // Stock must actually succeed/log — not just fire-and-forget silently,
-          // but it also must not block the other fulfilment tasks above.
-          decrementStock(
-            sbItems
-              .filter((i) => i.slug)
-              .map((i) => ({ slug: i.slug!, size: i.size ?? "", quantity: i.qty }))
-          ),
-        ]);
+          decrementStock(normalItems.filter((i) => i.slug).map((i) => ({ slug: i.slug!, size: i.size ?? "", quantity: i.qty })))
+        );
+
+        // Fire all tasks in parallel; never let one failure abort the others
+        const results = await Promise.allSettled(fulfillmentTasks);
 
         results.forEach((r, i) => {
           if (r.status === "rejected") {

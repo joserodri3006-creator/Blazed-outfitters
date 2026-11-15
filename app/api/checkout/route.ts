@@ -12,6 +12,11 @@ interface CheckoutItem {
   variation_id?: number;
   slug?: string;
   source?: "supabase"; // undefined = WooCommerce
+  giftCard?: {
+    value: number;
+    recipientEmail: string;
+    recipientName?: string;
+  };
 }
 
 interface BillingAddress {
@@ -53,13 +58,19 @@ export async function POST(request: NextRequest) {
   // ── Split items by source ─────────────────────────────────────────────
   const wcItems = items.filter((i) => i.source !== "supabase");
   const sbItems = items.filter((i) => i.source === "supabase");
+  const giftCardItems = sbItems.filter((i) => Boolean(i.giftCard));
+
+  if (giftCardItems.length > 0 && couponCode) {
+    return NextResponse.json({ error: "Gutscheine können nicht mit einem Rabattcode gekauft werden." }, { status: 400 });
+  }
 
   // ── Stock guard for Founder OS (Supabase) items ────────────────────────
   // Never charge a card for a size/product that's already sold out — this
   // matters especially during limited-stock sale campaigns.
-  if (sbItems.length > 0) {
+  const stockItems = sbItems.filter((i) => !i.giftCard);
+  if (stockItems.length > 0) {
     const stockResult = await checkStock(
-      sbItems.map((i) => ({ slug: i.slug ?? "", size: i.size ?? "", quantity: i.quantity }))
+      stockItems.map((i) => ({ slug: i.slug ?? "", size: i.size ?? "", quantity: i.quantity }))
     );
     if (!stockResult.ok) {
       return NextResponse.json(
@@ -174,7 +185,7 @@ export async function POST(request: NextRequest) {
   }
 
   const sbMeta = sbItems.length > 0
-    ? JSON.stringify(sbItems.map((i) => ({ name: i.name, qty: i.quantity, price: i.price, size: i.size, slug: i.slug })))
+    ? JSON.stringify(sbItems.map((i) => ({ name: i.name, qty: i.quantity, price: i.price, size: i.size, slug: i.slug, giftCard: i.giftCard })))
     : undefined;
 
   const paymentIntent = await stripe.paymentIntents.create({
