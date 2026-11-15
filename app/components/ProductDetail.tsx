@@ -153,6 +153,7 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
     effectiveRegularFallback &&
     parseFloat(effectiveSale) < parseFloat(effectiveRegularFallback)
   );
+  const isEarlyOffer = product.tags.some((t) => /frühangebot|fruehangebot/i.test(t.slug));
 
   const images = product.images.length > 0 ? product.images : [{ src: "", alt: product.name }];
 
@@ -387,7 +388,7 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
                     <span className="font-heading text-4xl text-sage">€{effectiveSale}</span>
                     <span className="font-body text-lg text-ink3 line-through">€{effectiveRegular}</span>
                     <span className="font-body text-[9px] tracking-widest uppercase px-2 py-0.5 bg-sage/10 text-sage">
-                      Rabatt
+                      {isEarlyOffer ? "Frühangebot" : "Rabatt"}
                     </span>
                   </>
                 ) : (
