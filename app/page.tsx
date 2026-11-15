@@ -6,7 +6,7 @@ import LookbookGrid from "./components/LookbookGrid";
 import TrustStrip from "./components/TrustStrip";
 import MaryJaneHome from "./components/MaryJaneHome";
 import { COLLECTIONS } from "@/lib/collections";
-import { getProductsFiltered, getProductBySlug, getSaleProducts, maxDiscountPercent } from "@/lib/woocommerce";
+import { getProductsFiltered, getProductBySlug, getProductsByTag, maxDiscountPercent } from "@/lib/woocommerce";
 import type { WooProduct, WooProductDetail } from "@/lib/woocommerce";
 import shopConfig from "@/shop.config";
 
@@ -45,9 +45,9 @@ const BADGE_STYLES: Record<string, string> = {
 export default async function Home() {
   if (isMaryJaneActive()) return <MaryJaneHome />;
 
-  const saleProducts = await getSaleProducts().catch(() => []);
-  const maxDiscount = maxDiscountPercent(saleProducts);
-  const hasSale = saleProducts.length > 0;
+  const earlyOfferProducts = await getProductsByTag("frühangebot").catch(() => []);
+  const maxDiscount = maxDiscountPercent(earlyOfferProducts);
+  const hasEarlyOffer = earlyOfferProducts.length > 0;
 
   let featuredProducts: (WooProduct | WooProductDetail)[];
 
@@ -71,26 +71,26 @@ export default async function Home() {
   return (
     <main className="flex-1 bg-ink">
 
-      {/* ── SALE BANNER — "Platz für Neues" ─────────────────────────────── */}
-      {hasSale && (
+      {/* ── BLACK WEEK BANNER ─────────────────────────────────────────────── */}
+      {hasEarlyOffer && (
         <Link
-          href="/sale"
+          href="/shop?tag=frühangebot"
           className="block bg-[#0a0a0f] border-b border-[#c8f030]/20 hover:border-[#c8f030]/50 transition-colors group"
         >
           <div className="max-w-7xl mx-auto px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2">
             <div className="flex items-center gap-3 flex-wrap justify-center sm:justify-start">
               <span className="font-body text-[9px] tracking-[0.35em] uppercase text-[#c8f030]">
-                🔥 Platz für Neues
+                Black Week · Frühangebot
               </span>
               <span className="hidden sm:block w-px h-3 bg-[#c8f030]/20" />
               <span className="font-body text-xs text-[#f0f0e8]/80">
                 {maxDiscount > 0 ? (
                   <>
-                    <span className="text-[#c8f030] font-semibold">Bis zu {maxDiscount}%</span>
-                    {" "}reduziert · nur bis 13.09 oder solange der Vorrat reicht
+                    <span className="text-[#c8f030] font-semibold">-{maxDiscount}%</span>
+                    {" "}auf ausgewählte T-Shirts · bis 22.11.
                   </>
                 ) : (
-                  <>Ausgewählte Styles reduziert · nur bis 13.09 oder solange der Vorrat reicht</>
+                  <>Ausgewählte T-Shirts reduziert · bis 22.11.</>
                 )}
               </span>
             </div>
@@ -158,6 +158,50 @@ export default async function Home() {
           <div className="w-px h-10 bg-paper/20" aria-hidden="true" />
         </div>
       </section>
+
+      {/* ── BLACK WEEK EARLY OFFERS ───────────────────────────────────────── */}
+      {hasEarlyOffer && (
+        <section className="relative overflow-hidden bg-[#10120d] py-16 px-6 md:py-24">
+          <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#c8f030]/10 blur-3xl" aria-hidden="true" />
+          <div className="relative z-10 max-w-7xl mx-auto">
+            <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between mb-10">
+              <div>
+                <p className="text-[10px] tracking-[0.5em] uppercase text-[#c8f030] mb-4" style={{ fontFamily: "var(--font-col-body)" }}>
+                  Black Week · Newsletter Early Access
+                </p>
+                <h2 className="text-[clamp(2.5rem,7vw,6rem)] font-extrabold leading-[0.9] text-paper max-w-3xl" style={{ fontFamily: "var(--font-col-heading)" }}>
+                  Frühangebote.<br /><span className="text-[#c8f030]">Jetzt zuerst.</span>
+                </h2>
+                <p className="font-body text-sm md:text-base text-paper/60 mt-6 max-w-xl leading-relaxed">
+                  Ausgewählte Blazed T-Shirts jetzt für kurze Zeit mit {maxDiscount}% Rabatt sichern. Nur bis zum 22.11.2026.
+                </p>
+              </div>
+              <Link href="/shop?tag=frühangebot" className="inline-flex items-center justify-center h-12 px-8 bg-[#c8f030] text-ink font-body text-[10px] tracking-[0.3em] uppercase hover:bg-paper transition-colors whitespace-nowrap">
+                Alle Frühangebote →
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+              {earlyOfferProducts.slice(0, 5).map((p) => (
+                <Link key={p.slug} href={`/shop/${p.slug}`} className="group block">
+                  <div className="relative mb-3 aspect-square overflow-hidden bg-paper3" style={{ clipPath: "polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%)" }}>
+                    {p.images[0]?.src ? (
+                      <Image src={p.images[0].src} alt={p.images[0].alt || p.name} fill unoptimized sizes="(min-width: 1024px) 20vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                    ) : <div className="absolute inset-0 bg-paper3" />}
+                    <span className="absolute top-2 left-2 bg-[#c8f030] px-2 py-1 font-body text-[8px] tracking-widest uppercase text-ink">Frühangebot</span>
+                  </div>
+                  <p className="font-body text-[9px] tracking-[0.25em] uppercase text-paper/40 mb-1">T-Shirt</p>
+                  <p className="font-heading text-base leading-tight text-paper group-hover:text-[#c8f030] transition-colors mb-2">{p.name.replace("T-Shirt - ", "")}</p>
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-body text-sm font-semibold text-[#c8f030]">€{p.sale_price}</span>
+                    <span className="font-body text-xs text-paper/35 line-through">€{p.regular_price}</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <TrustStrip dark />
 
