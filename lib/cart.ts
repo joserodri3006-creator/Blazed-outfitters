@@ -11,6 +11,11 @@ export interface CartItem {
   slug: string;
   variation_id?: number;
   source?: "supabase";
+  giftCard?: {
+    value: number;
+    recipientEmail: string;
+    recipientName?: string;
+  };
   isSaleProduct?: boolean; // 3-fuer-2 Aktion gilt nur fuer Sale-Produkte
 }
 
