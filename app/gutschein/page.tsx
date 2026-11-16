@@ -18,7 +18,7 @@ export default function GiftcardPage() {
       id: -100000 - value,
       name: `Blazed Outfitters Gutschein ${value} €`,
       price: value.toFixed(2),
-      image: "/images/blazed-giftcard.svg",
+      image: "/images/blazed-giftcard-product.jpg",
       size: "",
       color: "",
       quantity: 1,
@@ -35,8 +35,9 @@ export default function GiftcardPage() {
         <Link href="/shop" className="font-body text-xs uppercase tracking-[0.25em] text-ink3 hover:text-ink">← Zurück zum Shop</Link>
         <div className="mt-8 grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
           <section>
-            <div className="relative overflow-hidden rounded-sm bg-[#1f3d2b] shadow-xl">
-              <Image src="/images/blazed-giftcard.svg" alt="Blazed Outfitters digitaler Gutschein" width={1200} height={800} priority className="h-auto w-full" />
+            <div className="relative overflow-hidden rounded-sm bg-white shadow-xl">
+              <Image src="/images/blazed-giftcard-product.jpg" alt="Blazed Outfitters digitaler Gutschein" width={1200} height={800} priority className="h-auto w-full object-contain" />
+              <span className="absolute bottom-5 right-5 rounded-full bg-[#1f3d2b] px-5 py-2.5 font-body text-lg font-semibold text-[#c8f030] shadow-lg">{value} €</span>
             </div>
           </section>
 
