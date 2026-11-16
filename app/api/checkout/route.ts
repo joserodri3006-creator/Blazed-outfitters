@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { checkStock } from "@/lib/supabaseStock";
+import { applyExternalVoucher, validateBlazedVoucher } from "@/lib/voucher";
 
 interface CheckoutItem {
   id: number;
@@ -59,9 +60,19 @@ export async function POST(request: NextRequest) {
   const wcItems = items.filter((i) => i.source !== "supabase");
   const sbItems = items.filter((i) => i.source === "supabase");
   const giftCardItems = sbItems.filter((i) => Boolean(i.giftCard));
+  let voucherForCheckout: { id: string; discount: number; code: string } | null = null;
 
   if (giftCardItems.length > 0 && couponCode) {
     return NextResponse.json({ error: "Gutscheine können nicht mit einem Rabattcode gekauft werden." }, { status: 400 });
+  }
+  if (couponCode && sbItems.length > 0) {
+    return NextResponse.json({ error: "Gutscheincodes können derzeit nur auf Shop-Artikel angewendet werden." }, { status: 400 });
+  }
+  if (couponCode && wcItems.length > 0) {
+    const estimatedTotal = wcItems.reduce((sum, item) => sum + parseFloat(item.price || "0") * item.quantity, 0);
+    const checked = await validateBlazedVoucher(couponCode, estimatedTotal, billing.email);
+    if (!checked.valid) return NextResponse.json({ error: checked.error }, { status: 400 });
+    voucherForCheckout = { id: checked.voucher.id, discount: checked.discount, code: checked.voucher.code };
   }
 
   // ── Stock guard for Founder OS (Supabase) items ────────────────────────
@@ -133,7 +144,6 @@ export async function POST(request: NextRequest) {
         billing,
         shipping,
         line_items: lineItems,
-        ...(couponCode ? { coupon_lines: [{ code: couponCode }] } : {}),
         payment_method:       "stripe",
         payment_method_title: "Kreditkarte (Stripe)",
       }),
@@ -153,6 +163,24 @@ export async function POST(request: NextRequest) {
     wcTotal   = parseFloat(wcOrder.total);
     wcOrderId = wcOrder.id;
 
+    if (voucherForCheckout) {
+      const checked = await validateBlazedVoucher(voucherForCheckout.code, wcTotal, billing.email);
+      if (!checked.valid) {
+        await fetch(`${wooUrl}/wp-json/wc/v3/orders/${wcOrder.id}`, { method: "PUT", headers: { "Content-Type": "application/json", Authorization: auth }, body: JSON.stringify({ status: "cancelled" }), cache: "no-store" });
+        return NextResponse.json({ error: checked.error }, { status: 400 });
+      }
+      const feeRes = await fetch(`${wooUrl}/wp-json/wc/v3/orders/${wcOrder.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Authorization: auth },
+        body: JSON.stringify({ fee_lines: [{ name: "Geschenkgutschein", total: (-checked.discount).toFixed(2), tax_status: "none" }] }),
+        cache: "no-store",
+      });
+      if (!feeRes.ok) return NextResponse.json({ error: "Gutschein konnte nicht auf die Bestellung angewendet werden." }, { status: 502 });
+      const discountedOrder = await feeRes.json() as { total: string };
+      voucherForCheckout = { id: checked.voucher.id, discount: checked.discount, code: checked.voucher.code };
+      wcTotal = parseFloat(discountedOrder.total);
+    }
+
     if (couponCode) {
       console.log("[analytics] coupon_used", { coupon: couponCode, orderId: wcOrder.id });
     }
@@ -165,6 +193,7 @@ export async function POST(request: NextRequest) {
         body: JSON.stringify({ status: "processing" }),
         cache: "no-store",
       });
+      if (voucherForCheckout) await applyExternalVoucher({ voucherId: voucherForCheckout.id, externalOrderId: `woo:${wcOrder.id}`, discountApplied: voucherForCheckout.discount, customerEmail: billing.email });
       return NextResponse.json({ free: true, orderId: wcOrder.id });
     }
   }
@@ -195,6 +224,7 @@ export async function POST(request: NextRequest) {
     metadata: {
       ...(wcOrderId ? { woo_order_id: String(wcOrderId) } : {}),
       ...(sbMeta    ? { sb_items: sbMeta }                : {}),
+      ...(voucherForCheckout ? { voucher_id: voucherForCheckout.id, voucher_code: voucherForCheckout.code, voucher_discount: voucherForCheckout.discount.toFixed(2) } : {}),
       customer_name:  `${billing.first_name} ${billing.last_name}`.trim(),
       customer_email: billing.email,
       customer_phone: billing.phone ?? "",

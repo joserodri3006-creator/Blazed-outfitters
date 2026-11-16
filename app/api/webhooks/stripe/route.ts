@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { randomBytes } from "node:crypto";
 import { decrementStock } from "@/lib/supabaseStock";
+import { applyExternalVoucher } from "@/lib/voucher";
 
 /* ── Types ────────────────────────────────────────────────────────────── */
 
@@ -627,6 +628,18 @@ export async function POST(request: NextRequest) {
       }
 
       console.log(`[webhook] WooCommerce order ${wooOrderId} → processing (PI: ${intent.id})`);
+    }
+
+    const voucherId = intent.metadata?.voucher_id;
+    const voucherDiscount = Number(intent.metadata?.voucher_discount ?? 0);
+    if (voucherId && voucherDiscount > 0 && customerEmail) {
+      const externalOrderId = wooOrderId ? `woo:${wooOrderId}` : `stripe:${intent.id}`;
+      try {
+        await applyExternalVoucher({ voucherId, externalOrderId, discountApplied: voucherDiscount, customerEmail });
+      } catch (error) {
+        console.error("[webhook] Voucher apply failed:", error);
+        return NextResponse.json({ error: "Voucher redemption failed" }, { status: 500 });
+      }
     }
 
     if (!wooOrderId && !sbItemsRaw) {
