@@ -324,7 +324,7 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
                           fill
                           unoptimized
                           sizes="15vw"
-                          className="object-cover"
+                          className="object-contain p-1"
                         />
                       )}
                     </button>
@@ -669,7 +669,7 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
                 fill
                 unoptimized
                 sizes="48px"
-                className="object-cover"
+                className="object-contain p-1"
               />
             </div>
           )}

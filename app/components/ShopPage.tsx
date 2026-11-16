@@ -117,7 +117,7 @@ function ShopCard({
                 fill
                 unoptimized
                 sizes="(min-width: 1024px) 25vw, 50vw"
-                className="object-cover transition-transform duration-500 group-hover:scale-110"
+                className="object-contain p-3 transition-transform duration-500 group-hover:scale-105"
               />
             ) : (
               <div className="w-full h-full bg-paper3" />
@@ -214,7 +214,7 @@ function GiftCardShopCard() {
               alt="Blazed Outfitters Gutschein"
               fill
               sizes="(min-width: 1024px) 25vw, 50vw"
-              className="object-cover transition-transform duration-500 group-hover:scale-105"
+              className="object-contain p-3 transition-transform duration-500 group-hover:scale-105"
             />
             <span className="absolute left-2 top-2 bg-ink px-2 py-0.5 font-body text-[9px] uppercase tracking-widest text-paper">Digital</span>
           </div>

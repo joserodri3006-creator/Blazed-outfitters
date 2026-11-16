@@ -101,7 +101,7 @@ export default async function RelatedProducts({
                     fill
                     unoptimized
                     sizes="(min-width: 640px) 33vw, 100vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="object-contain p-2 transition-transform duration-500 group-hover:scale-105"
                   />
                 ) : (
                   <div className="absolute inset-0 flex items-center justify-center text-ink/10 text-4xl">–</div>

@@ -116,7 +116,7 @@ export default function ProductGrid({ initialProducts }: { initialProducts: WooP
                         alt={image.alt || p.name}
                         fill
                         sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-                        className="object-contain group-hover:scale-105 transition-transform duration-500"
+                        className="object-contain p-2 group-hover:scale-105 transition-transform duration-500"
                       />
                     ) : (
                       <div className="w-full h-full bg-paper3" />
