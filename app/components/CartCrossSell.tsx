@@ -36,7 +36,7 @@ export default function CartCrossSell({ cartSlugs }: { cartSlugs: string[] }) {
             href={`/shop/${p.slug}`}
             className="group flex items-center gap-3 -mx-2 px-2 py-2 hover:bg-paper3 transition-colors rounded-sm"
           >
-            <div className="relative w-14 h-14 shrink-0 bg-paper3 overflow-hidden rounded-sm">
+            <div className="relative w-14 h-14 shrink-0 bg-white overflow-hidden rounded-sm">
               {p.images[0]?.src && (
                 <Image
                   src={p.images[0].src}

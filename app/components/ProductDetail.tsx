@@ -311,7 +311,7 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
                       key={i}
                       onClick={() => switchImage(i)}
                       className={[
-                        "relative aspect-square bg-paper3 overflow-hidden transition-all duration-200",
+                        "relative aspect-square bg-white overflow-hidden transition-all duration-200",
                         activeImg === i
                           ? "ring-1 ring-ink ring-offset-1"
                           : "opacity-50 hover:opacity-100",

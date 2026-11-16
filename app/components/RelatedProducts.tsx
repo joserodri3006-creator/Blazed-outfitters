@@ -89,7 +89,7 @@ export default async function RelatedProducts({
           >
             <div className="mb-4 transition-[filter] duration-300 group-hover:drop-shadow-[4px_4px_0_rgba(200,240,48,0.3)]">
               <div
-                className="relative aspect-square bg-paper3 overflow-hidden"
+                className="relative aspect-square bg-white overflow-hidden"
                 style={{
                   clipPath: 'polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%)',
                 }}

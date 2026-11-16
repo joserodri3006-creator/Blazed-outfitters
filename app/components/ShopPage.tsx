@@ -107,7 +107,7 @@ function ShopCard({
         {/* Image */}
         <div className="mb-3 transition-[filter] duration-300 group-hover:drop-shadow-[4px_4px_0_rgba(200,240,48,0.3)]">
           <div
-            className="relative aspect-square bg-paper3 overflow-hidden"
+            className="relative aspect-square bg-white overflow-hidden"
             style={{ clipPath: 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%)' }}
           >
             {product.images[0]?.src ? (
@@ -208,7 +208,7 @@ function GiftCardShopCard() {
     <li>
       <Link href="/gutschein" className="group block">
         <div className="mb-3 transition-[filter] duration-300 group-hover:drop-shadow-[4px_4px_0_rgba(200,240,48,0.3)]">
-          <div className="relative aspect-square overflow-hidden bg-paper3">
+          <div className="relative aspect-square overflow-hidden bg-white">
             <Image
               src="/images/blazed-giftcard-product.jpg"
               alt="Blazed Outfitters Gutschein"
