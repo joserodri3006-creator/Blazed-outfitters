@@ -14,8 +14,6 @@ interface SbItem {
   slug?: string;
   giftCard?: {
     value: number;
-    recipientEmail: string;
-    recipientName?: string;
   };
 }
 
@@ -487,7 +485,7 @@ async function createGiftCard(item: SbItem, buyerEmail: string, buyerName: strin
     const res = await fetch(`${url}/rest/v1/vouchers`, {
       method: "POST",
       headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${key}`, Prefer: "return=representation" },
-      body: JSON.stringify({ code, type: "gift_card", value: item.giftCard.value, remaining_value: item.giftCard.value, venture: "blazed_outfitters", status: "active", uses_count: 0, currency: "EUR", valid_until: validUntil.toISOString(), customer_email: item.giftCard.recipientEmail, notes: `Digitaler Gutschein nach Stripe-Zahlung ${intentId}` }),
+      body: JSON.stringify({ code, type: "gift_card", value: item.giftCard.value, remaining_value: item.giftCard.value, venture: "blazed_outfitters", status: "active", uses_count: 0, currency: "EUR", valid_until: validUntil.toISOString(), customer_email: buyerEmail, notes: `Digitaler Gutschein nach Stripe-Zahlung ${intentId}` }),
     });
     if (res.ok) {
       const rows = await res.json() as { id: string; code: string }[];
@@ -497,9 +495,11 @@ async function createGiftCard(item: SbItem, buyerEmail: string, buyerName: strin
     }
   }
   if (!voucher) throw new Error("Gift card code could not be generated uniquely");
-  await sendBrevoEmail({ to: { email: item.giftCard.recipientEmail, name: item.giftCard.recipientName || undefined }, subject: `Dein Blazed Outfitters Gutschein über €${item.giftCard.value.toFixed(2)}`, html: giftCardEmailHtml(item.giftCard.recipientName, voucher.code, item.giftCard.value, buyerName) });
+  const giftCardEmail = buyerEmail;
+  const giftCardName = buyerName || undefined;
+  await sendBrevoEmail({ to: { email: giftCardEmail, name: giftCardName }, subject: `Dein Blazed Outfitters Gutschein über €${item.giftCard.value.toFixed(2)}`, html: giftCardEmailHtml(giftCardName, voucher.code, item.giftCard.value, buyerName) });
   await sendBrevoEmail({ to: { email: "info@blazedoutfitters.com", name: "Blazed Outfitters" }, subject: `Giftcard erstellt — ${voucher.code} — €${item.giftCard.value.toFixed(2)}`, html: internalEmailHtml(buyerEmail, buyerName, [item], item.giftCard.value.toFixed(2), intentId) });
-  console.log(`[webhook] Gift card ${voucher.code} created for ${item.giftCard.recipientEmail}`);
+  console.log(`[webhook] Gift card ${voucher.code} created for ${giftCardEmail}`);
 }
 
 /* ── Webhook handler ──────────────────────────────────────────────────── */

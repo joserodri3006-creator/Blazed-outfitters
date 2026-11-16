@@ -15,8 +15,6 @@ interface CheckoutItem {
   source?: "supabase"; // undefined = WooCommerce
   giftCard?: {
     value: number;
-    recipientEmail: string;
-    recipientName?: string;
   };
 }
 
