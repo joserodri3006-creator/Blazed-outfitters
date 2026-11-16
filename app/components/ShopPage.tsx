@@ -203,6 +203,34 @@ function ShopCard({
   );
 }
 
+function GiftCardShopCard() {
+  return (
+    <li>
+      <Link href="/gutschein" className="group block">
+        <div className="mb-3 transition-[filter] duration-300 group-hover:drop-shadow-[4px_4px_0_rgba(200,240,48,0.3)]">
+          <div className="relative aspect-square overflow-hidden bg-paper3">
+            <Image
+              src="/images/blazed-giftcard-product.jpg"
+              alt="Blazed Outfitters Gutschein"
+              fill
+              sizes="(min-width: 1024px) 25vw, 50vw"
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            <span className="absolute left-2 top-2 bg-ink px-2 py-0.5 font-body text-[9px] uppercase tracking-widest text-paper">Digital</span>
+          </div>
+        </div>
+        <div>
+          <p className="mb-1 font-body text-[9px] uppercase tracking-widest text-tan">Geschenkidee</p>
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="truncate font-heading text-lg leading-tight text-ink transition-colors group-hover:text-sage">Blazed Gutschein</p>
+            <p className="shrink-0 font-body text-sm text-ink">ab 25 €</p>
+          </div>
+        </div>
+      </Link>
+    </li>
+  );
+}
+
 /* ── skeleton card ───────────────────────────────────────────────────── */
 
 function SkeletonCard() {
@@ -506,6 +534,7 @@ export default function ShopPage({
         {!loading && displayProducts.length > 0 && (
           <>
             <ul className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-10">
+              {activeTag === null && sortIdx === 0 && !searchQuery && <GiftCardShopCard key="blazed-giftcard" />}
               {displayProducts.map((p, i) => (
                 <Fragment key={p.id}>
                   {/* Shipping banner after 8th product */}
