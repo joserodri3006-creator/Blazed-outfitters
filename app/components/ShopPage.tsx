@@ -224,7 +224,7 @@ function GiftCardShopCard() {
           <p className="mb-1 font-body text-[9px] uppercase tracking-widest text-tan">Geschenkidee</p>
           <div className="flex items-baseline justify-between gap-2">
             <p className="truncate font-heading text-lg leading-tight text-ink transition-colors group-hover:text-sage">Blazed Gutschein</p>
-            <p className="shrink-0 font-body text-sm text-ink">ab 25 €</p>
+            <p className="shrink-0 font-body text-sm text-ink">ab 10 €</p>
           </div>
         </div>
       </Link>

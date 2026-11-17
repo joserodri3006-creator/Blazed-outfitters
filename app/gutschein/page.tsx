@@ -6,7 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useCart } from "@/context/CartContext";
 
-const VALUES = [25, 50, 75, 100, 150];
+const VALUES = [10, 25, 50, 75, 100, 150];
 
 export default function GiftcardPage() {
   const router = useRouter();
