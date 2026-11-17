@@ -27,6 +27,7 @@ const SORT_OPTIONS = [
 
 
 const PER_PAGE = 12;
+const TEE_DUO_START = Date.parse("2026-11-18T08:00:00.000Z");
 
 /* ── helpers ─────────────────────────────────────────────────────────── */
 
@@ -231,6 +232,25 @@ function GiftCardShopCard() {
   );
 }
 
+function TeeDuoShopCard() {
+  return (
+    <li>
+      <Link href="/tee-duo" className="group block">
+        <div className="mb-3 transition-[filter] duration-300 group-hover:drop-shadow-[4px_4px_0_rgba(200,240,48,0.3)]">
+          <div className="relative aspect-square overflow-hidden bg-white">
+            <Image src="/api/sb-image?path=blazed_outfitters%2Ft-shirt-420-its-a-lifestyle-0-1789124363574.jpg" alt="Blazed Tee Duo" fill unoptimized sizes="(min-width: 1024px) 25vw, 50vw" className="object-contain p-3 transition-transform duration-500 group-hover:scale-105" />
+            <span className="absolute left-2 top-2 bg-[#c8f030] px-2 py-0.5 font-body text-[9px] uppercase tracking-widest text-ink">2 für 39,90 €</span>
+          </div>
+        </div>
+        <div>
+          <p className="mb-1 font-body text-[9px] uppercase tracking-widest text-tan">Black Week Bundle</p>
+          <div className="flex items-baseline justify-between gap-2"><p className="truncate font-heading text-lg leading-tight text-ink transition-colors group-hover:text-sage">Blazed Tee Duo</p><p className="shrink-0 font-body text-sm text-ink">39,90 €</p></div>
+        </div>
+      </Link>
+    </li>
+  );
+}
+
 /* ── skeleton card ───────────────────────────────────────────────────── */
 
 function SkeletonCard() {
@@ -279,8 +299,14 @@ export default function ShopPage({
   const [sortIdx, setSortIdx]     = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchInput, setSearchInput] = useState("");
+  const [teeDuoLive, setTeeDuoLive] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const countdown = useCountdown();
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setTeeDuoLive(Date.now() >= TEE_DUO_START), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const activeSort = SORT_OPTIONS[sortIdx];
   const displayProducts = products;
@@ -487,7 +513,7 @@ export default function ShopPage({
               onClick={() => setSearchQuery("")}
               className="inline-flex items-center gap-1.5 font-body text-[10px] tracking-widest uppercase px-3 h-7 border border-ink3 text-ink3 hover:border-ink hover:text-ink transition-colors"
             >
-              „{searchQuery}"
+              „{searchQuery}&quot;
               <span aria-hidden="true" className="text-sm leading-none ml-0.5">×</span>
             </button>
           )}
@@ -534,6 +560,7 @@ export default function ShopPage({
         {!loading && displayProducts.length > 0 && (
           <>
             <ul className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-10">
+              {activeTag === null && sortIdx === 0 && !searchQuery && teeDuoLive && <TeeDuoShopCard key="tee-duo" />}
               {activeTag === null && sortIdx === 0 && !searchQuery && <GiftCardShopCard key="blazed-giftcard" />}
               {displayProducts.map((p, i) => (
                 <Fragment key={p.id}>

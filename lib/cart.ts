@@ -14,6 +14,10 @@ export interface CartItem {
   giftCard?: {
     value: number;
   };
+  bundle?: {
+    type: "tee_duo";
+    items: Array<{ slug: string; size: string }>;
+  };
   isSaleProduct?: boolean; // 3-fuer-2 Aktion gilt nur fuer Sale-Produkte
 }
 

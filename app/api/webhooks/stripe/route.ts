@@ -15,6 +15,10 @@ interface SbItem {
   giftCard?: {
     value: number;
   };
+  bundle?: {
+    type: "tee_duo";
+    items: Array<{ slug: string; size: string }>;
+  };
 }
 
 interface BillingAddress {
@@ -588,7 +592,9 @@ export async function POST(request: NextRequest) {
           removeFromBrevoAbandonedList(customerEmail),
           addToBrevoCustomersList(customerEmail, customerName),
           removeFromBrevoNewsletterList(customerEmail),
-          decrementStock(normalItems.filter((i) => i.slug).map((i) => ({ slug: i.slug!, size: i.size ?? "", quantity: i.qty })))
+          decrementStock(normalItems.flatMap((i) => i.bundle
+            ? i.bundle.items.map((selected) => ({ slug: selected.slug, size: selected.size, quantity: i.qty }))
+            : i.slug ? [{ slug: i.slug, size: i.size ?? "", quantity: i.qty }] : []))
         );
 
         // Fire all tasks in parallel; never let one failure abort the others

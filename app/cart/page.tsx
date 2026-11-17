@@ -115,6 +115,11 @@ export default function CartPage() {
                       </span>
                     )}
                   </div>
+                  {item.bundle?.type === "tee_duo" && (
+                    <p className="mb-3 font-body text-[10px] leading-5 text-ink3">
+                      {item.bundle.items.map((selected, index) => `${index + 1}. ${selected.slug.replace(/^.*?t-shirt-/, "").replace(/-/g, " ")} · ${selected.size}`).join(" | ")}
+                    </p>
+                  )}
 
                   <div className="flex items-center justify-between">
                     {/* Qty selector */}

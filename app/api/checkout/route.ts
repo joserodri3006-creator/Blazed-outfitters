@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { checkStock } from "@/lib/supabaseStock";
 import { applyExternalVoucher, validateBlazedVoucher } from "@/lib/voucher";
+import { getSupabaseProductBySlug } from "@/lib/supabase";
 
 interface CheckoutItem {
   id: number;
@@ -15,6 +16,10 @@ interface CheckoutItem {
   source?: "supabase"; // undefined = WooCommerce
   giftCard?: {
     value: number;
+  };
+  bundle?: {
+    type: "tee_duo";
+    items: Array<{ slug: string; size: string }>;
   };
 }
 
@@ -73,14 +78,29 @@ export async function POST(request: NextRequest) {
     voucherForCheckout = { id: checked.voucher.id, discount: checked.discount, code: checked.voucher.code };
   }
 
+  const bundleItems = sbItems.filter((i) => Boolean(i.bundle));
+  for (const item of bundleItems) {
+    if (item.bundle?.type !== "tee_duo" || item.bundle.items.length !== 2 || item.quantity !== 1) {
+      return NextResponse.json({ error: "Ungültiges Tee-Duo." }, { status: 400 });
+    }
+    for (const selected of item.bundle.items) {
+      if (!selected.slug || !selected.size) return NextResponse.json({ error: "Bitte für beide T-Shirts eine Größe auswählen." }, { status: 400 });
+      const product = await getSupabaseProductBySlug(selected.slug);
+      const isEarlyOffer = product?.tags.some((tag) => tag.slug === "frühangebot");
+      if (!product || !isEarlyOffer) return NextResponse.json({ error: "Dieses T-Shirt ist nicht mehr für das Tee-Duo verfügbar." }, { status: 409 });
+    }
+    item.price = "39.90";
+    item.name = "Blazed Tee Duo";
+  }
+
   // ── Stock guard for Founder OS (Supabase) items ────────────────────────
-  // Never charge a card for a size/product that's already sold out — this
-  // matters especially during limited-stock sale campaigns.
-  const stockItems = sbItems.filter((i) => !i.giftCard);
+  const stockItems = sbItems.flatMap((item) => {
+    if (item.bundle) return item.bundle.items.map((selected) => ({ slug: selected.slug, size: selected.size, quantity: item.quantity }));
+    if (item.giftCard) return [];
+    return [{ slug: item.slug ?? "", size: item.size ?? "", quantity: item.quantity }];
+  });
   if (stockItems.length > 0) {
-    const stockResult = await checkStock(
-      stockItems.map((i) => ({ slug: i.slug ?? "", size: i.size ?? "", quantity: i.quantity }))
-    );
+    const stockResult = await checkStock(stockItems);
     if (!stockResult.ok) {
       return NextResponse.json(
         {
@@ -205,7 +225,9 @@ export async function POST(request: NextRequest) {
     if (sbItems.length > 0) {
       const { decrementStock } = await import("@/lib/supabaseStock");
       await decrementStock(
-        sbItems.map((i) => ({ slug: i.slug ?? "", size: i.size ?? "", quantity: i.quantity }))
+        sbItems.flatMap((i) => i.bundle
+          ? i.bundle.items.map((selected) => ({ slug: selected.slug, size: selected.size, quantity: i.quantity }))
+          : [{ slug: i.slug ?? "", size: i.size ?? "", quantity: i.quantity }])
       );
     }
     return NextResponse.json({ free: true, orderId: wcOrderId ?? 0 });
