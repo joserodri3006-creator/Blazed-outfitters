@@ -32,6 +32,10 @@ interface SBProduct {
   short_description: string | null;
   description: string | null;
   is_featured: boolean;
+  source_type?: "own" | "affiliate" | null;
+  affiliate_url?: string | null;
+  affiliate_merchant?: string | null;
+  affiliate_status?: string | null;
   created_at: string;
   images: { url?: string | null; storage_path?: string | null; alt?: string; sort_order: number }[] | null;
   tags?: { tag: { name: string } | null }[];
@@ -119,6 +123,11 @@ function toWooProduct(p: SBProduct, stockQty?: number | null): WooProduct {
     attributes:    [],
     stock_status:  "instock",
     stock_quantity: stockQty ?? null,
+    source_type:   p.source_type ?? "own",
+    affiliate_url: p.affiliate_url ?? null,
+    affiliate_merchant: p.affiliate_merchant ?? null,
+    affiliate_status: p.affiliate_status ?? null,
+    short_description: p.short_description ?? null,
     source:        "supabase",
   };
 }
@@ -126,6 +135,7 @@ function toWooProduct(p: SBProduct, stockQty?: number | null): WooProduct {
 const PRODUCT_LIST_SELECT = `
   id, name, slug, sku, price, compare_at_price, sale_price,
   sale_from, sale_until, short_description, images, is_featured, created_at,
+  source_type, affiliate_url, affiliate_merchant, affiliate_status,
   tags:product_tag_map(tag:product_tags(name))
 `;
 
@@ -186,6 +196,7 @@ export async function getSupabaseProducts(opts?: {
     .select(PRODUCT_LIST_SELECT)
     .eq("venture", VENTURE)
     .eq("status", "active")
+    .or("source_type.is.null,source_type.eq.own")
     .order("is_featured", { ascending: false })
     .order("created_at",  { ascending: false });
 
@@ -226,6 +237,8 @@ export async function getSupabaseProductsPaged(opts: {
   orderby?: string;
   order?: string;
   search?: string;
+  sourceType?: "own" | "affiliate";
+  affiliateStatus?: string;
 }): Promise<{ products: WooProduct[]; total: number }> {
   const client = getClient();
   if (!client) return { products: [], total: 0 };
@@ -244,6 +257,14 @@ export async function getSupabaseProductsPaged(opts: {
     .select(PRODUCT_LIST_SELECT, { count: "exact" })
     .eq("venture", VENTURE)
     .eq("status", "active");
+
+  if (opts.sourceType === "affiliate") {
+    query = query.eq("source_type", "affiliate");
+    if (opts.affiliateStatus) query = query.eq("affiliate_status", opts.affiliateStatus);
+  } else {
+    // Affiliate products belong to Member Deals, never the regular shop.
+    query = query.or("source_type.is.null,source_type.eq.own");
+  }
 
   if (productIdFilter) query = query.in("id", productIdFilter);
   if (opts.search) query = query.ilike("name", `%${opts.search}%`);
@@ -289,6 +310,7 @@ export async function getSupabaseProductBySlug(slug: string): Promise<WooProduct
     .eq("venture", VENTURE)
     .eq("slug", slug)
     .eq("status", "active")
+    .or("source_type.is.null,source_type.eq.own")
     .single();
 
   if (error || !raw) return null;

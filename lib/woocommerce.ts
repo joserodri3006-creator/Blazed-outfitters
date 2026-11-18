@@ -23,6 +23,11 @@ export interface WooProduct {
   attributes: { id: number; name: string; options: string[] }[];
   stock_status: "instock" | "outofstock" | "onbackorder";
   stock_quantity: number | null;
+  source_type?: "own" | "affiliate";
+  affiliate_url?: string | null;
+  affiliate_merchant?: string | null;
+  affiliate_status?: string | null;
+  short_description?: string | null;
   source?: "supabase";
 }
 
@@ -64,6 +69,8 @@ export interface ProductFilterParams {
   orderby?: string;
   order?: string;
   search?: string;
+  sourceType?: "own" | "affiliate";
+  affiliateStatus?: string;
 }
 
 /* ── public functions ────────────────────────────────────────────────── */
@@ -86,6 +93,18 @@ export async function getProductsFiltered(
   params: ProductFilterParams = {}
 ): Promise<{ products: WooProduct[]; total: number }> {
   return getSupabaseProductsPaged(params);
+}
+
+export async function getMemberDeals(): Promise<WooProduct[]> {
+  const { products } = await getSupabaseProductsPaged({
+    sourceType: "affiliate",
+    affiliateStatus: "active",
+    per_page: 100,
+    page: 1,
+    orderby: "date",
+    order: "desc",
+  });
+  return products;
 }
 
 export async function getProductsByTag(slug: string): Promise<WooProduct[]> {

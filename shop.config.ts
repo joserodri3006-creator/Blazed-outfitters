@@ -273,6 +273,7 @@ const blazedConfig: ShopConfig = {
   /* ── Navigation ────────────────────────────────────────────────────────── */
   nav: [
     { label: "Shop",           href: "/shop" },
+    { label: "Member Deals",   href: "/member-deals" },
     { label: "Gutschein",      href: "/gutschein" },
     { label: "Kollektionen",   href: "/kollektionen" },
     { label: "Magazin",        href: "/magazin" },
@@ -286,6 +287,7 @@ const blazedConfig: ShopConfig = {
       heading: "Shop",
       links: [
         { label: "Sale — Platz für Neues", href: "/sale" },
+        { label: "Member Deals",   href: "/member-deals" },
         { label: "Alle Produkte",  href: "/shop" },
         { label: "Gutschein",       href: "/gutschein" },
         { label: "Hoodies",        href: "/shop?tag=hoodies" },
