@@ -273,7 +273,6 @@ const blazedConfig: ShopConfig = {
   /* ── Navigation ────────────────────────────────────────────────────────── */
   nav: [
     { label: "Shop",           href: "/shop" },
-    { label: "Member Deals",   href: "/member-deals" },
     { label: "Gutschein",      href: "/gutschein" },
     { label: "Kollektionen",   href: "/kollektionen" },
     { label: "Magazin",        href: "/magazin" },
