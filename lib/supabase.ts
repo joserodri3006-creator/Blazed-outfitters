@@ -2,6 +2,17 @@ import { createClient } from "@supabase/supabase-js";
 import type { WooProduct, WooProductDetail, WooVariation } from "./woocommerce";
 
 const VENTURE = "blazed_outfitters";
+const SUPABASE_FETCH_TIMEOUT_MS = 5000;
+
+async function fetchWithTimeout(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), SUPABASE_FETCH_TIMEOUT_MS);
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 function getClient() {
   const url = process.env.SUPABASE_URL;
@@ -14,7 +25,7 @@ function getClient() {
   // for the base products table (which does have an anon policy).
   const key = process.env.SUPABASE_SERVICE_KEY ?? process.env.SUPABASE_ANON_KEY;
   if (!url || !key) return null;
-  return createClient(url, key, { auth: { persistSession: false } });
+  return createClient(url, key, { auth: { persistSession: false }, global: { fetch: fetchWithTimeout } });
 }
 
 /* ── Internal Supabase shapes ─────────────────────────────────────── */

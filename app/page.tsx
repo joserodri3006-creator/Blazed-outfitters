@@ -45,25 +45,23 @@ const BADGE_STYLES: Record<string, string> = {
 export default async function Home() {
   if (isMaryJaneActive()) return <MaryJaneHome />;
 
-  const earlyOfferProducts = await getProductsByTag("frühangebot").catch(() => []);
+  const earlyOfferProductsPromise = getProductsByTag("frühangebot").catch(() => [] as WooProduct[]);
+  const featuredProductsPromise = FEATURED_SLUGS.length > 0
+    ? Promise.all(
+        FEATURED_SLUGS.map((slug) => getProductBySlug(slug).catch(() => null))
+      ).then((results) => results.filter((p): p is WooProductDetail => p !== null))
+    : getProductsFiltered({
+        per_page: 8,
+        orderby: "popularity",
+        order: "desc",
+      }).then(({ products: hotProducts }) => hotProducts.slice(0, 4)).catch(() => [] as WooProduct[]);
+
+  const [earlyOfferProducts, featuredProducts] = await Promise.all([
+    earlyOfferProductsPromise,
+    featuredProductsPromise,
+  ]);
   const maxDiscount = maxDiscountPercent(earlyOfferProducts);
   const hasEarlyOffer = earlyOfferProducts.length > 0;
-
-  let featuredProducts: (WooProduct | WooProductDetail)[];
-
-  if (FEATURED_SLUGS.length > 0) {
-    const results = await Promise.all(
-      FEATURED_SLUGS.map((slug) => getProductBySlug(slug).catch(() => null))
-    );
-    featuredProducts = results.filter((p): p is WooProductDetail => p !== null);
-  } else {
-    const { products: hotProducts } = await getProductsFiltered({
-      per_page: 8,
-      orderby: "popularity",
-      order: "desc",
-    }).catch(() => ({ products: [], total: 0 }));
-    featuredProducts = hotProducts.slice(0, 4);
-  }
 
   const [hero, ...rest] = COLLECTIONS;
   const [col2, col3, col4, col5, col6] = rest;
