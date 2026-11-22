@@ -30,7 +30,7 @@ const DUO_CONFIG: Record<DuoCategory, { label: string; price: number; regular: n
     ].map(([name, slug, image]) => ({ name, slug, image })),
   },
   hoodie: {
-    label: "Hoodie Duo", price: 99.90, regular: 120, saving: "20,10 €", intro: "Zwei ausgewählte Hoodies. Mehr Layer, mehr Möglichkeiten, ein klarer Blazed-Look.",
+    label: "Hoodie Duo", price: 99.90, regular: 0, saving: "", intro: "Zwei ausgewählte Hoodies. Mehr Layer, mehr Möglichkeiten, ein klarer Blazed-Look.",
     choices: [
       ["JUST BLAZED. No Explanation Hoodie", "just-blazed-no-explanation-hoodie", "blazed_outfitters/f720a0db-feac-4dc6-a815-222f018a6540/JB_Back.jpg"],
       ["JUST BLAZED. Essential Zip Hoodie", "just-blazed-essential-zip-hoodie", "blazed_outfitters/1f44d7f5-070f-4282-b14f-614d76503ec4/Marine_blue_Zip_hoodie_mit_Mode.jpg"],
@@ -98,7 +98,7 @@ export default function TeeDuoPage() {
             <p className="font-body text-[11px] uppercase tracking-[0.35em] text-sage">Choose your signal · Duo Day</p>
             <h1 className="mt-3 font-heading text-4xl leading-tight text-ink md:text-5xl">Build your Duo</h1>
             <p className="mt-4 font-body text-base leading-7 text-ink3">{config.intro}</p>
-            <div className="mt-5 flex items-baseline gap-3"><span className="font-heading text-3xl text-ink">{config.price.toFixed(2).replace(".", ",")} €</span><span className="font-body text-sm text-ink3 line-through">{config.regular.toFixed(2).replace(".", ",")} €</span><span className="font-body text-xs font-semibold uppercase tracking-widest text-sage">Du sparst {config.saving}</span></div>
+            <div className="mt-5 flex items-baseline gap-3"><span className="font-heading text-3xl text-ink">{config.price.toFixed(2).replace(".", ",")} €</span>{config.regular > 0 && <><span className="font-body text-sm text-ink3 line-through">{config.regular.toFixed(2).replace(".", ",")} €</span><span className="font-body text-xs font-semibold uppercase tracking-widest text-sage">Du sparst {config.saving}</span></>}</div>
 
             <div className="mt-7 grid grid-cols-3 gap-2 border-y border-paper3 py-3">
               {(["tee", "pullover", "hoodie"] as DuoCategory[]).map((item) => <button key={item} type="button" onClick={() => changeCategory(item)} className={`px-2 py-3 font-body text-[10px] uppercase tracking-widest transition-colors ${category === item ? "bg-ink text-paper" : "bg-paper2 text-ink3 hover:bg-paper3"}`}>{DUO_CONFIG[item].label}</button>)}
