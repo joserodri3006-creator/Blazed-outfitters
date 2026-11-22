@@ -115,9 +115,9 @@ export default function CartPage() {
                       </span>
                     )}
                   </div>
-                  {item.bundle?.type === "tee_duo" && (
+                  {item.bundle && (
                     <p className="mb-3 font-body text-[10px] leading-5 text-ink3">
-                      {item.bundle.items.map((selected, index) => `${index + 1}. ${selected.slug.replace(/^.*?t-shirt-/, "").replace(/-/g, " ")} · ${selected.size}`).join(" | ")}
+                      {(item.bundle.category ? `${item.bundle.category} Duo · ` : "")}{item.bundle.items.map((selected, index) => `${index + 1}. ${selected.slug.replace(/-/g, " ")} · ${selected.size}`).join(" | ")}
                     </p>
                   )}
 

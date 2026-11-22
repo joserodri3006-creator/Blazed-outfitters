@@ -15,7 +15,8 @@ export interface CartItem {
     value: number;
   };
   bundle?: {
-    type: "tee_duo";
+    type: "tee_duo" | "duo";
+    category?: "tee" | "pullover" | "hoodie";
     items: Array<{ slug: string; size: string }>;
   };
   isSaleProduct?: boolean; // 3-fuer-2 Aktion gilt nur fuer Sale-Produkte

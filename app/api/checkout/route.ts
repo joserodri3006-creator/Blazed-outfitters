@@ -18,7 +18,8 @@ interface CheckoutItem {
     value: number;
   };
   bundle?: {
-    type: "tee_duo";
+    type: "tee_duo" | "duo";
+    category?: "tee" | "pullover" | "hoodie";
     items: Array<{ slug: string; size: string }>;
   };
 }
@@ -79,18 +80,25 @@ export async function POST(request: NextRequest) {
   }
 
   const bundleItems = sbItems.filter((i) => Boolean(i.bundle));
+  const duoPrices = { tee: 39.90, pullover: 89.90, hoodie: 99.90 } as const;
+  const duoSlugs: Record<"tee" | "pullover" | "hoodie", Set<string>> = {
+    tee: new Set(["unisex-t-shirt-good-vibes-weiss", "unisex-bio-baumwoll-t-shirt", "t-shirt-just-keep-moving", "t-shirt-lets-grow-together", "t-shirt-inhale-the-good-stuff", "t-shirt-blazed-outfitters-urban", "t-shirt-blazed-flame-leaf", "t-shirt-blazed-vibes"]),
+    pullover: new Set(["just-blazed-signature-crewneck", "pullover-high-life", "pullover-just-keep-moving"]),
+    hoodie: new Set(["just-blazed-no-explanation-hoodie", "just-blazed-essential-zip-hoodie", "hoodie-high-life", "hoodie-just-keep-moving-forward", "hoodie-good-times-and-high-times-white-edition"]),
+  };
   for (const item of bundleItems) {
-    if (item.bundle?.type !== "tee_duo" || item.bundle.items.length !== 2 || item.quantity !== 1) {
-      return NextResponse.json({ error: "Ungültiges Tee-Duo." }, { status: 400 });
+    const category = item.bundle?.type === "tee_duo" ? "tee" : item.bundle?.category;
+    if (!category || !duoPrices[category] || item.bundle?.items.length !== 2 || item.quantity !== 1) {
+      return NextResponse.json({ error: "Ungültiges Duo-Bundle." }, { status: 400 });
     }
     for (const selected of item.bundle.items) {
-      if (!selected.slug || !selected.size) return NextResponse.json({ error: "Bitte für beide T-Shirts eine Größe auswählen." }, { status: 400 });
+      if (!selected.slug || !selected.size) return NextResponse.json({ error: "Bitte für beide Pieces eine Größe auswählen." }, { status: 400 });
+      if (!duoSlugs[category].has(selected.slug)) return NextResponse.json({ error: "Dieses Piece ist für das gewählte Duo nicht verfügbar." }, { status: 409 });
       const product = await getSupabaseProductBySlug(selected.slug);
-      const isEarlyOffer = product?.tags.some((tag) => tag.slug === "frühangebot");
-      if (!product || !isEarlyOffer) return NextResponse.json({ error: "Dieses T-Shirt ist nicht mehr für das Tee-Duo verfügbar." }, { status: 409 });
+      if (!product) return NextResponse.json({ error: "Ein ausgewähltes Piece ist nicht mehr verfügbar." }, { status: 409 });
     }
-    item.price = "39.90";
-    item.name = "Blazed Tee Duo";
+    item.price = duoPrices[category].toFixed(2);
+    item.name = `Blazed ${category === "tee" ? "T-Shirt" : category === "pullover" ? "Pullover" : "Hoodie"} Duo`;
   }
 
   // ── Stock guard for Founder OS (Supabase) items ────────────────────────

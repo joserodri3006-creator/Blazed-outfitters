@@ -238,13 +238,14 @@ function TeeDuoShopCard() {
       <Link href="/tee-duo" className="group block">
         <div className="mb-3 transition-[filter] duration-300 group-hover:drop-shadow-[4px_4px_0_rgba(200,240,48,0.3)]">
           <div className="relative aspect-square overflow-hidden bg-white">
-            <Image src="/api/sb-image?path=blazed_outfitters%2Ft-shirt-420-its-a-lifestyle-0-1789124363574.jpg" alt="Blazed Tee Duo" fill unoptimized sizes="(min-width: 1024px) 25vw, 50vw" className="object-contain p-3 transition-transform duration-500 group-hover:scale-105" />
-            <span className="absolute left-2 top-2 bg-[#c8f030] px-2 py-0.5 font-body text-[9px] uppercase tracking-widest text-ink">2 für 39,90 €</span>
+            <Image src="/api/sb-image?path=blazed_outfitters%2F1f44d7f5-070f-4282-b14f-614d76503ec4%2FMarine_blue_Zip_hoodie_mit_Mode.jpg" alt="Blazed Duo Day" fill unoptimized sizes="(min-width: 1024px) 25vw, 50vw" className="object-contain p-3 transition-transform duration-500 group-hover:scale-105" />
+            <span className="absolute left-2 top-2 bg-[#c8f030] px-2 py-0.5 font-body text-[9px] uppercase tracking-widest text-ink">Duo Day</span>
           </div>
         </div>
         <div>
           <p className="mb-1 font-body text-[9px] uppercase tracking-widest text-tan">Black Week Bundle</p>
-          <div className="flex items-baseline justify-between gap-2"><p className="truncate font-heading text-lg leading-tight text-ink transition-colors group-hover:text-sage">Blazed Tee Duo</p><p className="shrink-0 font-body text-sm text-ink">39,90 €</p></div>
+          <div className="flex items-baseline justify-between gap-2"><p className="truncate font-heading text-lg leading-tight text-ink transition-colors group-hover:text-sage">Choose your Duo</p><p className="shrink-0 font-body text-sm text-ink">ab 39,90 €</p></div>
+          <p className="mt-1 font-body text-[10px] text-ink3">T-Shirt · Pullover · Hoodie</p>
         </div>
       </Link>
     </li>

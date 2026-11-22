@@ -16,7 +16,8 @@ interface SbItem {
     value: number;
   };
   bundle?: {
-    type: "tee_duo";
+    type: "tee_duo" | "duo";
+    category?: "tee" | "pullover" | "hoodie";
     items: Array<{ slug: string; size: string }>;
   };
 }
