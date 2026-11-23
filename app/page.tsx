@@ -23,6 +23,35 @@ function isMaryJaneActive(): boolean {
   return now >= start && now < end;
 }
 
+// The Blazed Week: 23.11. 00:00 CET -> 30.11. 00:00 CET (UTC+1)
+const BLACK_WEEK_START = Date.UTC(2026, 10, 22, 23, 0, 0);
+const BLACK_WEEK_END   = Date.UTC(2026, 10, 29, 23, 0, 0);
+const BLACK_WEEK_TAG   = "blackweek26";
+
+const BLACK_WEEK_DAYS = [
+  { name: "The Invitation",     cta: "Heute entdecken →",       story: "Die Tür geht auf. Early Access auf ausgewählte Winter-Core-Pieces. Blazed lädt in die Woche ein, nicht in einen beliebigen Sale." },
+  { name: "Choose Your Signal", cta: "Dein Duo bauen →",        story: "Ein Teil zeigt deinen Style. Zwei Teile erzählen die ganze Geschichte." },
+  { name: "The Full Fit Drop",  cta: "Full Fit sichern →",      story: "Nicht drei zufällige Teile. Dein kompletter Blazed Fit." },
+  { name: "No Explanation",     cta: "Core Piece wählen →",     story: "Für Menschen, die ihren Lifestyle nicht laut erklären müssen." },
+  { name: "The Main Drop",      cta: "Main Drop öffnen →",      story: "Black Friday, aber mit Auswahl: die Pieces, die Blazed definieren." },
+  { name: "The Archive",        cta: "Archive ansehen →",       story: "Some pieces won’t come back. This is your last signal." },
+  { name: "The Finale",         cta: "Letztes Signal sichern →", story: "Eine Woche. Sieben Signale. Danach geht die Tür wieder zu." },
+];
+
+function getBlackWeekDay(): number | null {
+  const now = Date.now();
+  if (now < BLACK_WEEK_START || now >= BLACK_WEEK_END) return null;
+  return Math.min(6, Math.floor((now - BLACK_WEEK_START) / 86_400_000));
+}
+
+function blackWeekLabel(p: WooProduct): string {
+  const slugs = p.tags.map((t) => t.slug).join(" ");
+  if (/hoodie/i.test(slugs)) return "Hoodie";
+  if (/pullover|sweatshirt/i.test(slugs)) return "Pullover";
+  if (/t-shirt|shirt/i.test(slugs)) return "T-Shirt";
+  return "Winter Essential";
+}
+
 // To manually curate the "Start Here" section, add product slugs here.
 // Leave empty to automatically show the 4 most popular products.
 const FEATURED_SLUGS: string[] = [];
@@ -45,7 +74,12 @@ const BADGE_STYLES: Record<string, string> = {
 export default async function Home() {
   if (isMaryJaneActive()) return <MaryJaneHome />;
 
-  const earlyOfferProductsPromise = getProductsByTag("frühangebot").catch(() => [] as WooProduct[]);
+  const blackWeekDay = getBlackWeekDay();
+  const blackWeekActive = blackWeekDay !== null;
+  const dayInfo = BLACK_WEEK_DAYS[blackWeekDay ?? 0];
+  const earlyOfferProductsPromise = blackWeekActive
+    ? getProductsByTag(BLACK_WEEK_TAG).catch(() => [] as WooProduct[])
+    : Promise.resolve([] as WooProduct[]);
   const featuredProductsPromise = FEATURED_SLUGS.length > 0
     ? Promise.all(
         FEATURED_SLUGS.map((slug) => getProductBySlug(slug).catch(() => null))
@@ -70,30 +104,24 @@ export default async function Home() {
     <main className="flex-1 bg-ink">
 
       {/* ── BLACK WEEK BANNER ─────────────────────────────────────────────── */}
-      {hasEarlyOffer && (
+      {blackWeekActive && (
         <Link
-          href="/shop?tag=frühangebot"
+          href={`/shop?tag=${BLACK_WEEK_TAG}`}
           className="block bg-[#0a0a0f] border-b border-[#c8f030]/20 hover:border-[#c8f030]/50 transition-colors group"
         >
           <div className="max-w-7xl mx-auto px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2">
             <div className="flex items-center gap-3 flex-wrap justify-center sm:justify-start">
               <span className="font-body text-[9px] tracking-[0.35em] uppercase text-[#c8f030]">
-                Black Week · Frühangebot
+                The Blazed Week · 23.–29.11.
               </span>
               <span className="hidden sm:block w-px h-3 bg-[#c8f030]/20" />
               <span className="font-body text-xs text-[#f0f0e8]/80">
-                {maxDiscount > 0 ? (
-                  <>
-                    <span className="text-[#c8f030] font-semibold">-{maxDiscount}%</span>
-                    {" "}auf ausgewählte T-Shirts · bis 22.11.
-                  </>
-                ) : (
-                  <>Ausgewählte T-Shirts reduziert · bis 22.11.</>
-                )}
+                <span className="text-[#c8f030] font-semibold">Tag {(blackWeekDay ?? 0) + 1} · {dayInfo.name}</span>
+                {" "}· 7 Tage, 7 Drops
               </span>
             </div>
             <span className="font-body text-[9px] tracking-[0.25em] uppercase text-[#c8f030] group-hover:underline underline-offset-2 whitespace-nowrap">
-              Jetzt sichern →
+              {dayInfo.cta}
             </span>
           </div>
         </Link>
@@ -157,45 +185,55 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ── BLACK WEEK EARLY OFFERS ───────────────────────────────────────── */}
-      {hasEarlyOffer && (
+      {/* ── BLACK WEEK OFFERS ─────────────────────────────────────────────── */}
+      {blackWeekActive && hasEarlyOffer && (
         <section className="relative overflow-hidden bg-[#10120d] py-16 px-6 md:py-24">
           <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#c8f030]/10 blur-3xl" aria-hidden="true" />
           <div className="relative z-10 max-w-7xl mx-auto">
             <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between mb-10">
               <div>
                 <p className="text-[10px] tracking-[0.5em] uppercase text-[#c8f030] mb-4" style={{ fontFamily: "var(--font-col-body)" }}>
-                  Black Week · Newsletter Early Access
+                  The Blazed Week · Tag {(blackWeekDay ?? 0) + 1} · {dayInfo.name}
                 </p>
                 <h2 className="text-[clamp(2.5rem,7vw,6rem)] font-extrabold leading-[0.9] text-paper max-w-3xl" style={{ fontFamily: "var(--font-col-heading)" }}>
-                  Frühangebote.<br /><span className="text-[#c8f030]">Jetzt zuerst.</span>
+                  Black Week.<br /><span className="text-[#c8f030]">23.–29. November.</span>
                 </h2>
                 <p className="font-body text-sm md:text-base text-paper/60 mt-6 max-w-xl leading-relaxed">
-                  Ausgewählte Blazed T-Shirts jetzt für kurze Zeit mit {maxDiscount}% Rabatt sichern. Nur bis zum 22.11.2026.
+                  {dayInfo.story}
+                  {maxDiscount > 0 && <> Bis zu {maxDiscount}% auf ausgewählte Pieces.</>}
                 </p>
               </div>
-              <Link href="/shop?tag=frühangebot" className="inline-flex items-center justify-center h-12 px-8 bg-[#c8f030] text-ink font-body text-[10px] tracking-[0.3em] uppercase hover:bg-paper transition-colors whitespace-nowrap">
-                Alle Frühangebote →
+              <Link href={`/shop?tag=${BLACK_WEEK_TAG}`} className="inline-flex items-center justify-center h-12 px-8 bg-[#c8f030] text-ink font-body text-[10px] tracking-[0.3em] uppercase hover:bg-paper transition-colors whitespace-nowrap">
+                Alle Black Week Angebote →
               </Link>
             </div>
 
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
-              {earlyOfferProducts.slice(0, 5).map((p) => (
-                <Link key={p.slug} href={`/shop/${p.slug}`} className="group block">
-                  <div className="relative mb-3 aspect-square overflow-hidden bg-paper3" style={{ clipPath: "polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%)" }}>
-                    {p.images[0]?.src ? (
-                      <Image src={p.images[0].src} alt={p.images[0].alt || p.name} fill unoptimized sizes="(min-width: 1024px) 20vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
-                    ) : <div className="absolute inset-0 bg-paper3" />}
-                    <span className="absolute top-2 left-2 bg-[#c8f030] px-2 py-1 font-body text-[8px] tracking-widest uppercase text-ink">Frühangebot</span>
-                  </div>
-                  <p className="font-body text-[9px] tracking-[0.25em] uppercase text-paper/40 mb-1">T-Shirt</p>
-                  <p className="font-heading text-base leading-tight text-paper group-hover:text-[#c8f030] transition-colors mb-2">{p.name.replace("T-Shirt - ", "")}</p>
-                  <div className="flex items-baseline gap-2">
-                    <span className="font-body text-sm font-semibold text-[#c8f030]">€{p.sale_price}</span>
-                    <span className="font-body text-xs text-paper/35 line-through">€{p.regular_price}</span>
-                  </div>
-                </Link>
-              ))}
+              {earlyOfferProducts.slice(0, 10).map((p) => {
+                const onSale = !!p.sale_price && Number(p.sale_price) < Number(p.regular_price);
+                return (
+                  <Link key={p.slug} href={`/shop/${p.slug}`} className="group block">
+                    <div className="relative mb-3 aspect-square overflow-hidden bg-paper3" style={{ clipPath: "polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%)" }}>
+                      {p.images[0]?.src ? (
+                        <Image src={p.images[0].src} alt={p.images[0].alt || p.name} fill unoptimized sizes="(min-width: 1024px) 20vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                      ) : <div className="absolute inset-0 bg-paper3" />}
+                      <span className="absolute top-2 left-2 bg-[#c8f030] px-2 py-1 font-body text-[8px] tracking-widest uppercase text-ink">Black Week</span>
+                    </div>
+                    <p className="font-body text-[9px] tracking-[0.25em] uppercase text-paper/40 mb-1">{blackWeekLabel(p)}</p>
+                    <p className="font-heading text-base leading-tight text-paper group-hover:text-[#c8f030] transition-colors mb-2">{p.name.replace(/^(T-Shirt|Hoodie|Pullover)\s*-\s*/i, "")}</p>
+                    <div className="flex items-baseline gap-2">
+                      {onSale ? (
+                        <>
+                          <span className="font-body text-sm font-semibold text-[#c8f030]">€{p.sale_price}</span>
+                          <span className="font-body text-xs text-paper/35 line-through">€{p.regular_price}</span>
+                        </>
+                      ) : (
+                        <span className="font-body text-sm font-semibold text-paper">€{p.price || p.regular_price}</span>
+                      )}
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </section>
