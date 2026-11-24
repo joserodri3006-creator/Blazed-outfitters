@@ -4,6 +4,7 @@ import Nav from "@/app/components/Nav";
 import CookieBanner from "@/app/components/CookieBanner";
 import GoogleAnalytics from "@/app/components/GoogleAnalytics";
 import MicrosoftClarity from "@/app/components/MicrosoftClarity";
+import MetaPixel from "@/app/components/MetaPixel";
 import ClickTracker from "@/app/components/ClickTracker";
 import PromoBanner from "@/app/components/PromoBanner";
 import { CartProvider } from "@/context/CartContext";
@@ -214,6 +215,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           {features.cookieBanner && <CookieBanner />}
           <GoogleAnalytics />
           <MicrosoftClarity />
+          <MetaPixel />
           <ClickTracker />
         </CartProvider>
       </body>

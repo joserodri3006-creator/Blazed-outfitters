@@ -18,7 +18,21 @@ Google Analytics 4 via `lib/analytics.ts`. All helpers are safe to call without 
 | `cross_sell_click` | Related product card click | `RelatedProductLink.tsx` — `trackEvent()` |
 | `select_content` | Any element with `data-track="label"` | Global click delegation via `<ClickTracker />` in `app/layout.tsx` + `lib/analytics.ts` — `trackClick()`. Currently wired on: main nav links (desktop+mobile), cart "Zur Kasse", checkout "Jetzt bezahlen". Add `data-track="my_label"` to any element to track it — no extra code needed. |
 
-## Heatmaps & Session Recordings (Microsoft Clarity)
+## Internal traffic exclusion
+
+For founder/device testing, open the live shop once with `?blazed_internal=1`.
+That stores a local internal-traffic flag and prevents GA4, Clarity, and Meta Pixel
+from loading on that browser. To re-enable measurement on that browser, open
+`?blazed_internal=0`. This only prevents future events from that browser; it does
+not remove historical GA4 data.
+
+## Meta Pixel
+
+`app/components/MetaPixel.tsx` is consent-gated and ready for the standard
+`PageView`, `ViewContent`, `AddToCart`, `InitiateCheckout`, `Purchase`, and `Lead`
+events. Set `NEXT_PUBLIC_META_PIXEL_ID` in the deployment environment to activate
+it. Without the Pixel ID, no Meta script is loaded.
+
 
 `app/components/MicrosoftClarity.tsx` — free, unlimited, complements GA4's
 numeric events with actual visual click/scroll heatmaps and session replays.

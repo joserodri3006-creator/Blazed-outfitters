@@ -2,12 +2,24 @@ declare global {
   interface Window {
     gtag?: (...args: unknown[]) => void;
     dataLayer?: unknown[];
+    fbq?: (...args: unknown[]) => void;
   }
 }
 
 function push(name: string, params: Record<string, unknown>) {
-  if (typeof window === 'undefined' || typeof window.gtag !== 'function') return;
-  window.gtag('event', name, params);
+  if (typeof window === 'undefined') return;
+  if (typeof window.gtag === 'function') window.gtag('event', name, params);
+  if (typeof window.fbq === 'function') {
+    const metaEvent: Record<string, string> = {
+      view_item: 'ViewContent',
+      add_to_cart: 'AddToCart',
+      begin_checkout: 'InitiateCheckout',
+      purchase: 'Purchase',
+      sign_up: 'Lead',
+    };
+    const mapped = metaEvent[name];
+    if (mapped) window.fbq('track', mapped, { value: params.value, currency: params.currency, content_ids: params.items });
+  }
 }
 
 export function trackViewItem(product: {

@@ -5,6 +5,7 @@ import Script from 'next/script';
 
 const ENV_GA_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 const CONSENT_KEY = 'cookie_consent';
+const INTERNAL_KEY = 'blazed_internal_traffic';
 const DOMAIN_GA_IDS: Record<string, string> = {
   'itaba.de': 'G-ZS3VFZD56H',
   'www.itaba.de': 'G-ZS3VFZD56H',
@@ -15,7 +16,11 @@ export default function GoogleAnalytics() {
   const [gaId, setGaId] = useState<string | undefined>(ENV_GA_ID);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('blazed_internal') === '1') localStorage.setItem(INTERNAL_KEY, '1');
+    if (params.get('blazed_internal') === '0') localStorage.removeItem(INTERNAL_KEY);
     setGaId(ENV_GA_ID || DOMAIN_GA_IDS[window.location.hostname]);
+    if (localStorage.getItem(INTERNAL_KEY) === '1') return;
 
     if (localStorage.getItem(CONSENT_KEY) === 'all') {
       setConsented(true);

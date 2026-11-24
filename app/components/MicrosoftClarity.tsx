@@ -5,6 +5,7 @@ import Script from 'next/script';
 
 const CLARITY_ID = process.env.NEXT_PUBLIC_CLARITY_ID;
 const CONSENT_KEY = 'cookie_consent';
+const INTERNAL_KEY = 'blazed_internal_traffic';
 
 /**
  * Microsoft Clarity: free heatmaps + session recordings, complements GA4's
@@ -18,6 +19,7 @@ export default function MicrosoftClarity() {
   const [consented, setConsented] = useState(false);
 
   useEffect(() => {
+    if (localStorage.getItem(INTERNAL_KEY) === '1') return;
     if (localStorage.getItem(CONSENT_KEY) === 'all') {
       setConsented(true);
       return;
