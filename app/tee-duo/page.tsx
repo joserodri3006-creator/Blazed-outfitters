@@ -34,6 +34,31 @@ function categoryFor(product: WooProduct): DuoCategory | null {
   return null;
 }
 
+function ChoicePicker({ label, value, choices, onChange }: { label: string; value: string; choices: Choice[]; onChange: (slug: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const selected = choices.find((choice) => choice.slug === value) ?? choices[0];
+  return (
+    <div className="relative min-w-0">
+      <p className="mb-2 font-body text-[10px] uppercase tracking-[0.25em] text-ink3">{label}</p>
+      <button type="button" onClick={() => setOpen((current) => !current)} aria-expanded={open} className="flex min-h-14 w-full items-center gap-3 border border-paper3 bg-paper2 px-3 text-left transition-colors hover:border-ink">
+        {selected?.image ? <Image src={imageUrl(selected.image)} alt="" width={44} height={44} unoptimized className="h-11 w-11 shrink-0 rounded-sm bg-white object-contain p-1" /> : <span className="h-11 w-11 shrink-0 rounded-sm bg-paper3" />}
+        <span className="min-w-0 flex-1 truncate font-body text-sm text-ink">{selected?.name ?? "Produkt auswählen"}</span>
+        <span className="shrink-0 text-xs text-ink3">{open ? "▲" : "▼"}</span>
+      </button>
+      {open && (
+        <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-72 overflow-y-auto border border-paper3 bg-paper2 p-1 shadow-xl">
+          {choices.map((choice) => (
+            <button key={choice.slug} type="button" onClick={() => { onChange(choice.slug); setOpen(false); }} className={`flex w-full items-center gap-3 px-2 py-2 text-left transition-colors hover:bg-paper3 ${choice.slug === selected?.slug ? "bg-paper3" : ""}`}>
+              <Image src={imageUrl(choice.image)} alt="" width={44} height={44} unoptimized className="h-11 w-11 shrink-0 rounded-sm bg-white object-contain p-1" />
+              <span className="min-w-0 truncate font-body text-sm text-ink">{choice.name}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function TeeDuoPage() {
   const router = useRouter();
   const { addToCart } = useCart();
@@ -120,7 +145,7 @@ export default function TeeDuoPage() {
             </div>
             {loadingChoices && <p className="mt-4 font-body text-xs text-sage">Verfügbare Pieces werden geladen…</p>}
             {[{ label: "Piece 1", value: first, set: setFirst }, { label: "Piece 2", value: second, set: setSecond }].map(({ label, value, set }) => (
-              <div key={label} className="mt-7 border-t border-paper3 pt-5"><p className="font-body text-[10px] uppercase tracking-[0.25em] text-ink3">{label}</p><div className="mt-2 grid gap-3 sm:grid-cols-[1fr_110px]"><select value={value.slug} onChange={(event) => set({ ...value, slug: event.target.value })} className="h-12 border border-paper3 bg-paper2 px-3 font-body text-sm text-ink outline-none focus:border-ink">{categoryChoices.map((choice) => <option key={choice.slug} value={choice.slug}>{choice.name}</option>)}</select><select value={value.size} onChange={(event) => set({ ...value, size: event.target.value })} className="h-12 border border-paper3 bg-paper2 px-3 font-body text-sm text-ink outline-none focus:border-ink">{SIZES.map((size) => <option key={size}>{size}</option>)}</select></div></div>
+              <div key={label} className="mt-7 border-t border-paper3 pt-5"><div className="mt-2 grid gap-3 sm:grid-cols-[1fr_110px]"><ChoicePicker label={label} value={value.slug} choices={categoryChoices} onChange={(slug) => set({ ...value, slug })} /><select value={value.size} aria-label={`${label} Größe`} onChange={(event) => set({ ...value, size: event.target.value })} className="h-12 self-end border border-paper3 bg-paper2 px-3 font-body text-sm text-ink outline-none focus:border-ink">{SIZES.map((size) => <option key={size}>{size}</option>)}</select></div></div>
             ))}
             <button type="button" onClick={addBundle} disabled={!firstProduct || !secondProduct} className="mt-8 h-13 w-full bg-ink px-5 py-4 font-body text-xs uppercase tracking-[0.25em] text-paper transition-colors hover:bg-sage disabled:opacity-40">{added ? "Zum Warenkorb hinzugefügt" : `${CATEGORY_LABELS[category]} in den Warenkorb · ${DUO_PRICES[category].toFixed(2).replace(".", ",")} €`}</button>
             <p className="mt-4 font-body text-xs leading-5 text-ink3">Der Bundlepreis gilt als Black-Week-Angebot und kann nicht mit weiteren Rabattcodes kombiniert werden. Beide Größen werden beim Checkout und bei der Bestandsprüfung einzeln berücksichtigt.</p>
