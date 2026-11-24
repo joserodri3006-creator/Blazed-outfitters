@@ -81,11 +81,13 @@ export async function POST(request: NextRequest) {
 
   const bundleItems = sbItems.filter((i) => Boolean(i.bundle));
   const duoPrices = { tee: 39.90, pullover: 89.90, hoodie: 99.90 } as const;
-  const duoSlugs: Record<"tee" | "pullover" | "hoodie", Set<string>> = {
-    tee: new Set(["unisex-t-shirt-good-vibes-weiss", "unisex-bio-baumwoll-t-shirt", "t-shirt-just-keep-moving", "t-shirt-lets-grow-together", "t-shirt-inhale-the-good-stuff", "t-shirt-blazed-outfitters-urban", "t-shirt-blazed-flame-leaf", "t-shirt-blazed-vibes"]),
-    pullover: new Set(["just-blazed-signature-crewneck", "pullover-high-life", "pullover-just-keep-moving"]),
-    hoodie: new Set(["just-blazed-no-explanation-hoodie", "just-blazed-essential-zip-hoodie", "hoodie-high-life", "hoodie-just-keep-moving-forward", "hoodie-good-times-and-high-times-white-edition"]),
-  };
+  function productMatchesDuo(product: Awaited<ReturnType<typeof getSupabaseProductBySlug>>, category: "tee" | "pullover" | "hoodie") {
+    if (!product || product.stock_status === "outofstock") return false;
+    const haystack = `${product.name} ${product.tags.map((tag) => `${tag.name} ${tag.slug}`).join(" ")}`.toLowerCase();
+    if (category === "hoodie") return /hoodie/.test(haystack);
+    if (category === "pullover") return /pullover|crewneck|sweatshirt/.test(haystack);
+    return /t-shirt|tshirt|shirt/.test(haystack);
+  }
   for (const item of bundleItems) {
     const category = item.bundle?.type === "tee_duo" ? "tee" : item.bundle?.category;
     if (!category || !duoPrices[category] || item.bundle?.items.length !== 2 || item.quantity !== 1) {
@@ -93,9 +95,8 @@ export async function POST(request: NextRequest) {
     }
     for (const selected of item.bundle.items) {
       if (!selected.slug || !selected.size) return NextResponse.json({ error: "Bitte für beide Pieces eine Größe auswählen." }, { status: 400 });
-      if (!duoSlugs[category].has(selected.slug)) return NextResponse.json({ error: "Dieses Piece ist für das gewählte Duo nicht verfügbar." }, { status: 409 });
       const product = await getSupabaseProductBySlug(selected.slug);
-      if (!product) return NextResponse.json({ error: "Ein ausgewähltes Piece ist nicht mehr verfügbar." }, { status: 409 });
+      if (!productMatchesDuo(product, category)) return NextResponse.json({ error: "Dieses Piece ist für das gewählte Duo nicht verfügbar." }, { status: 409 });
     }
     item.price = duoPrices[category].toFixed(2);
     item.name = `Blazed ${category === "tee" ? "T-Shirt" : category === "pullover" ? "Pullover" : "Hoodie"} Duo`;
