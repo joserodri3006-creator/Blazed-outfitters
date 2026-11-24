@@ -56,6 +56,12 @@ function blackWeekLabel(p: WooProduct): string {
 // Leave empty to automatically show the 4 most popular products.
 const FEATURED_SLUGS: string[] = [];
 
+const DUO_PREVIEWS = [
+  { label: "T-Shirt Duo", price: "39,90 €", note: "2 T-Shirts deiner Wahl", slug: "unisex-t-shirt-good-vibes-weiss" },
+  { label: "Pullover Duo", price: "89,90 €", note: "2 Pullover deiner Wahl", slug: "just-blazed-signature-crewneck" },
+  { label: "Hoodie Duo", price: "99,90 €", note: "2 Hoodies deiner Wahl", slug: "just-blazed-essential-zip-hoodie" },
+] as const;
+
 const { seo } = shopConfig;
 
 export const metadata: Metadata = {
@@ -89,10 +95,14 @@ export default async function Home() {
         orderby: "popularity",
         order: "desc",
       }).then(({ products: hotProducts }) => hotProducts.slice(0, 4)).catch(() => [] as WooProduct[]);
+  const duoPreviewPromise = Promise.all(
+    DUO_PREVIEWS.map(async (duo) => ({ ...duo, product: await getProductBySlug(duo.slug).catch(() => null) }))
+  );
 
-  const [earlyOfferProducts, featuredProducts] = await Promise.all([
+  const [earlyOfferProducts, featuredProducts, duoPreviews] = await Promise.all([
     earlyOfferProductsPromise,
     featuredProductsPromise,
+    duoPreviewPromise,
   ]);
   const maxDiscount = maxDiscountPercent(earlyOfferProducts);
   const hasEarlyOffer = earlyOfferProducts.length > 0;
@@ -191,15 +201,22 @@ export default async function Home() {
               </div>
               <Link href="/tee-duo" className="inline-flex items-center justify-center h-12 px-8 bg-[#c8f030] text-ink font-body text-[10px] tracking-[0.3em] uppercase hover:bg-paper transition-colors whitespace-nowrap">Duo sichern →</Link>
             </div>
-            <div className="grid gap-3 md:grid-cols-3">
-              {[
-                { label: "T-Shirt Duo", price: "39,90 €", note: "2 T-Shirts deiner Wahl" },
-                { label: "Pullover Duo", price: "89,90 €", note: "2 Pullover deiner Wahl" },
-                { label: "Hoodie Duo", price: "99,90 €", note: "2 Hoodies deiner Wahl" },
-              ].map((deal) => (
-                <Link key={deal.label} href="/tee-duo" className="group border border-[#c8f030]/20 bg-[#0a0a0f]/70 p-6 transition-colors hover:border-[#c8f030]/70">
-                  <p className="font-body text-[10px] tracking-[0.3em] uppercase text-[#c8f030]">Duo Deal</p>
-                  <div className="mt-4 flex items-end justify-between gap-4"><div><h3 className="font-heading text-2xl leading-tight text-paper group-hover:text-[#c8f030]">{deal.label}</h3><p className="mt-2 font-body text-xs text-paper/50">{deal.note}</p></div><span className="shrink-0 font-heading text-2xl text-[#c8f030]">{deal.price}</span></div>
+            <div className="grid gap-4 md:grid-cols-3">
+              {duoPreviews.map((deal) => (
+                <Link key={deal.label} href="/tee-duo" className="group overflow-hidden border border-[#c8f030]/20 bg-paper2 transition-colors hover:border-[#c8f030]/80">
+                  <div className="relative aspect-[1.15] overflow-hidden bg-white">
+                    {deal.product?.images?.[0]?.src ? (
+                      <Image src={deal.product.images[0].src} alt={deal.product.images[0].alt || deal.label} fill unoptimized sizes="(min-width: 768px) 33vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                    ) : <div className="absolute inset-0 bg-paper3" />}
+                    <span className="absolute left-4 top-4 bg-[#c8f030] px-3 py-1 font-body text-[9px] uppercase tracking-[0.25em] text-ink">Duo Deal</span>
+                  </div>
+                  <div className="p-5">
+                    <div className="flex items-end justify-between gap-3">
+                      <div><h3 className="font-heading text-2xl leading-tight text-ink group-hover:text-sage">{deal.label}</h3><p className="mt-2 font-body text-xs text-ink3">{deal.note}</p></div>
+                      <span className="shrink-0 font-heading text-2xl text-sage">{deal.price}</span>
+                    </div>
+                    <span className="mt-5 inline-flex font-body text-[10px] uppercase tracking-[0.25em] text-ink3 group-hover:text-ink">Duo bauen →</span>
+                  </div>
                 </Link>
               ))}
             </div>
