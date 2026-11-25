@@ -31,7 +31,7 @@ const BLACK_WEEK_TAG   = "blackweek26";
 const BLACK_WEEK_DAYS = [
   { name: "The Invitation",     cta: "Heute entdecken →",       story: "Die Tür geht auf. Early Access auf ausgewählte Winter-Core-Pieces. Blazed lädt in die Woche ein, nicht in einen beliebigen Sale." },
   { name: "Choose Your Signal", cta: "Dein Duo bauen →",        story: "Ein Teil zeigt deinen Style. Zwei Teile erzählen die ganze Geschichte." },
-  { name: "The Full Fit Drop",  cta: "Full Fit sichern →",      story: "Nicht drei zufällige Teile. Dein kompletter Blazed Fit." },
+  { name: "Accessories Day",    cta: "Accessories sichern →",  story: "Small pieces. Big vibes. Die Details, die deinen Blazed Look komplett machen." },
   { name: "No Explanation",     cta: "Core Piece wählen →",     story: "Für Menschen, die ihren Lifestyle nicht laut erklären müssen." },
   { name: "The Main Drop",      cta: "Main Drop öffnen →",      story: "Black Friday, aber mit Auswahl: die Pieces, die Blazed definieren." },
   { name: "The Archive",        cta: "Archive ansehen →",       story: "Some pieces won’t come back. This is your last signal." },
@@ -61,6 +61,12 @@ const DUO_PREVIEWS = [
   { label: "Pullover Duo", price: "89,90 €", note: "2 Pullover deiner Wahl", slug: "just-blazed-signature-crewneck" },
   { label: "Hoodie Duo", price: "99,90 €", note: "2 Hoodies deiner Wahl", slug: "just-blazed-essential-zip-hoodie" },
 ] as const;
+const ACCESSORY_GROUPS = [
+  { label: "Boxer", price: "14,50 €", note: "17,50 € → 14,50 €", match: /boxer/i },
+  { label: "Beanies", price: "17,50 €", note: "25,00 € → 17,50 €", match: /beanie/i },
+  { label: "Tassen", price: "17,00 €", note: "20,00 € → 17,00 €", match: /tasse|mug/i },
+  { label: "Fischerhüte", price: "29,75 €", note: "35,00 € → 29,75 €", match: /fischerhut|bucket/i },
+] as const;
 
 const { seo } = shopConfig;
 
@@ -86,6 +92,11 @@ export default async function Home() {
   const earlyOfferProductsPromise = blackWeekActive
     ? getProductsByTag(BLACK_WEEK_TAG).catch(() => [] as WooProduct[])
     : Promise.resolve([] as WooProduct[]);
+  const accessoryProductsPromise = blackWeekActive
+    ? getProductsFiltered({ per_page: 100, page: 1, orderby: "date", order: "desc" })
+        .then(({ products }) => products.filter((p) => p.stock_status !== "outofstock" && ACCESSORY_GROUPS.some((group) => group.match.test(`${p.name} ${p.slug}`))))
+        .catch(() => [] as WooProduct[])
+    : Promise.resolve([] as WooProduct[]);
   const featuredProductsPromise = FEATURED_SLUGS.length > 0
     ? Promise.all(
         FEATURED_SLUGS.map((slug) => getProductBySlug(slug).catch(() => null))
@@ -99,10 +110,11 @@ export default async function Home() {
     DUO_PREVIEWS.map(async (duo) => ({ ...duo, product: await getProductBySlug(duo.slug).catch(() => null) }))
   );
 
-  const [earlyOfferProducts, featuredProducts, duoPreviews] = await Promise.all([
+  const [earlyOfferProducts, featuredProducts, duoPreviews, accessoryProducts] = await Promise.all([
     earlyOfferProductsPromise,
     featuredProductsPromise,
     duoPreviewPromise,
+    accessoryProductsPromise,
   ]);
   const maxDiscount = maxDiscountPercent(earlyOfferProducts);
   const hasEarlyOffer = earlyOfferProducts.length > 0;
@@ -116,16 +128,16 @@ export default async function Home() {
       {/* ── BLACK WEEK BANNER ─────────────────────────────────────────────── */}
       {blackWeekActive && (
         <Link
-          href="/tee-duo"
+          href={blackWeekDay === 2 ? "/shop?search=accessoires" : "/tee-duo"}
           className="block bg-[#0a0a0f] border-b border-[#c8f030]/20 hover:border-[#c8f030]/50 transition-colors group"
         >
           <div className="max-w-7xl mx-auto px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2">
             <div className="flex items-center gap-3 flex-wrap justify-center sm:justify-start">
-              <span className="font-body text-[9px] tracking-[0.35em] uppercase text-[#c8f030]">The Blazed Week · Day 02</span>
+              <span className="font-body text-[9px] tracking-[0.35em] uppercase text-[#c8f030]">The Blazed Week · Day {String((blackWeekDay ?? 0) + 1).padStart(2, "0")}</span>
               <span className="hidden sm:block w-px h-3 bg-[#c8f030]/20" />
-              <span className="font-body text-xs text-[#f0f0e8]/80">Choose your Signal · Duo Deals nur heute</span>
+              <span className="font-body text-xs text-[#f0f0e8]/80">{dayInfo.name} · {blackWeekDay === 2 ? "Accessories nur heute" : blackWeekDay === 1 ? "Duo Deals nur heute" : "Drop nur heute"}</span>
             </div>
-            <span className="font-body text-[9px] tracking-[0.25em] uppercase text-[#c8f030] group-hover:underline underline-offset-2 whitespace-nowrap">Duo sichern →</span>
+            <span className="font-body text-[9px] tracking-[0.25em] uppercase text-[#c8f030] group-hover:underline underline-offset-2 whitespace-nowrap">{blackWeekDay === 2 ? "Accessories sichern →" : blackWeekDay === 1 ? "Duo sichern →" : "Heute entdecken →"}</span>
           </div>
         </Link>
       )}
@@ -189,7 +201,7 @@ export default async function Home() {
       </section>
 
       {/* ── BLACK WEEK OFFERS ─────────────────────────────────────────────── */}
-      {blackWeekActive && hasEarlyOffer && (
+      {blackWeekActive && blackWeekDay === 1 && hasEarlyOffer && (
         <section className="relative overflow-hidden bg-[#10120d] py-16 px-6 md:py-24">
           <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#c8f030]/10 blur-3xl" aria-hidden="true" />
           <div className="relative z-10 max-w-7xl mx-auto">
@@ -221,6 +233,33 @@ export default async function Home() {
               ))}
             </div>
             <p className="mt-6 text-center font-body text-[10px] tracking-[0.25em] uppercase text-paper/45">Nur heute · 24 Stunden · Tag 2 von 7</p>
+          </div>
+        </section>
+      )}
+
+      {blackWeekActive && blackWeekDay === 2 && accessoryProducts.length > 0 && (
+        <section className="relative overflow-hidden bg-[#10120d] py-16 px-6 md:py-24">
+          <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#c8f030]/10 blur-3xl" aria-hidden="true" />
+          <div className="relative z-10 max-w-7xl mx-auto">
+            <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between mb-10">
+              <div className="max-w-3xl">
+                <p className="text-[10px] tracking-[0.5em] uppercase text-[#c8f030] mb-4" style={{ fontFamily: "var(--font-col-body)" }}>The Blazed Week · Day 03</p>
+                <h2 className="text-[clamp(2.5rem,7vw,6rem)] font-extrabold leading-[0.9] text-paper" style={{ fontFamily: "var(--font-col-heading)" }}>Small pieces.<br /><span className="text-[#c8f030]">Big vibes.</span></h2>
+                <p className="font-body text-sm md:text-base text-paper/60 mt-6 max-w-2xl leading-relaxed">Heute wird es etwas kleiner, zumindest beim Preis. Accessories, die deinen Style komplett machen oder sich perfekt verschenken lassen.</p>
+              </div>
+              <Link href="/shop?search=accessoires" className="inline-flex items-center justify-center h-12 px-8 bg-[#c8f030] text-ink font-body text-[10px] tracking-[0.3em] uppercase hover:bg-paper transition-colors whitespace-nowrap">Accessories sichern →</Link>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {ACCESSORY_GROUPS.map((group) => {
+                const product = accessoryProducts.find((p) => group.match.test(`${p.name} ${p.slug}`));
+                if (!product) return null;
+                return <Link key={group.label} href={`/shop/${product.slug}`} className="group overflow-hidden border border-[#c8f030]/20 bg-paper2 transition-colors hover:border-[#c8f030]/80">
+                  <div className="relative aspect-square overflow-hidden bg-white"><Image src={product.images[0].src} alt={product.images[0].alt || product.name} fill unoptimized sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" /><span className="absolute left-4 top-4 bg-[#c8f030] px-3 py-1 font-body text-[9px] uppercase tracking-[0.25em] text-ink">Day 03</span></div>
+                  <div className="p-5"><h3 className="font-heading text-2xl leading-tight text-ink group-hover:text-sage">{group.label}</h3><p className="mt-2 font-body text-xs text-ink3">{group.note}</p><span className="mt-5 inline-flex font-body text-[10px] uppercase tracking-[0.25em] text-ink3 group-hover:text-ink">Entdecken →</span></div>
+                </Link>;
+              })}
+            </div>
+            <p className="mt-6 text-center font-body text-[10px] tracking-[0.25em] uppercase text-paper/45">Nur heute · 24 Stunden · Tag 3 von 7</p>
           </div>
         </section>
       )}
