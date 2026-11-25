@@ -61,11 +61,11 @@ const DUO_PREVIEWS = [
   { label: "Pullover Duo", price: "89,90 €", note: "2 Pullover deiner Wahl", slug: "just-blazed-signature-crewneck" },
   { label: "Hoodie Duo", price: "99,90 €", note: "2 Hoodies deiner Wahl", slug: "just-blazed-essential-zip-hoodie" },
 ] as const;
-const ACCESSORY_GROUPS = [
-  { label: "Boxer", price: "14,50 €", note: "17,50 € → 14,50 €", match: /boxer/i },
-  { label: "Beanies", price: "17,50 €", note: "25,00 € → 17,50 €", match: /beanie/i },
-  { label: "Tassen", price: "17,00 €", note: "20,00 € → 17,00 €", match: /tasse|mug/i },
-  { label: "Fischerhüte", price: "29,75 €", note: "35,00 € → 29,75 €", match: /fischerhut|bucket/i },
+const ACCESSORY_PREVIEWS = [
+  { label: "Boxer", price: "14,50 €", note: "17,50 € → 14,50 €", slug: "blazed-boxer-red-accent" },
+  { label: "Beanies", price: "17,50 €", note: "25,00 € → 17,50 €", slug: "blazed-420-beanie-weiss" },
+  { label: "Tassen", price: "17,00 €", note: "20,00 € → 17,00 €", slug: "tasse-blazed-outfitters-original" },
+  { label: "Fischerhüte", price: "29,75 €", note: "35,00 € → 29,75 €", slug: "old-school-fischerhut-blazed-outfitters-white" },
 ] as const;
 
 const { seo } = shopConfig;
@@ -93,10 +93,9 @@ export default async function Home() {
     ? getProductsByTag(BLACK_WEEK_TAG).catch(() => [] as WooProduct[])
     : Promise.resolve([] as WooProduct[]);
   const accessoryProductsPromise = blackWeekActive
-    ? getProductsFiltered({ per_page: 100, page: 1, orderby: "date", order: "desc" })
-        .then(({ products }) => products.filter((p) => p.stock_status !== "outofstock" && ACCESSORY_GROUPS.some((group) => group.match.test(`${p.name} ${p.slug}`))))
-        .catch(() => [] as WooProduct[])
-    : Promise.resolve([] as WooProduct[]);
+    ? Promise.all(ACCESSORY_PREVIEWS.map(async (preview) => await getProductBySlug(preview.slug).catch(() => null)))
+        .then((products) => products.filter((p): p is WooProductDetail => p !== null))
+    : Promise.resolve([] as WooProductDetail[]);
   const featuredProductsPromise = FEATURED_SLUGS.length > 0
     ? Promise.all(
         FEATURED_SLUGS.map((slug) => getProductBySlug(slug).catch(() => null))
@@ -250,8 +249,8 @@ export default async function Home() {
               <Link href="/shop?search=accessoires" className="inline-flex items-center justify-center h-12 px-8 bg-[#c8f030] text-ink font-body text-[10px] tracking-[0.3em] uppercase hover:bg-paper transition-colors whitespace-nowrap">Accessories sichern →</Link>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {ACCESSORY_GROUPS.map((group) => {
-                const product = accessoryProducts.find((p) => group.match.test(`${p.name} ${p.slug}`));
+              {ACCESSORY_PREVIEWS.map((group) => {
+                const product = accessoryProducts.find((p) => p.slug === group.slug);
                 if (!product) return null;
                 return <Link key={group.label} href={`/shop/${product.slug}`} className="group overflow-hidden border border-[#c8f030]/20 bg-paper2 transition-colors hover:border-[#c8f030]/80">
                   <div className="relative aspect-square overflow-hidden bg-white"><Image src={product.images[0].src} alt={product.images[0].alt || product.name} fill unoptimized sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" /><span className="absolute left-4 top-4 bg-[#c8f030] px-3 py-1 font-body text-[9px] uppercase tracking-[0.25em] text-ink">Day 03</span></div>
