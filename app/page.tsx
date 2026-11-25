@@ -32,7 +32,7 @@ const BLACK_WEEK_DAYS = [
   { name: "The Invitation",     cta: "Heute entdecken →",       story: "Die Tür geht auf. Early Access auf ausgewählte Winter-Core-Pieces. Blazed lädt in die Woche ein, nicht in einen beliebigen Sale." },
   { name: "Choose Your Signal", cta: "Dein Duo bauen →",        story: "Ein Teil zeigt deinen Style. Zwei Teile erzählen die ganze Geschichte." },
   { name: "Accessories Day",    cta: "Accessories sichern →",  story: "Small pieces. Big vibes. Die Details, die deinen Blazed Look komplett machen." },
-  { name: "No Explanation",     cta: "Core Piece wählen →",     story: "Für Menschen, die ihren Lifestyle nicht laut erklären müssen." },
+  { name: "The Layer Up Drop",  cta: "Full Set sichern →",      story: "Ein Signal. Ein kompletter Fit. Der JUST BLAZED Look für 24 Stunden." },
   { name: "The Main Drop",      cta: "Main Drop öffnen →",      story: "Black Friday, aber mit Auswahl: die Pieces, die Blazed definieren." },
   { name: "The Archive",        cta: "Archive ansehen →",       story: "Some pieces won’t come back. This is your last signal." },
   { name: "The Finale",         cta: "Letztes Signal sichern →", story: "Eine Woche. Sieben Signale. Danach geht die Tür wieder zu." },
@@ -108,12 +108,16 @@ export default async function Home() {
   const duoPreviewPromise = Promise.all(
     DUO_PREVIEWS.map(async (duo) => ({ ...duo, product: await getProductBySlug(duo.slug).catch(() => null) }))
   );
+  const dayFourSetPromise = blackWeekActive
+    ? getProductBySlug("just-blazed-set-hoodie-jogginghose").catch(() => null)
+    : Promise.resolve(null);
 
-  const [earlyOfferProducts, featuredProducts, duoPreviews, accessoryProducts] = await Promise.all([
+  const [earlyOfferProducts, featuredProducts, duoPreviews, accessoryProducts, dayFourSet] = await Promise.all([
     earlyOfferProductsPromise,
     featuredProductsPromise,
     duoPreviewPromise,
     accessoryProductsPromise,
+    dayFourSetPromise,
   ]);
   const maxDiscount = maxDiscountPercent(earlyOfferProducts);
   const hasEarlyOffer = earlyOfferProducts.length > 0;
@@ -259,6 +263,25 @@ export default async function Home() {
               })}
             </div>
             <p className="mt-6 text-center font-body text-[10px] tracking-[0.25em] uppercase text-paper/45">Nur heute · 24 Stunden · Tag 3 von 7</p>
+          </div>
+        </section>
+      )}
+
+      {blackWeekActive && blackWeekDay === 3 && dayFourSet && (
+        <section className="relative overflow-hidden bg-[#10120d] py-16 px-6 md:py-24">
+          <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#c8f030]/10 blur-3xl" aria-hidden="true" />
+          <div className="relative z-10 max-w-7xl mx-auto">
+            <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+              <div className="relative aspect-[1.15] overflow-hidden bg-white"><Image src={dayFourSet.images[0]?.src ?? "/images/og-image.jpg"} alt={dayFourSet.images[0]?.alt || "JUST BLAZED Set"} fill unoptimized sizes="(min-width: 1024px) 55vw, 100vw" className="object-cover" /><span className="absolute left-5 top-5 bg-[#c8f030] px-3 py-1 font-body text-[9px] uppercase tracking-[0.25em] text-ink">Day 04 · 24 Hours</span></div>
+              <div>
+                <p className="text-[10px] tracking-[0.5em] uppercase text-[#c8f030] mb-4" style={{ fontFamily: "var(--font-col-body)" }}>The Blazed Week · Day 04</p>
+                <h2 className="text-[clamp(2.5rem,7vw,6rem)] font-extrabold leading-[0.9] text-paper" style={{ fontFamily: "var(--font-col-heading)" }}>The Layer<br /><span className="text-[#c8f030]">Up Drop.</span></h2>
+                <p className="font-body text-sm md:text-base text-paper/60 mt-6 leading-relaxed">Ein Signal. Ein kompletter Fit. Das JUST BLAZED Set mit Hoodie und Jogginghose für 24 Stunden zum Special Price.</p>
+                <div className="mt-7 flex items-baseline gap-4"><span className="font-heading text-4xl text-[#c8f030]">84,90 €</span><span className="font-body text-sm text-paper/45 line-through">95,00 €</span></div>
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row"><Link href={`/shop/${dayFourSet.slug}`} className="inline-flex items-center justify-center h-12 px-8 bg-[#c8f030] text-ink font-body text-[10px] tracking-[0.3em] uppercase hover:bg-paper transition-colors">Full Set sichern →</Link><Link href="/gutschein" className="inline-flex items-center justify-center h-12 px-8 border border-paper/25 text-paper font-body text-[10px] tracking-[0.3em] uppercase hover:border-paper transition-colors">Gutschein verschenken</Link></div>
+                <p className="mt-6 font-body text-[10px] tracking-[0.25em] uppercase text-paper/45">Nur am 26.11. · 24 Stunden · Tag 4 von 7</p>
+              </div>
+            </div>
           </div>
         </section>
       )}
