@@ -68,7 +68,7 @@ const ACCESSORY_PREVIEWS = [
   { label: "Fischerhüte", price: "29,75 €", note: "35,00 € → 29,75 €", slug: "old-school-fischerhut-blazed-outfitters-white" },
 ] as const;
 const BLACK_WEEK_MAIN_DROP_SLUGS = [
-  "blazed-christmas-cannabis-hoodie", "blazed-christmas-santa-hoodie", "unisex-t-shirt-good-vibes-weiss", "unisex-bio-baumwoll-t-shirt", "t-shirt-just-keep-moving", "t-shirt-lets-grow-together", "t-shirt-inhale-the-good-stuff", "t-shirt-420-its-a-lifestyle", "t-shirt-blazed-outfitters-gold-leaf", "t-shirt-blazed-outfitters-urban", "t-shirt-blazed-flame-leaf", "t-shirt-blazed-vibes",
+  "blazed-christmas-cannabis-hoodie", "blazed-christmas-santa-hoodie", "unisex-t-shirt-good-vibes-weiss", "unisex-bio-baumwoll-t-shirt", "t-shirt-just-keep-moving", "t-shirt-lets-grow-together", "t-shirt-inhale-the-good-stuff", "t-shirt-420-its-a-lifestyle", "t-shirt-blazed-outfitters-gold-leaf", "t-shirt-blazed-outfitters-urban", "t-shirt-blazed-flame-leaf", "t-shirt-blazed-vibes", "just-blazed-essential-zip-hoodie", "just-blazed-signature-crewneck", "just-blazed-jogginghose", "blazed-420-boxer-schwarz", "blazed-boxer-red-accent", "blazed-outfitters-block-logo-beanie-olivgruen", "blazed-outfitters-block-logo-beanie-schwarz", "blazed-420-beanie-weiss", "just-blazed-beanie-olivgruen", "blazed-outfitters-beanie-weiss",
 ] as const;
 const { seo } = shopConfig;
 
