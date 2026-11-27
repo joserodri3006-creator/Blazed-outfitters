@@ -78,6 +78,7 @@ export interface ProductFilterParams {
 import {
   getSupabaseProducts,
   getSupabaseProductsPaged,
+  getSupabaseProductsBySlugs,
   getSupabaseProductBySlug,
 } from "./supabase";
 
@@ -110,6 +111,10 @@ export async function getMemberDeals(): Promise<WooProduct[]> {
 export async function getProductsByTag(slug: string): Promise<WooProduct[]> {
   const { products } = await getSupabaseProductsPaged({ tag: slug, per_page: 100, page: 1 });
   return products;
+}
+
+export async function getProductsBySlugs(slugs: string[]): Promise<WooProduct[]> {
+  return getSupabaseProductsBySlugs(slugs);
 }
 
 export async function getProductVariations(_productId: number): Promise<WooVariation[]> {

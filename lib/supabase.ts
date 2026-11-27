@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { unstable_cache } from "next/cache";
 import type { WooProduct, WooProductDetail, WooVariation } from "./woocommerce";
 
 const VENTURE = "blazed_outfitters";
@@ -150,6 +151,12 @@ const PRODUCT_LIST_SELECT = `
   tags:product_tag_map(tag:product_tags(name))
 `;
 
+const PRODUCT_CARD_SELECT = `
+  id, name, slug, price, compare_at_price, sale_price,
+  sale_from, sale_until, short_description, images, is_featured, created_at,
+  source_type, affiliate_url, affiliate_merchant, affiliate_status
+`;
+
 async function attachStock(
   client: ReturnType<typeof getClient> & {},
   products: SBProduct[]
@@ -239,6 +246,33 @@ export async function getSupabaseProducts(opts?: {
   return products.map(p => toWooProduct(p, stockByProduct.get(p.id) ?? null));
 }
 
+/** Batch product-card lookup for campaign/homepage sections. */
+export async function getSupabaseProductsBySlugs(slugs: string[]): Promise<WooProduct[]> {
+  const client = getClient();
+  if (!client || slugs.length === 0) return [];
+
+  const { data, error } = await client
+    .from("products")
+    .select(PRODUCT_CARD_SELECT)
+    .eq("venture", VENTURE)
+    .eq("status", "active")
+    .or("source_type.is.null,source_type.eq.own")
+    .in("slug", slugs);
+
+  if (error || !data) {
+    console.error("Supabase getSupabaseProductsBySlugs:", error?.message);
+    return [];
+  }
+
+  const products = data as unknown as SBProduct[];
+  const stockByProduct = await attachStock(client, products);
+  const bySlug = new Map(products.map(p => [p.slug, toWooProduct(p, stockByProduct.get(p.id) ?? null)]));
+  return slugs.flatMap(slug => {
+    const product = bySlug.get(slug);
+    return product ? [product] : [];
+  });
+}
+
 /** Sorted + paginated product listing — replaces the WooCommerce-backed half
  * of getProductsFiltered() now that Founder OS is the sole product source. */
 export async function getSupabaseProductsPaged(opts: {
@@ -311,7 +345,7 @@ export async function getSupabaseProductsPaged(opts: {
   };
 }
 
-export async function getSupabaseProductBySlug(slug: string): Promise<WooProductDetail | null> {
+export async function fetchSupabaseProductBySlug(slug: string): Promise<WooProductDetail | null> {
   const client = getClient();
   if (!client) return null;
 
@@ -391,3 +425,9 @@ export async function getSupabaseProductBySlug(slug: string): Promise<WooProduct
     source:            "supabase",
   };
 }
+
+export const getSupabaseProductBySlug = unstable_cache(
+  fetchSupabaseProductBySlug,
+  ["blazed-product-detail"],
+  { revalidate: 300 }
+);

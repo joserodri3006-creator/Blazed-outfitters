@@ -6,11 +6,11 @@ import LookbookGrid from "./components/LookbookGrid";
 import TrustStrip from "./components/TrustStrip";
 import MaryJaneHome from "./components/MaryJaneHome";
 import { COLLECTIONS } from "@/lib/collections";
-import { getProductsFiltered, getProductBySlug, getProductsByTag, maxDiscountPercent } from "@/lib/woocommerce";
+import { getProductsFiltered, getProductBySlug, getProductsBySlugs, getProductsByTag, maxDiscountPercent } from "@/lib/woocommerce";
 import type { WooProduct, WooProductDetail } from "@/lib/woocommerce";
 import shopConfig from "@/shop.config";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 // June 8 00:00 CEST → June 15 00:00 CEST (UTC+2)
 function isMaryJaneActive(): boolean {
@@ -99,9 +99,8 @@ export default async function Home() {
         .then((products) => products.filter((p): p is WooProductDetail => p !== null))
     : Promise.resolve([] as WooProductDetail[]);
   const mainDropPromise = blackWeekActive
-    ? Promise.all(BLACK_WEEK_MAIN_DROP_SLUGS.map((slug) => getProductBySlug(slug).catch(() => null)))
-        .then((products) => products.filter((p): p is WooProductDetail => p !== null))
-    : Promise.resolve([] as WooProductDetail[]);
+    ? getProductsBySlugs([...BLACK_WEEK_MAIN_DROP_SLUGS])
+    : Promise.resolve([] as WooProduct[]);
   const featuredProductsPromise = FEATURED_SLUGS.length > 0
     ? Promise.all(
         FEATURED_SLUGS.map((slug) => getProductBySlug(slug).catch(() => null))
