@@ -67,7 +67,9 @@ const ACCESSORY_PREVIEWS = [
   { label: "Tassen", price: "17,00 €", note: "20,00 € → 17,00 €", slug: "tasse-blazed-outfitters-original" },
   { label: "Fischerhüte", price: "29,75 €", note: "35,00 € → 29,75 €", slug: "old-school-fischerhut-blazed-outfitters-white" },
 ] as const;
-
+const BLACK_WEEK_MAIN_DROP_SLUGS = [
+  "blazed-christmas-cannabis-hoodie", "blazed-christmas-santa-hoodie", "unisex-t-shirt-good-vibes-weiss", "unisex-bio-baumwoll-t-shirt", "t-shirt-just-keep-moving", "t-shirt-lets-grow-together", "t-shirt-inhale-the-good-stuff", "t-shirt-420-its-a-lifestyle", "t-shirt-blazed-outfitters-gold-leaf", "t-shirt-blazed-outfitters-urban", "t-shirt-blazed-flame-leaf", "t-shirt-blazed-vibes",
+] as const;
 const { seo } = shopConfig;
 
 export const metadata: Metadata = {
@@ -96,6 +98,10 @@ export default async function Home() {
     ? Promise.all(ACCESSORY_PREVIEWS.map(async (preview) => await getProductBySlug(preview.slug).catch(() => null)))
         .then((products) => products.filter((p): p is WooProductDetail => p !== null))
     : Promise.resolve([] as WooProductDetail[]);
+  const mainDropPromise = blackWeekActive
+    ? Promise.all(BLACK_WEEK_MAIN_DROP_SLUGS.map((slug) => getProductBySlug(slug).catch(() => null)))
+        .then((products) => products.filter((p): p is WooProductDetail => p !== null))
+    : Promise.resolve([] as WooProductDetail[]);
   const featuredProductsPromise = FEATURED_SLUGS.length > 0
     ? Promise.all(
         FEATURED_SLUGS.map((slug) => getProductBySlug(slug).catch(() => null))
@@ -112,12 +118,13 @@ export default async function Home() {
     ? getProductBySlug("just-blazed-set-hoodie-jogginghose").catch(() => null)
     : Promise.resolve(null);
 
-  const [earlyOfferProducts, featuredProducts, duoPreviews, accessoryProducts, dayFourSet] = await Promise.all([
+  const [earlyOfferProducts, featuredProducts, duoPreviews, accessoryProducts, dayFourSet, mainDropProducts] = await Promise.all([
     earlyOfferProductsPromise,
     featuredProductsPromise,
     duoPreviewPromise,
     accessoryProductsPromise,
     dayFourSetPromise,
+    mainDropPromise,
   ]);
   const maxDiscount = maxDiscountPercent(earlyOfferProducts);
   const hasEarlyOffer = earlyOfferProducts.length > 0;
@@ -286,7 +293,7 @@ export default async function Home() {
         </section>
       )}
 
-      {blackWeekActive && blackWeekDay === 4 && hasEarlyOffer && (
+      {blackWeekActive && blackWeekDay === 4 && mainDropProducts.length > 0 && (
         <section className="relative overflow-hidden bg-[#10120d] py-16 px-6 md:py-24">
           <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#c8f030]/10 blur-3xl" aria-hidden="true" />
           <div className="relative z-10 max-w-7xl mx-auto">
@@ -299,7 +306,7 @@ export default async function Home() {
               <Link href="/shop?tag=blackweek26" className="inline-flex items-center justify-center h-12 px-8 bg-[#c8f030] text-ink font-body text-[10px] tracking-[0.3em] uppercase hover:bg-paper transition-colors whitespace-nowrap">Main Drop öffnen →</Link>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {earlyOfferProducts.map((product) => <Link key={product.slug} href={`/shop/${product.slug}`} className="group overflow-hidden border border-[#c8f030]/20 bg-paper2 transition-colors hover:border-[#c8f030]/80">
+              {mainDropProducts.map((product) => <Link key={product.slug} href={`/shop/${product.slug}`} className="group overflow-hidden border border-[#c8f030]/20 bg-paper2 transition-colors hover:border-[#c8f030]/80">
                 <div className="relative aspect-square overflow-hidden bg-white"><Image src={product.images[0]?.src ?? "/images/og-image.jpg"} alt={product.images[0]?.alt || product.name} fill unoptimized sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" /><span className="absolute left-4 top-4 bg-[#c8f030] px-3 py-1 font-body text-[9px] uppercase tracking-[0.25em] text-ink">25 % heute</span></div>
                 <div className="p-5"><h3 className="font-heading text-xl leading-tight text-ink group-hover:text-sage">{product.name}</h3><div className="mt-3 flex items-baseline gap-2"><span className="font-heading text-2xl text-sage">{Number(product.price).toFixed(2).replace(".", ",")} €</span><span className="font-body text-xs text-ink3 line-through">{Number(product.regular_price).toFixed(2).replace(".", ",")} €</span></div><span className="mt-5 inline-flex font-body text-[10px] uppercase tracking-[0.25em] text-ink3 group-hover:text-ink">Produkt ansehen →</span></div>
               </Link>)}
