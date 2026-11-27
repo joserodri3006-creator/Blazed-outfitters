@@ -10,7 +10,9 @@ import { getProductsFiltered, getProductBySlug, getProductsBySlugs, getProductsB
 import type { WooProduct, WooProductDetail } from "@/lib/woocommerce";
 import shopConfig from "@/shop.config";
 
-export const revalidate = 60;
+// Product data must be read at request time. The batch query below reduces
+// Supabase load without allowing a build to freeze an empty homepage.
+export const dynamic = "force-dynamic";
 
 // June 8 00:00 CEST → June 15 00:00 CEST (UTC+2)
 function isMaryJaneActive(): boolean {
