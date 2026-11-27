@@ -5,8 +5,9 @@ import { getPublishedReviews } from "@/lib/reviews";
 
 const { seo } = shopConfig;
 
-// Reviews are published by moderation in Founder OS; refresh at most every 5 minutes.
-export const revalidate = 300;
+// Reviews are read at request time so a Supabase slowdown cannot fail the
+// entire production build. The read helper still has its own short timeout.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: { absolute: `Kundenbewertungen – ${shopConfig.name}` },
