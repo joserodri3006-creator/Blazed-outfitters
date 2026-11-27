@@ -131,16 +131,16 @@ export default async function Home() {
       {/* ── BLACK WEEK BANNER ─────────────────────────────────────────────── */}
       {blackWeekActive && (
         <Link
-          href={blackWeekDay === 2 ? "/shop?search=accessoires" : "/tee-duo"}
+          href={blackWeekDay === 2 ? "/shop?search=accessoires" : blackWeekDay === 4 ? "/shop?tag=blackweek26" : "/tee-duo"}
           className="block bg-[#0a0a0f] border-b border-[#c8f030]/20 hover:border-[#c8f030]/50 transition-colors group"
         >
           <div className="max-w-7xl mx-auto px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2">
             <div className="flex items-center gap-3 flex-wrap justify-center sm:justify-start">
               <span className="font-body text-[9px] tracking-[0.35em] uppercase text-[#c8f030]">The Blazed Week · Day {String((blackWeekDay ?? 0) + 1).padStart(2, "0")}</span>
               <span className="hidden sm:block w-px h-3 bg-[#c8f030]/20" />
-              <span className="font-body text-xs text-[#f0f0e8]/80">{dayInfo.name} · {blackWeekDay === 2 ? "Accessories nur heute" : blackWeekDay === 1 ? "Duo Deals nur heute" : "Drop nur heute"}</span>
+              <span className="font-body text-xs text-[#f0f0e8]/80">{dayInfo.name} · {blackWeekDay === 2 ? "Accessories nur heute" : blackWeekDay === 1 ? "Duo Deals nur heute" : blackWeekDay === 4 ? "25 % auf ausgewählte Pieces" : "Drop nur heute"}</span>
             </div>
-            <span className="font-body text-[9px] tracking-[0.25em] uppercase text-[#c8f030] group-hover:underline underline-offset-2 whitespace-nowrap">{blackWeekDay === 2 ? "Accessories sichern →" : blackWeekDay === 1 ? "Duo sichern →" : "Heute entdecken →"}</span>
+            <span className="font-body text-[9px] tracking-[0.25em] uppercase text-[#c8f030] group-hover:underline underline-offset-2 whitespace-nowrap">{blackWeekDay === 2 ? "Accessories sichern →" : blackWeekDay === 1 ? "Duo sichern →" : blackWeekDay === 4 ? "Main Drop öffnen →" : "Heute entdecken →"}</span>
           </div>
         </Link>
       )}
@@ -282,6 +282,29 @@ export default async function Home() {
                 <p className="mt-6 font-body text-[10px] tracking-[0.25em] uppercase text-paper/45">Nur am 26.11. · 24 Stunden · Tag 4 von 7</p>
               </div>
             </div>
+          </div>
+        </section>
+      )}
+
+      {blackWeekActive && blackWeekDay === 4 && hasEarlyOffer && (
+        <section className="relative overflow-hidden bg-[#10120d] py-16 px-6 md:py-24">
+          <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#c8f030]/10 blur-3xl" aria-hidden="true" />
+          <div className="relative z-10 max-w-7xl mx-auto">
+            <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between mb-10">
+              <div className="max-w-3xl">
+                <p className="text-[10px] tracking-[0.5em] uppercase text-[#c8f030] mb-4" style={{ fontFamily: "var(--font-col-body)" }}>The Blazed Week · Day 05</p>
+                <h2 className="text-[clamp(2.5rem,7vw,6rem)] font-extrabold leading-[0.9] text-paper" style={{ fontFamily: "var(--font-col-heading)" }}>The Main<br /><span className="text-[#c8f030]">Drop.</span></h2>
+                <p className="font-body text-sm md:text-base text-paper/60 mt-6 max-w-2xl leading-relaxed">Black Friday, aber mit Auswahl. Heute bekommst du 25 % auf ausgewählte Pieces, die Blazed definieren.</p>
+              </div>
+              <Link href="/shop?tag=blackweek26" className="inline-flex items-center justify-center h-12 px-8 bg-[#c8f030] text-ink font-body text-[10px] tracking-[0.3em] uppercase hover:bg-paper transition-colors whitespace-nowrap">Main Drop öffnen →</Link>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {earlyOfferProducts.map((product) => <Link key={product.slug} href={`/shop/${product.slug}`} className="group overflow-hidden border border-[#c8f030]/20 bg-paper2 transition-colors hover:border-[#c8f030]/80">
+                <div className="relative aspect-square overflow-hidden bg-white"><Image src={product.images[0]?.src ?? "/images/og-image.jpg"} alt={product.images[0]?.alt || product.name} fill unoptimized sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" /><span className="absolute left-4 top-4 bg-[#c8f030] px-3 py-1 font-body text-[9px] uppercase tracking-[0.25em] text-ink">25 % heute</span></div>
+                <div className="p-5"><h3 className="font-heading text-xl leading-tight text-ink group-hover:text-sage">{product.name}</h3><div className="mt-3 flex items-baseline gap-2"><span className="font-heading text-2xl text-sage">{Number(product.price).toFixed(2).replace(".", ",")} €</span><span className="font-body text-xs text-ink3 line-through">{Number(product.regular_price).toFixed(2).replace(".", ",")} €</span></div><span className="mt-5 inline-flex font-body text-[10px] uppercase tracking-[0.25em] text-ink3 group-hover:text-ink">Produkt ansehen →</span></div>
+              </Link>)}
+            </div>
+            <p className="mt-6 text-center font-body text-[10px] tracking-[0.25em] uppercase text-paper/45">Nur heute · 25 % · Tag 5 von 7</p>
           </div>
         </section>
       )}
