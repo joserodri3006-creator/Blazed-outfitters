@@ -6,7 +6,7 @@ import LookbookGrid from "./components/LookbookGrid";
 import TrustStrip from "./components/TrustStrip";
 import MaryJaneHome from "./components/MaryJaneHome";
 import { COLLECTIONS } from "@/lib/collections";
-import { getProductsFiltered, getProductBySlug, getProductsBySlugs, getProductsByTag, maxDiscountPercent } from "@/lib/woocommerce";
+import { getProductsFiltered, getProductBySlug, getProductsBySlugs } from "@/lib/woocommerce";
 import type { WooProduct, WooProductDetail } from "@/lib/woocommerce";
 import shopConfig from "@/shop.config";
 
@@ -36,7 +36,7 @@ const BLACK_WEEK_DAYS = [
   { name: "Accessories Day",    cta: "Accessories sichern →",  story: "Small pieces. Big vibes. Die Details, die deinen Blazed Look komplett machen." },
   { name: "The Layer Up Drop",  cta: "Full Set sichern →",      story: "Ein Signal. Ein kompletter Fit. Der JUST BLAZED Look für 24 Stunden." },
   { name: "The Main Drop",      cta: "Main Drop öffnen →",      story: "Black Friday, aber mit Auswahl: die Pieces, die Blazed definieren." },
-  { name: "The Archive",        cta: "Archive ansehen →",       story: "Some pieces won’t come back. This is your last signal." },
+  { name: "Duo Deals Back by Demand", cta: "Duo Deals öffnen →", story: "Ihr habt gefragt. Die meistgefragte Aktion der Woche ist zurück." },
   { name: "The Finale",         cta: "Letztes Signal sichern →", story: "Eine Woche. Sieben Signale. Danach geht die Tür wieder zu." },
 ];
 
@@ -93,14 +93,11 @@ export default async function Home() {
   const blackWeekDay = getBlackWeekDay();
   const blackWeekActive = blackWeekDay !== null;
   const dayInfo = BLACK_WEEK_DAYS[blackWeekDay ?? 0];
-  const earlyOfferProductsPromise = blackWeekActive
-    ? getProductsByTag(BLACK_WEEK_TAG).catch(() => [] as WooProduct[])
-    : Promise.resolve([] as WooProduct[]);
-  const accessoryProductsPromise = blackWeekActive
+  const accessoryProductsPromise = blackWeekDay === 2
     ? Promise.all(ACCESSORY_PREVIEWS.map(async (preview) => await getProductBySlug(preview.slug).catch(() => null)))
         .then((products) => products.filter((p): p is WooProductDetail => p !== null))
     : Promise.resolve([] as WooProductDetail[]);
-  const mainDropPromise = blackWeekActive
+  const mainDropPromise = blackWeekDay === 4
     ? getProductsBySlugs([...BLACK_WEEK_MAIN_DROP_SLUGS])
     : Promise.resolve([] as WooProduct[]);
   const featuredProductsPromise = FEATURED_SLUGS.length > 0
@@ -112,24 +109,22 @@ export default async function Home() {
         orderby: "popularity",
         order: "desc",
       }).then(({ products: hotProducts }) => hotProducts.slice(0, 4)).catch(() => [] as WooProduct[]);
-  const duoPreviewPromise = Promise.all(
-    DUO_PREVIEWS.map(async (duo) => ({ ...duo, product: await getProductBySlug(duo.slug).catch(() => null) }))
-  );
-  const dayFourSetPromise = blackWeekActive
+  const duoPreviewPromise = blackWeekDay === 1 || blackWeekDay === 5
+    ? Promise.all(
+        DUO_PREVIEWS.map(async (duo) => ({ ...duo, product: await getProductBySlug(duo.slug).catch(() => null) }))
+      )
+    : Promise.resolve([]);
+  const dayFourSetPromise = blackWeekDay === 3
     ? getProductBySlug("just-blazed-set-hoodie-jogginghose").catch(() => null)
     : Promise.resolve(null);
 
-  const [earlyOfferProducts, featuredProducts, duoPreviews, accessoryProducts, dayFourSet, mainDropProducts] = await Promise.all([
-    earlyOfferProductsPromise,
+  const [featuredProducts, duoPreviews, accessoryProducts, dayFourSet, mainDropProducts] = await Promise.all([
     featuredProductsPromise,
     duoPreviewPromise,
     accessoryProductsPromise,
     dayFourSetPromise,
     mainDropPromise,
   ]);
-  const maxDiscount = maxDiscountPercent(earlyOfferProducts);
-  const hasEarlyOffer = earlyOfferProducts.length > 0;
-
   const [hero, ...rest] = COLLECTIONS;
   const [col2, col3, col4, col5, col6] = rest;
 
@@ -139,16 +134,16 @@ export default async function Home() {
       {/* ── BLACK WEEK BANNER ─────────────────────────────────────────────── */}
       {blackWeekActive && (
         <Link
-          href={blackWeekDay === 2 ? "/shop?search=accessoires" : blackWeekDay === 4 ? "/shop?tag=blackweek26" : "/tee-duo"}
+          href={blackWeekDay === 2 ? "/shop?search=accessoires" : blackWeekDay === 4 ? "/shop?tag=blackweek26" : (blackWeekDay === 1 || blackWeekDay === 5) ? "/tee-duo" : "/tee-duo"}
           className="block bg-[#0a0a0f] border-b border-[#c8f030]/20 hover:border-[#c8f030]/50 transition-colors group"
         >
           <div className="max-w-7xl mx-auto px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2">
             <div className="flex items-center gap-3 flex-wrap justify-center sm:justify-start">
               <span className="font-body text-[9px] tracking-[0.35em] uppercase text-[#c8f030]">The Blazed Week · Day {String((blackWeekDay ?? 0) + 1).padStart(2, "0")}</span>
               <span className="hidden sm:block w-px h-3 bg-[#c8f030]/20" />
-              <span className="font-body text-xs text-[#f0f0e8]/80">{dayInfo.name} · {blackWeekDay === 2 ? "Accessories nur heute" : blackWeekDay === 1 ? "Duo Deals nur heute" : blackWeekDay === 4 ? "25 % auf ausgewählte Pieces" : "Drop nur heute"}</span>
+              <span className="font-body text-xs text-[#f0f0e8]/80">{dayInfo.name} · {blackWeekDay === 2 ? "Accessories nur heute" : (blackWeekDay === 1 || blackWeekDay === 5) ? "Duo Deals nur heute" : blackWeekDay === 4 ? "25 % auf ausgewählte Pieces" : "Drop nur heute"}</span>
             </div>
-            <span className="font-body text-[9px] tracking-[0.25em] uppercase text-[#c8f030] group-hover:underline underline-offset-2 whitespace-nowrap">{blackWeekDay === 2 ? "Accessories sichern →" : blackWeekDay === 1 ? "Duo sichern →" : blackWeekDay === 4 ? "Main Drop öffnen →" : "Heute entdecken →"}</span>
+            <span className="font-body text-[9px] tracking-[0.25em] uppercase text-[#c8f030] group-hover:underline underline-offset-2 whitespace-nowrap">{blackWeekDay === 2 ? "Accessories sichern →" : (blackWeekDay === 1 || blackWeekDay === 5) ? "Duo Deals öffnen →" : blackWeekDay === 4 ? "Main Drop öffnen →" : "Heute entdecken →"}</span>
           </div>
         </Link>
       )}
@@ -212,17 +207,17 @@ export default async function Home() {
       </section>
 
       {/* ── BLACK WEEK OFFERS ─────────────────────────────────────────────── */}
-      {blackWeekActive && blackWeekDay === 1 && hasEarlyOffer && (
+      {blackWeekActive && (blackWeekDay === 1 || blackWeekDay === 5) && duoPreviews.length > 0 && (
         <section className="relative overflow-hidden bg-[#10120d] py-16 px-6 md:py-24">
           <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#c8f030]/10 blur-3xl" aria-hidden="true" />
           <div className="relative z-10 max-w-7xl mx-auto">
             <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between mb-10">
               <div className="max-w-3xl">
-                <p className="text-[10px] tracking-[0.5em] uppercase text-[#c8f030] mb-4" style={{ fontFamily: "var(--font-col-body)" }}>The Blazed Week · Day 02</p>
-                <h2 className="text-[clamp(2.5rem,7vw,6rem)] font-extrabold leading-[0.9] text-paper" style={{ fontFamily: "var(--font-col-heading)" }}>Choose your<br /><span className="text-[#c8f030]">Signal.</span></h2>
-                <p className="font-body text-sm md:text-base text-paper/60 mt-6 max-w-2xl leading-relaxed">Ein Piece zeigt deinen Style. Zwei Pieces erzählen deine Geschichte. Heute wählst du deinen eigenen Blazed Mix.</p>
+                <p className="text-[10px] tracking-[0.5em] uppercase text-[#c8f030] mb-4" style={{ fontFamily: "var(--font-col-body)" }}>The Blazed Week · Day {blackWeekDay === 5 ? "06" : "02"}</p>
+                <h2 className="text-[clamp(2.5rem,7vw,6rem)] font-extrabold leading-[0.9] text-paper" style={{ fontFamily: "var(--font-col-heading)" }}>{blackWeekDay === 5 ? <>You asked.<br /><span className="text-[#c8f030]">We brought it back.</span></> : <>Choose your<br /><span className="text-[#c8f030]">Signal.</span></>}</h2>
+                <p className="font-body text-sm md:text-base text-paper/60 mt-6 max-w-2xl leading-relaxed">{blackWeekDay === 5 ? "Die meistgefragte Aktion der Woche ist zurück. Wähle zwei Pieces aus deiner Kategorie und baue deinen eigenen Blazed Look." : "Ein Piece zeigt deinen Style. Zwei Pieces erzählen deine Geschichte. Heute wählst du deinen eigenen Blazed Mix."}</p>
               </div>
-              <Link href="/tee-duo" className="inline-flex items-center justify-center h-12 px-8 bg-[#c8f030] text-ink font-body text-[10px] tracking-[0.3em] uppercase hover:bg-paper transition-colors whitespace-nowrap">Duo sichern →</Link>
+              <Link href="/tee-duo" className="inline-flex items-center justify-center h-12 px-8 bg-[#c8f030] text-ink font-body text-[10px] tracking-[0.3em] uppercase hover:bg-paper transition-colors whitespace-nowrap">{blackWeekDay === 5 ? "Duo Deals öffnen →" : "Duo sichern →"}</Link>
             </div>
             <div className="grid gap-4 md:grid-cols-3">
               {duoPreviews.map((deal) => (
@@ -243,7 +238,7 @@ export default async function Home() {
                 </Link>
               ))}
             </div>
-            <p className="mt-6 text-center font-body text-[10px] tracking-[0.25em] uppercase text-paper/45">Nur heute · 24 Stunden · Tag 2 von 7</p>
+            <p className="mt-6 text-center font-body text-[10px] tracking-[0.25em] uppercase text-paper/45">Nur heute · 24 Stunden · Tag {blackWeekDay === 5 ? "6" : "2"} von 7</p>
           </div>
         </section>
       )}
