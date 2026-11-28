@@ -59,9 +59,9 @@ function blackWeekLabel(p: WooProduct): string {
 const FEATURED_SLUGS: string[] = [];
 
 const DUO_PREVIEWS = [
-  { label: "T-Shirt Duo", price: "39,90 €", note: "2 T-Shirts deiner Wahl", slug: "unisex-t-shirt-good-vibes-weiss" },
-  { label: "Pullover Duo", price: "89,90 €", note: "2 Pullover deiner Wahl", slug: "just-blazed-signature-crewneck" },
-  { label: "Hoodie Duo", price: "99,90 €", note: "2 Hoodies deiner Wahl", slug: "just-blazed-essential-zip-hoodie" },
+  { label: "T-Shirt Duo", price: "39,90 €", note: "2 T-Shirts deiner Wahl", slug: "unisex-t-shirt-good-vibes-weiss", image: "/api/sb-image?path=blazed_outfitters%2Ft-shirt-good-vibes-wei-0-1789124385093.jpg" },
+  { label: "Pullover Duo", price: "89,90 €", note: "2 Pullover deiner Wahl", slug: "just-blazed-signature-crewneck", image: "/api/sb-image?path=blazed_outfitters%2F36d11c03-d4dd-445f-af17-824f194e62a0%2FJust_Blaze_front_mit_Model.jpg" },
+  { label: "Hoodie Duo", price: "99,90 €", note: "2 Hoodies deiner Wahl", slug: "just-blazed-essential-zip-hoodie", image: "/api/sb-image?path=blazed_outfitters%2F1f44d7f5-070f-4282-b14f-614d76503ec4%2FMarine_blue_Zip_hoodie_mit_Mode.jpg" },
 ] as const;
 const ACCESSORY_PREVIEWS = [
   { label: "Boxer", price: "14,50 €", note: "17,50 € → 14,50 €", slug: "blazed-boxer-red-accent" },
@@ -223,8 +223,8 @@ export default async function Home() {
               {duoPreviews.map((deal) => (
                 <Link key={deal.label} href="/tee-duo" className="group overflow-hidden border border-[#c8f030]/20 bg-paper2 transition-colors hover:border-[#c8f030]/80">
                   <div className="relative aspect-[1.15] overflow-hidden bg-white">
-                    {deal.product?.images?.[0]?.src ? (
-                      <Image src={deal.product.images[0].src} alt={deal.product.images[0].alt || deal.label} fill unoptimized sizes="(min-width: 768px) 33vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+                    {deal.product?.images?.[0]?.src || deal.image ? (
+                      <Image src={deal.product?.images?.[0]?.src || deal.image} alt={deal.product?.images?.[0]?.alt || deal.label} fill unoptimized sizes="(min-width: 768px) 33vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
                     ) : <div className="absolute inset-0 bg-paper3" />}
                     <span className="absolute left-4 top-4 bg-[#c8f030] px-3 py-1 font-body text-[9px] uppercase tracking-[0.25em] text-ink">Duo Deal</span>
                   </div>
