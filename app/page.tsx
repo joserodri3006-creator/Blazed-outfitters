@@ -134,16 +134,16 @@ export default async function Home() {
       {/* ── BLACK WEEK BANNER ─────────────────────────────────────────────── */}
       {blackWeekActive && (
         <Link
-          href={blackWeekDay === 2 ? "/shop?search=accessoires" : blackWeekDay === 4 ? "/shop?tag=blackweek26" : (blackWeekDay === 1 || blackWeekDay === 5) ? "/tee-duo" : "/tee-duo"}
+          href={blackWeekDay === 6 ? "/shop" : blackWeekDay === 2 ? "/shop?search=accessoires" : blackWeekDay === 4 ? "/shop?tag=blackweek26" : (blackWeekDay === 1 || blackWeekDay === 5) ? "/tee-duo" : "/tee-duo"}
           className="block bg-[#0a0a0f] border-b border-[#c8f030]/20 hover:border-[#c8f030]/50 transition-colors group"
         >
           <div className="max-w-7xl mx-auto px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-2">
             <div className="flex items-center gap-3 flex-wrap justify-center sm:justify-start">
               <span className="font-body text-[9px] tracking-[0.35em] uppercase text-[#c8f030]">The Blazed Week · Day {String((blackWeekDay ?? 0) + 1).padStart(2, "0")}</span>
               <span className="hidden sm:block w-px h-3 bg-[#c8f030]/20" />
-              <span className="font-body text-xs text-[#f0f0e8]/80">{dayInfo.name} · {blackWeekDay === 2 ? "Accessories nur heute" : (blackWeekDay === 1 || blackWeekDay === 5) ? "Duo Deals nur heute" : blackWeekDay === 4 ? "25 % auf ausgewählte Pieces" : "Drop nur heute"}</span>
+              <span className="font-body text-xs text-[#f0f0e8]/80">{dayInfo.name} · {blackWeekDay === 6 ? "15 % für dich · 5 % für den Wald" : blackWeekDay === 2 ? "Accessories nur heute" : (blackWeekDay === 1 || blackWeekDay === 5) ? "Duo Deals nur heute" : blackWeekDay === 4 ? "25 % auf ausgewählte Pieces" : "Drop nur heute"}</span>
             </div>
-            <span className="font-body text-[9px] tracking-[0.25em] uppercase text-[#c8f030] group-hover:underline underline-offset-2 whitespace-nowrap">{blackWeekDay === 2 ? "Accessories sichern →" : (blackWeekDay === 1 || blackWeekDay === 5) ? "Duo Deals öffnen →" : blackWeekDay === 4 ? "Main Drop öffnen →" : "Heute entdecken →"}</span>
+            <span className="font-body text-[9px] tracking-[0.25em] uppercase text-[#c8f030] group-hover:underline underline-offset-2 whitespace-nowrap">{blackWeekDay === 6 ? "Finale entdecken →" : blackWeekDay === 2 ? "Accessories sichern →" : (blackWeekDay === 1 || blackWeekDay === 5) ? "Duo Deals öffnen →" : blackWeekDay === 4 ? "Main Drop öffnen →" : "Heute entdecken →"}</span>
           </div>
         </Link>
       )}
@@ -308,6 +308,42 @@ export default async function Home() {
               </Link>)}
             </div>
             <p className="mt-6 text-center font-body text-[10px] tracking-[0.25em] uppercase text-paper/45">Nur heute · 25 % · Tag 5 von 7</p>
+          </div>
+        </section>
+      )}
+
+      {blackWeekActive && blackWeekDay === 6 && (
+        <section className="relative overflow-hidden bg-[#10120d] px-6 py-16 md:py-24">
+          <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#c8f030]/10 blur-3xl" aria-hidden="true" />
+          <div className="absolute -bottom-40 left-1/4 h-80 w-80 rounded-full bg-[#2d7a3a]/30 blur-3xl" aria-hidden="true" />
+          <div className="relative z-10 mx-auto max-w-7xl">
+            <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+              <div className="max-w-3xl">
+                <p className="mb-4 font-body text-[10px] uppercase tracking-[0.5em] text-[#c8f030]" style={{ fontFamily: "var(--font-col-body)" }}>The Blazed Week · Day 07</p>
+                <h2 className="text-[clamp(2.8rem,8vw,7rem)] font-extrabold leading-[0.88] text-paper" style={{ fontFamily: "var(--font-col-heading)" }}>The<br /><span className="text-[#c8f030]">Finale.</span></h2>
+                <p className="mt-7 max-w-2xl font-body text-sm leading-7 text-paper/65 md:text-base">
+                  Sieben Tage Blazed Week gehen heute zu Ende. Zum Abschluss möchten wir nicht einfach nur einen weiteren Rabatt raushauen, sondern etwas zurückgeben.
+                </p>
+                <p className="mt-5 max-w-2xl font-body text-sm leading-7 text-paper/65 md:text-base">
+                  Heute bekommst du <strong className="text-[#c8f030]">15 % Rabatt</strong> auf deine Bestellung. Zusätzlich investieren wir <strong className="text-[#c8f030]">5 % des Bestellwerts</strong> in Baumpflanzungen über PLANT-MY-TREE®.
+                </p>
+                <p className="mt-5 font-body text-[10px] uppercase tracking-[0.25em] text-paper/45">Nur heute · 29. November · Tag 7 von 7</p>
+              </div>
+              <div className="border border-[#c8f030]/25 bg-[#182219]/80 p-7 md:p-9">
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
+                  <div>
+                    <p className="font-heading text-5xl text-[#c8f030]">15 %</p>
+                    <p className="mt-2 font-body text-[10px] uppercase tracking-[0.25em] text-paper/55">für dich</p>
+                  </div>
+                  <div className="border-t border-paper/10 pt-5 sm:border-l sm:border-t-0 sm:pl-5 lg:border-l-0 lg:border-t lg:pl-0">
+                    <p className="font-heading text-5xl text-paper">5 %</p>
+                    <p className="mt-2 font-body text-[10px] uppercase tracking-[0.25em] text-paper/55">für den Wald</p>
+                  </div>
+                </div>
+                <Link href="/shop" className="mt-8 inline-flex h-12 w-full items-center justify-center bg-[#c8f030] px-8 font-body text-[10px] uppercase tracking-[0.3em] text-ink transition-colors hover:bg-paper">Finale sichern →</Link>
+              </div>
+            </div>
+            <p className="mt-10 text-center font-body text-xs italic tracking-wide text-paper/45">So endet die Blazed Week mit neuen Pieces für euch und neuen Bäumen für morgen.</p>
           </div>
         </section>
       )}
