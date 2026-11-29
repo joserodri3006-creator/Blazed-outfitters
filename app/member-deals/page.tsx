@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { getMemberDeals } from "@/lib/woocommerce";
@@ -11,6 +13,44 @@ export const metadata: Metadata = {
   description: "Kuratierte Member Deals für deinen Alltag – ausgewählte Pieces, Accessoires und Essentials über Blazed Outfitters.",
   alternates: { canonical: "https://blazedoutfitters.com/member-deals" },
 };
+
+const MEMBER_DEALS_COOKIE = "blazed_member_deals_access";
+const MEMBER_DEALS_PASSWORD = process.env.MEMBER_DEALS_PASSWORD ?? "bo2026";
+
+async function unlockMemberDeals(formData: FormData) {
+  "use server";
+
+  const submittedPassword = String(formData.get("password") ?? "");
+  if (submittedPassword !== MEMBER_DEALS_PASSWORD) redirect("/member-deals?error=1");
+
+  const cookieStore = await cookies();
+  cookieStore.set(MEMBER_DEALS_COOKIE, "granted", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/member-deals",
+    maxAge: 60 * 60 * 24 * 30,
+  });
+  redirect("/member-deals");
+}
+
+function PasswordGate({ hasError }: { hasError: boolean }) {
+  return (
+    <main className="flex min-h-[70vh] flex-1 items-center justify-center bg-[#0a0f0c] px-6 py-20 text-[#f4f0e8]">
+      <section className="w-full max-w-md border border-white/10 bg-[#151b17] p-8 sm:p-10">
+        <p className="mb-5 font-body text-[10px] uppercase tracking-[0.38em] text-[#c8f030]">Private Selection</p>
+        <h1 className="font-heading text-5xl leading-none">Member<br /><span className="text-[#c8f030]">Deals.</span></h1>
+        <p className="mt-6 font-body text-sm leading-relaxed text-[#a7afa7]">Diese Auswahl ist nur mit Kennwort zugänglich.</p>
+        <form action={unlockMemberDeals} className="mt-8 space-y-4">
+          <label htmlFor="member-deals-password" className="block font-body text-[10px] uppercase tracking-[0.2em] text-[#8d978d]">Kennwort</label>
+          <input id="member-deals-password" name="password" type="password" autoComplete="current-password" required className="w-full border border-white/15 bg-[#0a0f0c] px-4 py-3 font-body text-sm text-[#f4f0e8] outline-none focus:border-[#c8f030]" />
+          {hasError && <p className="font-body text-xs text-[#e58f8f]">Das Kennwort ist nicht korrekt.</p>}
+          <button type="submit" className="w-full bg-[#c8f030] px-4 py-3 font-body text-[10px] font-semibold uppercase tracking-[0.18em] text-[#0a0a0f] transition-colors hover:bg-[#e0ff72]">Auswahl öffnen</button>
+        </form>
+      </section>
+    </main>
+  );
+}
 
 function DealCard({ product, index }: { product: WooProduct; index: number }) {
   const href = product.affiliate_url || "https://www.amazon.de/";
@@ -64,7 +104,13 @@ function DealCard({ product, index }: { product: WooProduct; index: number }) {
   );
 }
 
-export default async function MemberDealsPage() {
+export default async function MemberDealsPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const cookieStore = await cookies();
+  if (cookieStore.get(MEMBER_DEALS_COOKIE)?.value !== "granted") {
+    const params = await searchParams;
+    return <PasswordGate hasError={params.error === "1"} />;
+  }
+
   const deals = await getMemberDeals().catch(() => [] as WooProduct[]);
 
   return (

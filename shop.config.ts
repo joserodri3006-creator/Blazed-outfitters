@@ -285,7 +285,7 @@ const blazedConfig: ShopConfig = {
     {
       heading: "Shop",
       links: [
-        { label: "Sale — Platz für Neues", href: "/sale" },
+
         { label: "Member Deals",   href: "/member-deals" },
         { label: "Alle Produkte",  href: "/shop" },
         { label: "Gutschein",       href: "/gutschein" },
