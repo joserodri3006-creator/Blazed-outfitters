@@ -392,15 +392,15 @@ const blazedConfig: ShopConfig = {
 
   /* ── Promo Banner ──────────────────────────────────────────────────────── */
   promo: {
-    storageKey:      "promo-highnachtsmarkt-giveaway-dismissed",
-    code:            "",
-    discountPercent: 0,
-    labelMobile:     "HIGHNACHTSMARKT · TICKET + T-SHIRT",
-    labelDesktop:    "HIGHNACHTSMARKT GEWINNSPIEL · 1 TICKET + BLAZED T-SHIRT · 5. ODER 6.12.",
-    href:            "/gewinnspiel/highnachtsmarkt",
-    validUntil:      "28.11.",
-    bgColor:         "#4A6B52",
-    textColor:       "#F5F3EE",
+    storageKey:      "promo-blazed20-dismissed",
+    code:            "BLAZED20",
+    discountPercent: 20,
+    labelMobile:     "20 % Rabatt · Code BLAZED20",
+    labelDesktop:    "20 % Rabatt auf deine Bestellung · Code BLAZED20 · im Checkout verwenden",
+    href:            "/shop",
+    validUntil:      "unbegrenzt",
+    bgColor:         "#c8f030",
+    textColor:       "#0a0a0f",
   },
 
   /* ── AI Stylist ────────────────────────────────────────────────────────── */
