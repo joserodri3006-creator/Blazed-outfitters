@@ -94,9 +94,6 @@ export default function WeihnachtsgeschenkePage({ products }: { products: WooPro
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.05fr_.95fr]">
           <div><p className="font-body text-[10px] font-bold uppercase tracking-[.3em] text-[#d6e85d]">Christmas Gift Guide · Blazed Edition</p><h1 className="mt-5 max-w-4xl font-heading text-6xl leading-[.86] tracking-[-.05em] sm:text-8xl lg:text-[8rem]">Geschenke mit <span className="text-[#d6e85d]">Haltung.</span></h1><p className="mt-7 max-w-xl font-body text-base leading-7 text-[#f5efe5]/75 sm:text-lg">Für Menschen mit eigenem Geschmack: tragbare Pieces, kleine Geschenke und Gutscheine für die entspannte Seite der Feiertage.</p><div className="mt-8 flex flex-wrap gap-3"><a href="#geschenke" className="rounded-full bg-[#d6e85d] px-5 py-3 font-body text-xs font-bold uppercase tracking-wider text-[#171512]">Geschenke entdecken ↓</a><a href="#gutscheine" className="rounded-full border border-white/30 px-5 py-3 font-body text-xs font-bold uppercase tracking-wider">Gutscheine verschenken</a></div><div className="mt-7 flex flex-wrap gap-2 font-body text-[10px] uppercase tracking-wider text-[#f5efe5]/75"><span className="rounded-full border border-white/20 px-3 py-2">Echte Blazed Produkte</span><span className="rounded-full border border-white/20 px-3 py-2">Digital oder physisch</span><span className="rounded-full border border-white/20 px-3 py-2">Warm kuratiert</span></div></div>
           <div className="relative mx-auto w-full max-w-md">
-            <span className="gift-float gift-float-one">GIFT GUIDE</span>
-            <span className="gift-float gift-float-two">10–150 €</span>
-            <span className="gift-float gift-float-three">WARM GIFTING</span>
             <div className="gift-tree" aria-hidden="true"><span className="gift-tree-star">✦</span><span className="gift-tree-top" /><span className="gift-tree-middle" /><span className="gift-tree-bottom" /><span className="gift-tree-trunk" /><span className="gift-tree-light light-one" /><span className="gift-tree-light light-two" /><span className="gift-tree-light light-three" /></div>
             <div className="gift-boxes" aria-hidden="true"><span className="gift-box gift-box-berry" /><span className="gift-box gift-box-gold" /><span className="gift-box gift-box-lime" /></div>
             <div className="mx-auto w-full rotate-2 bg-[#fffaf1] p-3 text-[#173a2b] shadow-2xl"><img src={heroImage} alt="Blazed Geschenkidee" className="aspect-square w-full object-cover" /><div className="p-4 font-heading text-2xl">Gifts with a little attitude.<span className="mt-2 block font-body text-[10px] font-bold uppercase tracking-[.2em]">Blazed Outfitters · Christmas Edition</span></div></div>
@@ -128,10 +125,6 @@ export const giftGuideSnowCss = `
 .gift-finder-card::after { content:'✦'; position:absolute; right:14px; bottom:0; color:rgba(146,56,68,.2); font:800 4rem Georgia,serif; transition:transform .35s ease; }
 .gift-finder-card:hover { transform:translateY(-7px) rotate(-.5deg); border-color:rgba(146,56,68,.4); box-shadow:0 20px 40px rgba(23,21,18,.12); }
 .gift-finder-card:hover::after { transform:rotate(22deg) scale(1.15); }
-.gift-float { position:absolute; z-index:2; display:inline-flex; align-items:center; border:1px solid rgba(255,255,255,.35); border-radius:999px; padding:9px 12px; background:rgba(255,250,241,.12); color:#f5efe5; box-shadow:0 14px 35px rgba(0,0,0,.2); backdrop-filter:blur(12px); font:700 9px/1 ui-sans-serif,system-ui,sans-serif; letter-spacing:.16em; }
-.gift-float-one { left:-16px; top:12%; animation:giftFloat 5s ease-in-out infinite; }
-.gift-float-two { right:-20px; top:36%; color:#171512; border-color:#d6e85d; background:#d6e85d; animation:giftFloat 5.8s ease-in-out .8s infinite; }
-.gift-float-three { bottom:16%; left:-30px; animation:giftFloat 6.4s ease-in-out 1.4s infinite; }
 .gift-garland { pointer-events:none; }
 .gift-tree { position:absolute; right:-8%; bottom:11%; z-index:-1; width:180px; height:250px; filter:drop-shadow(0 18px 22px rgba(0,0,0,.2)); }
 .gift-tree-top,.gift-tree-middle,.gift-tree-bottom { position:absolute; left:50%; transform:translateX(-50%); clip-path:polygon(50% 0,100% 100%,0 100%); background:#28563d; }
@@ -148,5 +141,4 @@ export const giftGuideSnowCss = `
 .gift-garland i:nth-of-type(5) { left:66%; animation-delay:1.6s; }
 .gift-garland i:nth-of-type(6) { left:80%; background:#923844; box-shadow:0 0 16px #923844; animation-delay:.9s; }
 .gift-garland i:nth-of-type(7) { left:91%; animation-delay:1.8s; }
-@media (max-width:640px) { .gift-float { font-size:8px; padding:7px 9px; } .gift-float-one { left:-8px; top:8%; } .gift-float-two { right:-8px; top:35%; } .gift-float-three { left:-8px; bottom:13%; } }
 `;
