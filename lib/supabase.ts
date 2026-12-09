@@ -6,6 +6,12 @@ import type { WooProduct, WooProductDetail, WooVariation } from "./woocommerce";
 const VENTURE = "blazed_outfitters";
 // Product rendering must not wait on a degraded database connection.
 const SUPABASE_FETCH_TIMEOUT_MS = 2500;
+const SUPABASE_CIRCUIT_OPEN_MS = 60_000;
+let supabaseCircuitOpenUntil = 0;
+
+function markSupabaseUnavailable() {
+  supabaseCircuitOpenUntil = Date.now() + SUPABASE_CIRCUIT_OPEN_MS;
+}
 
 async function fetchWithTimeout(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const controller = new AbortController();
@@ -34,6 +40,7 @@ function keyMatchesProject(url: string, key: string): boolean {
 }
 
 function getClient() {
+  if (Date.now() < supabaseCircuitOpenUntil) return null;
   const url = process.env.SUPABASE_URL;
   // Server-only reads: prefer the service-role key (same pattern as the
   // Stripe webhook / cart-abandon routes) so tag joins work regardless of
@@ -46,7 +53,11 @@ function getClient() {
     ?? process.env.SUPABASE_SERVICE_ROLE_KEY
     ?? process.env.SUPABASE_ANON_KEY
     ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key || !keyMatchesProject(url, key)) return null;
+  if (!url || !key) return null;
+  if (!keyMatchesProject(url, key)) {
+    markSupabaseUnavailable();
+    return null;
+  }
   return createClient(url, key, { auth: { persistSession: false }, global: { fetch: fetchWithTimeout } });
 }
 
@@ -292,11 +303,13 @@ export async function getSupabaseProducts(opts?: {
     data = result.data as unknown[] | null;
     error = result.error;
   } catch (caught) {
+    markSupabaseUnavailable();
     console.error("Supabase getSupabaseProducts timed out; using catalog fallback:", caught instanceof Error ? caught.message : caught);
     return getFallbackProducts(opts);
   }
 
   if (error || !data) {
+    markSupabaseUnavailable();
     console.error("Supabase getSupabaseProducts; using catalog fallback:", error?.message);
     return getFallbackProducts(opts);
   }
@@ -342,11 +355,13 @@ export async function getSupabaseProductsBySlugs(slugs: string[]): Promise<WooPr
     data = result.data as unknown[] | null;
     error = result.error;
   } catch (caught) {
+    markSupabaseUnavailable();
     console.error("Supabase getSupabaseProductsBySlugs timed out; using catalog fallback:", caught instanceof Error ? caught.message : caught);
     return getFallbackProducts().filter((product) => slugs.includes(product.slug));
   }
 
   if (error || !data) {
+    markSupabaseUnavailable();
     console.error("Supabase getSupabaseProductsBySlugs; using catalog fallback:", error?.message);
     return getFallbackProducts().filter((product) => slugs.includes(product.slug));
   }
@@ -432,10 +447,12 @@ export async function getSupabaseProductsPaged(opts: {
     error = result.error;
     count = result.count;
   } catch (caught) {
+    markSupabaseUnavailable();
     console.error("Supabase getSupabaseProductsPaged timed out; using catalog fallback:", caught instanceof Error ? caught.message : caught);
     return fallbackPaged(opts);
   }
   if (error || !data) {
+    markSupabaseUnavailable();
     console.error("Supabase getSupabaseProductsPaged; using catalog fallback:", error?.message);
     return fallbackPaged(opts);
   }
@@ -466,6 +483,7 @@ export async function fetchSupabaseProductBySlug(slug: string): Promise<WooProdu
     raw = result.data;
     error = result.error;
   } catch (caught) {
+    markSupabaseUnavailable();
     console.error("Supabase product detail timed out; using catalog fallback:", caught instanceof Error ? caught.message : caught);
     return fallbackDetail(slug);
   }
