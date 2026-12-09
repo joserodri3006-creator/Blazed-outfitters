@@ -1,9 +1,11 @@
 import { createClient } from "@supabase/supabase-js";
 import { unstable_cache } from "next/cache";
+import fallbackCatalog from "./catalog-fallback.json";
 import type { WooProduct, WooProductDetail, WooVariation } from "./woocommerce";
 
 const VENTURE = "blazed_outfitters";
-const SUPABASE_FETCH_TIMEOUT_MS = 5000;
+// Product rendering must not wait on a degraded database connection.
+const SUPABASE_FETCH_TIMEOUT_MS = 2500;
 
 async function fetchWithTimeout(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const controller = new AbortController();
@@ -15,6 +17,22 @@ async function fetchWithTimeout(input: RequestInfo | URL, init?: RequestInit): P
   }
 }
 
+function keyMatchesProject(url: string, key: string): boolean {
+  const expectedRef = new URL(url).hostname.split(".")[0];
+  const payload = key.split(".")[1];
+  if (!payload) return true;
+  try {
+    const decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { ref?: string };
+    if (decoded.ref && decoded.ref !== expectedRef) {
+      console.error(`Supabase URL/key project mismatch (${expectedRef} vs ${decoded.ref}); using catalog fallback.`);
+      return false;
+    }
+  } catch {
+    // Let Supabase return the normal auth error for malformed keys.
+  }
+  return true;
+}
+
 function getClient() {
   const url = process.env.SUPABASE_URL;
   // Server-only reads: prefer the service-role key (same pattern as the
@@ -24,8 +42,11 @@ function getClient() {
   // from every product and breaks the /sale page's tag filter. Falls back
   // to the anon key so local/dev setups without the service key still work
   // for the base products table (which does have an anon policy).
-  const key = process.env.SUPABASE_SERVICE_KEY ?? process.env.SUPABASE_ANON_KEY;
-  if (!url || !key) return null;
+  const key = process.env.SUPABASE_SERVICE_KEY
+    ?? process.env.SUPABASE_SERVICE_ROLE_KEY
+    ?? process.env.SUPABASE_ANON_KEY
+    ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key || !keyMatchesProject(url, key)) return null;
   return createClient(url, key, { auth: { persistSession: false }, global: { fetch: fetchWithTimeout } });
 }
 
@@ -71,6 +92,47 @@ interface SBVariantOption {
 }
 
 /* ── Helpers ──────────────────────────────────────────────────────── */
+
+const FALLBACK_PRODUCTS = fallbackCatalog as unknown as WooProduct[];
+
+function getFallbackProducts(opts?: { tagSlug?: string | null; search?: string }): WooProduct[] {
+  const tag = opts?.tagSlug?.toLowerCase();
+  const search = opts?.search?.toLowerCase();
+  return FALLBACK_PRODUCTS.filter((product) => {
+    if (tag && !product.tags.some((item) => item.slug.toLowerCase() === tag || item.name.toLowerCase().replace(/\s+/g, "-") === tag)) return false;
+    if (search && !`${product.name} ${product.short_description ?? ""}`.toLowerCase().includes(search)) return false;
+    return true;
+  });
+}
+
+function fallbackDetail(slug: string): WooProductDetail | null {
+  const product = FALLBACK_PRODUCTS.find((item) => item.slug === slug);
+  if (!product) return null;
+  return {
+    ...product,
+    permalink: `https://blazedoutfitters.com/shop/${product.slug}`,
+    type: product.attributes.length > 0 ? "variable" : "simple",
+    description: product.short_description ?? "",
+    short_description: product.short_description ?? "",
+    attributes: product.attributes.map((attribute) => ({ ...attribute, variation: true })),
+    variations: [],
+    variationData: [],
+    source: "supabase",
+  };
+}
+
+function fallbackPaged(opts: {
+  page?: number;
+  per_page?: number;
+  tag?: string | null;
+  search?: string;
+}): { products: WooProduct[]; total: number } {
+  const all = getFallbackProducts({ tagSlug: opts.tag, search: opts.search });
+  const page = Math.max(1, opts.page ?? 1);
+  const perPage = Math.max(1, opts.per_page ?? 12);
+  const from = (page - 1) * perPage;
+  return { products: all.slice(from, from + perPage), total: all.length };
+}
 
 function effectivePrice(p: Pick<SBProduct, "price" | "sale_price" | "compare_at_price" | "sale_from" | "sale_until">) {
   const now = new Date();
@@ -163,13 +225,18 @@ async function attachStock(
 ): Promise<Map<string, number>> {
   const stockByProduct = new Map<string, number>();
   if (products.length === 0 || !client) return stockByProduct;
-  const { data: variantRows } = await client
-    .from("product_variants")
-    .select("product_id, stock_quantity")
-    .in("product_id", products.map(p => p.id))
-    .eq("is_active", true);
-  for (const v of (variantRows ?? []) as { product_id: string; stock_quantity: number }[]) {
-    stockByProduct.set(v.product_id, (stockByProduct.get(v.product_id) ?? 0) + (v.stock_quantity ?? 0));
+  try {
+    const { data: variantRows } = await client
+      .from("product_variants")
+      .select("product_id, stock_quantity")
+      .in("product_id", products.map(p => p.id))
+      .eq("is_active", true);
+    for (const v of (variantRows ?? []) as { product_id: string; stock_quantity: number }[]) {
+      stockByProduct.set(v.product_id, (stockByProduct.get(v.product_id) ?? 0) + (v.stock_quantity ?? 0));
+    }
+  } catch (error) {
+    // Stock is enrichment, not a reason to hide the whole catalog.
+    console.warn("Supabase stock enrichment unavailable; rendering products without live stock:", error instanceof Error ? error.message : error);
   }
   return stockByProduct;
 }
@@ -207,20 +274,31 @@ export async function getSupabaseProducts(opts?: {
   search?: string;
 }): Promise<WooProduct[]> {
   const client = getClient();
-  if (!client) return [];
+  if (!client) return getFallbackProducts(opts);
 
-  const { data, error } = await client
+  const query = client
     .from("products")
     .select(PRODUCT_LIST_SELECT)
     .eq("venture", VENTURE)
     .eq("status", "active")
     .or("source_type.is.null,source_type.eq.own")
     .order("is_featured", { ascending: false })
-    .order("created_at",  { ascending: false });
+    .order("created_at", { ascending: false });
+
+  let data: unknown[] | null = null;
+  let error: { message?: string } | null = null;
+  try {
+    const result = await query;
+    data = result.data as unknown[] | null;
+    error = result.error;
+  } catch (caught) {
+    console.error("Supabase getSupabaseProducts timed out; using catalog fallback:", caught instanceof Error ? caught.message : caught);
+    return getFallbackProducts(opts);
+  }
 
   if (error || !data) {
-    console.error("Supabase getSupabaseProducts:", error?.message);
-    return [];
+    console.error("Supabase getSupabaseProducts; using catalog fallback:", error?.message);
+    return getFallbackProducts(opts);
   }
 
   let products = data as unknown as SBProduct[];
@@ -249,19 +327,28 @@ export async function getSupabaseProducts(opts?: {
 /** Batch product-card lookup for campaign/homepage sections. */
 export async function getSupabaseProductsBySlugs(slugs: string[]): Promise<WooProduct[]> {
   const client = getClient();
-  if (!client || slugs.length === 0) return [];
+  if (!client || slugs.length === 0) return getFallbackProducts().filter((product) => slugs.includes(product.slug));
 
-  const { data, error } = await client
-    .from("products")
-    .select(PRODUCT_CARD_SELECT)
-    .eq("venture", VENTURE)
-    .eq("status", "active")
-    .or("source_type.is.null,source_type.eq.own")
-    .in("slug", slugs);
+  let data: unknown[] | null = null;
+  let error: { message?: string } | null = null;
+  try {
+    const result = await client
+      .from("products")
+      .select(PRODUCT_CARD_SELECT)
+      .eq("venture", VENTURE)
+      .eq("status", "active")
+      .or("source_type.is.null,source_type.eq.own")
+      .in("slug", slugs);
+    data = result.data as unknown[] | null;
+    error = result.error;
+  } catch (caught) {
+    console.error("Supabase getSupabaseProductsBySlugs timed out; using catalog fallback:", caught instanceof Error ? caught.message : caught);
+    return getFallbackProducts().filter((product) => slugs.includes(product.slug));
+  }
 
   if (error || !data) {
-    console.error("Supabase getSupabaseProductsBySlugs:", error?.message);
-    return [];
+    console.error("Supabase getSupabaseProductsBySlugs; using catalog fallback:", error?.message);
+    return getFallbackProducts().filter((product) => slugs.includes(product.slug));
   }
 
   const products = data as unknown as SBProduct[];
@@ -286,14 +373,19 @@ export async function getSupabaseProductsPaged(opts: {
   affiliateStatus?: string;
 }): Promise<{ products: WooProduct[]; total: number }> {
   const client = getClient();
-  if (!client) return { products: [], total: 0 };
+  if (!client) return fallbackPaged(opts);
 
   const page = opts.page ?? 1;
   const perPage = opts.per_page ?? 12;
 
   let productIdFilter: string[] | null = null;
   if (opts.tag) {
-    productIdFilter = await resolveTagProductIds(client, opts.tag);
+    try {
+      productIdFilter = await resolveTagProductIds(client, opts.tag);
+    } catch (error) {
+      console.warn("Supabase tag lookup unavailable; using catalog fallback:", error instanceof Error ? error.message : error);
+      return fallbackPaged(opts);
+    }
     if (productIdFilter.length === 0) return { products: [], total: 0 };
   }
 
@@ -331,10 +423,21 @@ export async function getSupabaseProductsPaged(opts: {
   const to = from + perPage - 1;
   query = query.range(from, to);
 
-  const { data, error, count } = await query;
+  let data: unknown[] | null = null;
+  let error: { message?: string } | null = null;
+  let count: number | null = null;
+  try {
+    const result = await query;
+    data = result.data as unknown[] | null;
+    error = result.error;
+    count = result.count;
+  } catch (caught) {
+    console.error("Supabase getSupabaseProductsPaged timed out; using catalog fallback:", caught instanceof Error ? caught.message : caught);
+    return fallbackPaged(opts);
+  }
   if (error || !data) {
-    console.error("Supabase getSupabaseProductsPaged:", error?.message);
-    return { products: [], total: 0 };
+    console.error("Supabase getSupabaseProductsPaged; using catalog fallback:", error?.message);
+    return fallbackPaged(opts);
   }
 
   const products = data as unknown as SBProduct[];
@@ -347,18 +450,27 @@ export async function getSupabaseProductsPaged(opts: {
 
 export async function fetchSupabaseProductBySlug(slug: string): Promise<WooProductDetail | null> {
   const client = getClient();
-  if (!client) return null;
+  if (!client) return fallbackDetail(slug);
 
-  const { data: raw, error } = await client
-    .from("products")
-    .select("*")
-    .eq("venture", VENTURE)
-    .eq("slug", slug)
-    .eq("status", "active")
-    .or("source_type.is.null,source_type.eq.own")
-    .single();
+  let raw: unknown = null;
+  let error: { message?: string } | null = null;
+  try {
+    const result = await client
+      .from("products")
+      .select("*")
+      .eq("venture", VENTURE)
+      .eq("slug", slug)
+      .eq("status", "active")
+      .or("source_type.is.null,source_type.eq.own")
+      .single();
+    raw = result.data;
+    error = result.error;
+  } catch (caught) {
+    console.error("Supabase product detail timed out; using catalog fallback:", caught instanceof Error ? caught.message : caught);
+    return fallbackDetail(slug);
+  }
 
-  if (error || !raw) return null;
+  if (error || !raw) return fallbackDetail(slug);
 
   const p = raw as unknown as SBProduct & { description: string | null };
 
