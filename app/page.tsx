@@ -148,6 +148,18 @@ export default async function Home() {
         </Link>
       )}
 
+      {/* ── CHRISTMAS GIFT GUIDE BANNER ──────────────────────────────────── */}
+      <Link href="/weihnachtsgeschenke" className="group block border-b border-[#d6e85d]/20 bg-[#173a2b] text-[#f5efe5] transition-colors hover:bg-[#24523c]">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-6 py-4 sm:flex-row">
+          <div className="flex items-center gap-3 text-center sm:text-left">
+            <span className="text-[#d6e85d]" aria-hidden="true">✦</span>
+            <span className="font-body text-[10px] font-bold uppercase tracking-[.28em] text-[#d6e85d]">Christmas Gift Guide</span>
+            <span className="hidden text-sm text-[#f5efe5]/70 sm:inline">Geschenke nach Budget, Gutscheine und echte Blazed Pieces</span>
+          </div>
+          <span className="font-body text-[10px] font-bold uppercase tracking-[.22em] text-[#d6e85d] group-hover:underline">Geschenke entdecken →</span>
+        </div>
+      </Link>
+
       {/* ── 01 HERO ──────────────────────────────────────────────────────── */}
       <section className="relative min-h-screen flex items-center overflow-hidden bg-ink">
         <Image
