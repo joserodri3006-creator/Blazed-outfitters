@@ -9,6 +9,7 @@ import { COLLECTIONS } from "@/lib/collections";
 import { getProductsFiltered, getProductBySlug, getProductsBySlugs } from "@/lib/woocommerce";
 import type { WooProduct, WooProductDetail } from "@/lib/woocommerce";
 import shopConfig from "@/shop.config";
+import { BLACK_WEEK_END, BLACK_WEEK_START } from "@/lib/campaigns";
 
 // Product data must be read at request time. The batch query below reduces
 // Supabase load without allowing a build to freeze an empty homepage.
@@ -26,8 +27,6 @@ function isMaryJaneActive(): boolean {
 }
 
 // The Blazed Week: 23.11. 00:00 CET -> 30.11. 00:00 CET (UTC+1)
-const BLACK_WEEK_START = Date.UTC(2026, 10, 22, 23, 0, 0);
-const BLACK_WEEK_END   = Date.UTC(2026, 10, 29, 23, 0, 0);
 const BLACK_WEEK_TAG   = "blackweek26";
 
 const BLACK_WEEK_DAYS = [

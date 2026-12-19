@@ -6,6 +6,7 @@ import { Fragment, useState, useEffect, useRef } from "react";
 import type { WooProduct } from "@/lib/woocommerce";
 import { colorToHex, isLightColor, getProductColors } from "@/lib/colors";
 import TrustStrip from "@/app/components/TrustStrip";
+import { isBlackWeekActive } from "@/lib/campaigns";
 
 /* ── constants ───────────────────────────────────────────────────────── */
 
@@ -27,8 +28,6 @@ const SORT_OPTIONS = [
 
 
 const PER_PAGE = 12;
-const TEE_DUO_START = Date.parse("2026-11-18T08:00:00.000Z");
-
 /* ── helpers ─────────────────────────────────────────────────────────── */
 
 function useCountdown() {
@@ -90,7 +89,7 @@ function ShopCard({
   const lowStock  = typeof product.stock_quantity === "number" && product.stock_quantity > 0 && product.stock_quantity <= 4;
   const isNew     = product.tags.some((t) => /^(neu|new)$/i.test(t.slug));
   const isLimited = product.tags.some((t) => /limited|limitiert/i.test(t.slug));
-  const isEarlyOffer = product.tags.some((t) => /frühangebot|fruehangebot|blackweek/i.test(t.slug));
+  const isEarlyOffer = isBlackWeekActive() && product.tags.some((t) => /frühangebot|fruehangebot|blackweek/i.test(t.slug));
 
   const badge = soldOut     ? { label: "Ausverkauft", cls: "bg-ink3 text-paper" } :
                 isEarlyOffer? { label: "Black Week",  cls: "bg-sage text-paper" } :
@@ -300,14 +299,9 @@ export default function ShopPage({
   const [sortIdx, setSortIdx]     = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchInput, setSearchInput] = useState("");
-  const [teeDuoLive, setTeeDuoLive] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const countdown = useCountdown();
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => setTeeDuoLive(Date.now() >= TEE_DUO_START), 0);
-    return () => window.clearTimeout(timer);
-  }, []);
+  const teeDuoLive = isBlackWeekActive();
 
   const activeSort = SORT_OPTIONS[sortIdx];
   const displayProducts = products;

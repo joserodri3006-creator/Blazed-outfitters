@@ -8,6 +8,7 @@ import { useCart } from "@/context/CartContext";
 import { colorToHex, isLightColor } from "@/lib/colors";
 import { trackViewItem, trackAddToCart } from "@/lib/analytics";
 import { productContent } from "@/lib/productContent";
+import { isBlackWeekActive } from "@/lib/campaigns";
 
 /* ── helpers ──────────────────────────────────────────────────────────── */
 
@@ -134,12 +135,14 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
 
   /* Find the variation that matches current selection.
      Only attempt this when we actually have variation data loaded. */
-  const matchedVariation = (isVariable && hasVariationData)
+  const matchedVariation = (isVariable && hasVariationData && (selectedSize || selectedColor))
     ? findVariation(product.variationData, selectedSize, selectedColor ?? colorOptions[0] ?? null)
     : null;
 
-  const inStock = matchedVariation
-    ? matchedVariation.stock_status === "instock"
+  const inStock = isVariable && hasVariationData
+    ? (matchedVariation
+        ? matchedVariation.stock_status === "instock"
+        : product.variationData.some((variation) => variation.stock_status === "instock"))
     : product.stock_status === "instock";
 
   const effectivePrice       = matchedVariation?.price       || product.price;
@@ -153,7 +156,7 @@ export default function ProductDetail({ product }: { product: WooProductDetail }
     effectiveRegularFallback &&
     parseFloat(effectiveSale) < parseFloat(effectiveRegularFallback)
   );
-  const isEarlyOffer = product.tags.some((t) => /frühangebot|fruehangebot|blackweek/i.test(t.slug));
+  const isEarlyOffer = isBlackWeekActive() && product.tags.some((t) => /frühangebot|fruehangebot|blackweek/i.test(t.slug));
 
   const images = product.images.length > 0 ? product.images : [{ src: "", alt: product.name }];
 

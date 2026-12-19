@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import type { WooProduct } from "@/lib/woocommerce";
+import { isBlackWeekActive } from "@/lib/campaigns";
 
 type DuoCategory = "tee" | "pullover" | "hoodie";
 type Choice = { name: string; slug: string; image: string };
@@ -128,7 +129,7 @@ export default function TeeDuoPage() {
           <section className="overflow-hidden bg-white shadow-xl">
             <div className="relative aspect-square bg-white">
               {firstProduct && <Image src={imageUrl(firstProduct.image)} alt={firstProduct.name} fill unoptimized sizes="(min-width: 1024px) 45vw, 100vw" className="object-contain p-8" priority />}
-              <span className="absolute left-5 top-5 bg-[#c8f030] px-3 py-1 font-body text-[10px] uppercase tracking-[0.25em] text-ink">Black Week</span>
+              {isBlackWeekActive() && <span className="absolute left-5 top-5 bg-[#c8f030] px-3 py-1 font-body text-[10px] uppercase tracking-[0.25em] text-ink">Black Week</span>}
             </div>
             <div className="grid grid-cols-2 gap-2 border-t border-paper3 p-3">
               {[firstProduct, secondProduct].filter(Boolean).map((product, index) => <div key={`${product.slug}-${index}`} className="relative aspect-square bg-white"><Image src={imageUrl(product.image)} alt={product.name} fill unoptimized sizes="20vw" className="object-contain p-2" /></div>)}
