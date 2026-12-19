@@ -556,8 +556,15 @@ export async function fetchSupabaseProductBySlug(slug: string): Promise<WooProdu
   };
 }
 
-export const getSupabaseProductBySlug = unstable_cache(
+const getCachedSupabaseProductBySlug = unstable_cache(
   fetchSupabaseProductBySlug,
   ["blazed-product-detail"],
   { revalidate: 300 }
 );
+
+// Do not let a temporary Supabase outage cache a product as permanently missing.
+// A null cache result is retried against the live source immediately.
+export async function getSupabaseProductBySlug(slug: string): Promise<WooProductDetail | null> {
+  const cached = await getCachedSupabaseProductBySlug(slug);
+  return cached ?? fetchSupabaseProductBySlug(slug);
+}
