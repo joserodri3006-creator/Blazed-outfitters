@@ -479,7 +479,7 @@ export async function fetchSupabaseProductBySlug(slug: string): Promise<WooProdu
       .eq("slug", slug)
       .eq("status", "active")
       .or("source_type.is.null,source_type.eq.own")
-      .single();
+      .maybeSingle();
     raw = result.data;
     error = result.error;
   } catch (caught) {
@@ -488,7 +488,10 @@ export async function fetchSupabaseProductBySlug(slug: string): Promise<WooProdu
     return fallbackDetail(slug);
   }
 
-  if (error || !raw) return fallbackDetail(slug);
+  if (error) return fallbackDetail(slug);
+  // Ein sauberer Nicht-Treffer bedeutet: Das Produkt ist nicht öffentlich
+  // aktiv. Nur echte Datenbankfehler dürfen auf den Notfallkatalog fallen.
+  if (!raw) return null;
 
   const p = raw as unknown as SBProduct & { description: string | null };
 
